@@ -147,6 +147,38 @@ public partial class DashboardViewModel : ObservableObject
 	/// <summary>The four dials, always present and always in the same order.</summary>
 	public ObservableCollection<GaugeViewModel> Gauges { get; } = [];
 
+	/// <summary>Engine speed, PID 0C - the top-left dial.</summary>
+	/// <remarks>
+	/// The four dials are bound BY NAME rather than through an ItemsSource, because each one has a
+	/// fixed place in the 2x2 grid and a templated list cannot express "this cell, that parameter".
+	/// Each is null until the supported-PID map has been read, and a binding to a null source simply
+	/// renders nothing - which is the behaviour we want while the car has not answered yet.
+	/// Lookup goes through <see cref="gaugesByCommand"/> so the key is the same CommandHex the
+	/// polling loop uses, and the dial can never end up pointing at a different PID than it labels.
+	/// </remarks>
+	public GaugeViewModel? RpmGauge => FindGauge(0x0C);
+
+	/// <summary>Vehicle speed, PID 0D.</summary>
+	public GaugeViewModel? SpeedGauge => FindGauge(0x0D);
+
+	/// <summary>Engine coolant temperature, PID 05.</summary>
+	public GaugeViewModel? CoolantGauge => FindGauge(0x05);
+
+	/// <summary>Calculated engine load, PID 04.</summary>
+	public GaugeViewModel? LoadGauge => FindGauge(0x04);
+
+	GaugeViewModel? FindGauge(byte pid) =>
+		gaugesByCommand.TryGetValue($"{liveDataMode:X2}{pid:X2}", out var gauge) ? gauge : null;
+
+	/// <summary>Tells XAML the four named dials now point at freshly built gauges.</summary>
+	void NotifyNamedGaugesChanged()
+	{
+		OnPropertyChanged(nameof(RpmGauge));
+		OnPropertyChanged(nameof(SpeedGauge));
+		OnPropertyChanged(nameof(CoolantGauge));
+		OnPropertyChanged(nameof(LoadGauge));
+	}
+
 	/// <summary>The smaller readouts, one per parameter this car actually has.</summary>
 	public ObservableCollection<ParameterTileViewModel> Tiles { get; } = [];
 
@@ -160,7 +192,11 @@ public partial class DashboardViewModel : ObservableObject
 	public partial string ConnectionStateText { get; set; }
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasStatusDetail))]
 	public partial string? StatusDetailText { get; set; }
+
+	/// <summary>Whether there is a detail line worth showing. XAML cannot test a string itself.</summary>
+	public bool HasStatusDetail => !string.IsNullOrWhiteSpace(StatusDetailText);
 
 	/// <summary>The MEASURED full-cycle rate, not the configured one. An ELM327 is slow; say so.</summary>
 	[ObservableProperty]
@@ -440,6 +476,9 @@ public partial class DashboardViewModel : ObservableObject
 			Gauges.Add(gauge);
 			gaugesByCommand[definition.CommandHex] = gauge;
 		}
+
+		// The named dials resolve through gaugesByCommand, so they only change when it does.
+		NotifyNamedGaugesChanged();
 
 		BuildAdapterVoltageTile();
 

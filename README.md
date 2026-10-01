@@ -154,7 +154,7 @@ constant of the app, so it's detected once and cached in a vehicle profile.
 ```
 src/
 ├── CarDoc.Core/          domain logic, MAUI-free — parsers, PIDs, DTCs, VIN
-└── CarDoc.App/           MAUI application, Android only
+└── CarDoc.Maui/           MAUI application, Android only
 tools/
 └── CarDoc.PidScanner/    console scanner for manufacturer-specific PIDs
 tests/
@@ -171,7 +171,7 @@ cd cardoc-obd-maui
 
 dotnet restore
 dotnet test                                    # core tests, no Android workload needed
-dotnet build src/CarDoc.App -f net10.0-android
+dotnet build src/CarDoc.Maui -f net10.0-android
 ```
 
 **In an emulator.** Launch the app and pick **Demo** on the connection screen — every screen

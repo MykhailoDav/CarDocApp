@@ -154,7 +154,7 @@ ATDPN  → A8                         ISO 15765-4, CAN 11 bit, 250 kbps
 ```
 src/
 ├── CarDoc.Core/          доменна логіка, без MAUI — парсери, PID, DTC, VIN
-└── CarDoc.App/           MAUI-застосунок, тільки Android
+└── CarDoc.Maui/           MAUI-застосунок, тільки Android
 tools/
 └── CarDoc.PidScanner/    консольний сканер нестандартних PID
 tests/
@@ -171,7 +171,7 @@ cd cardoc-obd-maui
 
 dotnet restore
 dotnet test                                    # тести ядра, без Android workload
-dotnet build src/CarDoc.App -f net10.0-android
+dotnet build src/CarDoc.Maui -f net10.0-android
 ```
 
 **В емуляторі.** Запустіть застосунок, на екрані підключення оберіть режим **Демо** —

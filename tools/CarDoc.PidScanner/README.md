@@ -212,7 +212,7 @@ watch it move live in the app — see the next section.
 ## The workflow: scanner finds it, a human writes it down, the app shows it
 
 ```
-CarDoc.PidScanner            a human                        CarDoc.App
+CarDoc.PidScanner            a human                        CarDoc.Maui
 ──────────────────           ─────────                      ──────────
 finds an identifier   ──►    adds one entry to       ──►    shows the parameter
 that answers                 src/CarDoc.Core/                with NO code change

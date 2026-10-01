@@ -5,7 +5,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/src/">
-    <Project Path="src/CarDoc.App/CarDoc.App.csproj" />
+    <Project Path="src/CarDoc.Maui/CarDoc.Maui.csproj" />
     <Project Path="src/CarDoc.Core/CarDoc.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">

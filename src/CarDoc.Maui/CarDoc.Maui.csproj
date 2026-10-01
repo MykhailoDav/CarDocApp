@@ -10,7 +10,7 @@
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>CarDoc</RootNamespace>
-		<AssemblyName>CarDoc.App</AssemblyName>
+		<AssemblyName>CarDoc.Maui</AssemblyName>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
 
@@ -53,10 +53,17 @@
 		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.12" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+		<!--
+			sqlite-net-pcl 1.11.x already brings a complete, current SQLitePCLRaw stack: provider
+			e_sqlite3 3.0.3, core 3.0.3 and the SourceGear.sqlite3 3.53 native library, and it
+			initialises the provider itself so no Batteries.Init call is needed.
+			bundle_green 2.1.x used to sit alongside it. That was wrong twice over: it mixed the v2
+			and v3 package lines in one graph, and it packaged a SECOND copy of libe_sqlite3.so into
+			the APK, which is what produced the XA4301 "APK already contains the item" warnings.
+			Removing it also disposes of advisory GHSA-2m69-gcr7-jv3q, since the vulnerable native
+			library came from the v2 bundle and not from here.
+		-->
 		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
-		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
-		<!-- bundle_green 2.1.11 drags in a vulnerable e_sqlite3 (GHSA-2m69-gcr7-jv3q); pin the patched native lib. -->
-		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.13" />
 	</ItemGroup>
 
 	<ItemGroup>

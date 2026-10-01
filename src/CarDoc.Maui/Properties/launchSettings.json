@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "CarDoc.App": {
+    "CarDoc.Maui": {
       "commandName": "Project"
     }
   }
