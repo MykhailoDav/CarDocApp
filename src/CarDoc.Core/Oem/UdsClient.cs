@@ -1,3 +1,4 @@
+using CarDoc.Core.Dtc;
 using System.Globalization;
 using CarDoc.Core.Obd;
 
@@ -541,4 +542,63 @@ public sealed class UdsClient : IUdsClient
 			// and there is nothing left to try: the link is gone anyway.
 		}
 	}
+	/// <inheritdoc />
+	public async Task<IReadOnlyList<UdsDtc>> ReadExtendedDtcsAsync(
+		IEnumerable<string> ecuHeaders,
+		byte statusMask,
+		CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(ecuHeaders);
+
+		var found = new List<UdsDtc>();
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		foreach (var header in ecuHeaders)
+		{
+			if (string.IsNullOrWhiteSpace(header))
+			{
+				continue;
+			}
+
+			cancellationToken.ThrowIfCancellationRequested();
+
+			// 19 02 <mask>: ReadDTCInformation / reportDTCByStatusMask. The subfunction and the mask
+			// travel as the "identifier", which is exactly the shape ReadByIdentifierAsync sends.
+			var result = await ReadByIdentifierAsync(
+				header,
+				readDtcInformationService,
+				[reportDtcByStatusMask, statusMask],
+				cancellationToken).ConfigureAwait(false);
+
+			// NegativeResponse and NoData are both "no codes from here" for this purpose, and both
+			// are expected: a module that does not implement 0x19 answers 7F 19 11, and an address
+			// with nothing behind it stays silent. Neither is worth failing the whole sweep over -
+			// one unlucky address must not hide the codes the next one is holding.
+			if (!result.IsSuccess || result.Data.Length == 0)
+			{
+				continue;
+			}
+
+			foreach (var dtc in DtcDecoder.DecodeUds(result.Data, header))
+			{
+				// The same fault often appears at several addresses on a CAN bus, because a module
+				// mirrors a bus-off reported by its neighbour. Key on code AND address so a genuine
+				// duplicate is dropped while the same code from two modules is kept - knowing WHICH
+				// module complains is most of the diagnosis.
+				if (seen.Add($"{header}|{dtc.FullCode}"))
+				{
+					found.Add(dtc);
+				}
+			}
+		}
+
+		return found;
+	}
+
+	/// <summary>ISO 14229 ReadDTCInformation.</summary>
+	const byte readDtcInformationService = 0x19;
+
+	/// <summary>Subfunction 0x02, reportDTCByStatusMask.</summary>
+	const byte reportDtcByStatusMask = 0x02;
+
 }

@@ -81,6 +81,56 @@ public static class DtcDecoder
 	/// this runs while a fault list is being rendered, and a malformed string must not take the
 	/// screen down.
 	/// </remarks>
+	/// <summary>
+	/// Decodes a UDS service 0x19 answer into the codes a non-emissions module reported.
+	/// </summary>
+	/// <remarks>
+	/// Shape: an optional "59 02 &lt;availabilityMask&gt;" echo, then FOUR bytes per code - three DTC
+	/// bytes plus one status byte. The first two DTC bytes use the same bit layout as mode 03, so
+	/// <see cref="Decode"/> is reused rather than duplicated; the third is the ISO 14229 failure
+	/// type, the suffix a workshop manual writes in "P0401-17".
+	/// Two robustness rules, both of which a real bus will exercise: an all-zero group is padding
+	/// and is skipped, and a trailing group shorter than four bytes is ignored rather than read past
+	/// the end of the array.
+	/// The echo is detected rather than assumed, because adapters differ on whether they hand it
+	/// back: a leading 0x59 0x02 pair is stripped together with the one availability-mask byte.
+	/// </remarks>
+	/// <param name="payload">Response bytes, with or without the service echo.</param>
+	/// <param name="ecuHeader">The module that answered, carried through for display.</param>
+	public static IReadOnlyList<UdsDtc> DecodeUds(byte[] payload, string ecuHeader)
+	{
+		if (payload is null || payload.Length < 4)
+		{
+			return [];
+		}
+
+		var start = 0;
+		if (payload.Length >= 3 && payload[0] == 0x59 && payload[1] == 0x02)
+		{
+			// Service echo (0x19 + 0x40), subfunction, then the status availability mask.
+			start = 3;
+		}
+
+		var codes = new List<UdsDtc>();
+		for (var i = start; i + 3 < payload.Length; i += 4)
+		{
+			var high = payload[i];
+			var low = payload[i + 1];
+			var failureType = payload[i + 2];
+			var status = payload[i + 3];
+
+			if (high == 0 && low == 0 && failureType == 0)
+			{
+				// Padding, exactly as "00 00" is in a mode 03 list.
+				continue;
+			}
+
+			codes.Add(new UdsDtc(Decode(high, low), failureType, status, ecuHeader));
+		}
+
+		return codes;
+	}
+
 	public static DtcSystem SystemOf(string code) => LetterOf(code) switch
 	{
 		'C' => DtcSystem.Chassis,

@@ -157,6 +157,39 @@
                            Margin="4,12,4,0"
                            Text="Постійні коди (режим 0A) стирає лише сам ЕБК, після того як переконається, що несправності більше немає. Режим 04 їх не чіпає." />
 
+                    <!--
+                        Modes 03/07/0A are an EMISSIONS interface, so an ABS, airbag or body module
+                        is not obliged to answer them and usually does not. That is why a dashboard
+                        lamp can be lit while the lists above are empty. This section addresses
+                        those modules directly with UDS service 0x19.
+                    -->
+                    <Label Style="{StaticResource LabelSectionHeader}" Text="РОЗШИРЕНЕ · UDS 19 02" />
+
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="Стандартні режими 03/07/0A показують лише помилки, повʼязані з викидами. Помилки ABS, подушок, ESP чи панелі приладів живуть в інших блоках — їх треба питати окремо." />
+
+                            <Button Text="Сканувати блоки 7E0…7E7"
+                                    Command="{Binding ScanExtendedCommand}"
+                                    IsEnabled="{Binding CanScanExtended}" />
+
+                            <ActivityIndicator IsRunning="{Binding IsExtendedScanning}"
+                                               IsVisible="{Binding IsExtendedScanning}"
+                                               HorizontalOptions="Start" />
+
+                            <Label Style="{StaticResource ValueMonoSmall}"
+                                   LineBreakMode="WordWrap"
+                                   Text="{Binding ExtendedMessage}"
+                                   IsVisible="{Binding HasExtendedMessage}" />
+
+                            <VerticalStackLayout Spacing="8"
+                                                 IsVisible="{Binding HasExtended}"
+                                                 BindableLayout.ItemsSource="{Binding ExtendedCodes}"
+                                                 BindableLayout.ItemTemplate="{StaticResource DtcRowTemplate}" />
+                        </VerticalStackLayout>
+                    </Border>
+
                     <Button Margin="0,8,0,0"
                             Style="{StaticResource ButtonDanger}"
                             Text="Скинути помилки"

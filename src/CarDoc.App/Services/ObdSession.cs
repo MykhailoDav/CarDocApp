@@ -87,6 +87,7 @@ public sealed class ObdSession : IObdSession, IDisposable
 	static readonly TimeSpan maxReconnectDelay = TimeSpan.FromSeconds(16);
 
 	readonly IObdTransportFactory transportFactory;
+	readonly IPermissionService permissions;
 	readonly IVehicleProfileStore profileStore;
 
 	/// <summary>
@@ -177,20 +178,24 @@ public sealed class ObdSession : IObdSession, IDisposable
 	/// <param name="poller">The process-wide polling loop, which reads through this session's connection.</param>
 	/// <param name="pidCatalog">Optional: lets the connection resolve supported PIDs to definitions.</param>
 	/// <param name="dtcCatalog">Optional: turns a raw trouble code into text.</param>
+	/// <param name="permissions">Gate for the Bluetooth path; never consulted in demo mode.</param>
 	public ObdSession(
 		IObdTransportFactory transportFactory,
 		IVehicleProfileStore profileStore,
 		ILiveDataPoller poller,
+		IPermissionService permissions,
 		IPidCatalog? pidCatalog = null,
 		IDtcCatalog? dtcCatalog = null)
 	{
 		ArgumentNullException.ThrowIfNull(transportFactory);
 		ArgumentNullException.ThrowIfNull(profileStore);
 		ArgumentNullException.ThrowIfNull(poller);
+		ArgumentNullException.ThrowIfNull(permissions);
 
 		this.transportFactory = transportFactory;
 		this.profileStore = profileStore;
 		this.poller = poller;
+		this.permissions = permissions;
 		this.pidCatalog = pidCatalog;
 		this.dtcCatalog = dtcCatalog;
 	}
@@ -256,6 +261,21 @@ public sealed class ObdSession : IObdSession, IDisposable
 			{
 				// Two screens racing to connect to the same adapter must not close a live socket.
 				return true;
+			}
+
+			// The permission gate comes BEFORE the foreground service and before the socket.
+			// On API 34+ a connectedDevice foreground service may only start when a prerequisite
+			// runtime permission is already held, so starting the host first turns a refusal into a
+			// SecurityException from the platform instead of a state the UI can explain.
+			// Demo mode is deliberately exempt: there is no radio behind the replay, and prompting
+			// for Bluetooth to run a simulation would be both pointless and obnoxious.
+			if (kind == ObdTransportKind.Bluetooth
+				&& !await permissions.EnsureBluetoothPermissionsAsync().ConfigureAwait(false))
+			{
+				SetState(
+					ObdSessionState.PermissionDenied,
+					"CarDoc has no Bluetooth permission, so the adapter cannot be opened.");
+				return false;
 			}
 
 			await TearDownLinkAsync().ConfigureAwait(false);

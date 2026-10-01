@@ -100,6 +100,9 @@ public partial class ConnectionViewModel : ObservableObject
 
 	bool subscribed;
 
+	/// <summary>Guards the one-shot permission prompt raised when the real adapter is chosen.</summary>
+	bool permissionPromptShown;
+
 	/// <param name="session">The one owner of the link. The only way this screen reaches hardware.</param>
 	/// <param name="permissions">
 	/// Asked directly so the "grant permission" button can re-prompt without opening a socket, and
@@ -310,8 +313,35 @@ public partial class ConnectionViewModel : ObservableObject
 	}
 
 	/// <summary>Picks Demo or the real adapter. Bound to the two halves of the segmented control.</summary>
+	/// <remarks>
+	/// Choosing the real adapter is the moment the system permission dialog belongs: the user has
+	/// just said, explicitly, that they want to talk to hardware. Asking on page-appear instead
+	/// would be a prompt nobody asked for and the fastest route to a permanent "don't ask again";
+	/// asking only after a failed connect means the first attempt always fails for no visible
+	/// reason, which is what used to send people hunting through system settings by hand.
+	/// Asked at most once per screen visit, so repeatedly tapping the segment cannot nag.
+	/// </remarks>
 	[RelayCommand]
-	void SelectTransport(ObdTransportKind kind) => TransportKind = kind;
+	async Task SelectTransportAsync(ObdTransportKind kind)
+	{
+		TransportKind = kind;
+
+		if (kind != ObdTransportKind.Bluetooth || permissionPromptShown)
+		{
+			return;
+		}
+
+		permissionPromptShown = true;
+
+		// Check silently first: when the permission is already granted there is nothing to show,
+		// and RequestAsync on an granted permission still costs a round trip to the activity.
+		if (await permissions.HasBluetoothPermissionsAsync().ConfigureAwait(true))
+		{
+			return;
+		}
+
+		await GrantPermissionAsync().ConfigureAwait(true);
+	}
 
 	/// <summary>Empties the live log without touching the link.</summary>
 	[RelayCommand]

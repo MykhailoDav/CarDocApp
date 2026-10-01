@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CarDoc.Core.Dtc;
 using CarDoc.Core.Models;
+using CarDoc.Core.Oem;
 using CarDoc.Core.Obd;
 using CarDoc.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -54,19 +55,26 @@ public partial class DtcViewModel : ObservableObject
 	readonly IObdSession session;
 	readonly IObdConnection connection;
 	readonly IDtcCatalog catalog;
+	readonly IUdsClient uds;
 
 	/// <param name="session">The one live session; read only - this view model never opens a link.</param>
 	/// <param name="connection">The session's current connection: modes 03, 07, 0A and 04 live here.</param>
 	/// <param name="catalog">Offline description table. It is the only source of the Ukrainian text.</param>
-	public DtcViewModel(IObdSession session, IObdConnection connection, IDtcCatalog catalog)
+	public DtcViewModel(
+		IObdSession session,
+		IObdConnection connection,
+		IDtcCatalog catalog,
+		IUdsClient uds)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(connection);
 		ArgumentNullException.ThrowIfNull(catalog);
+		ArgumentNullException.ThrowIfNull(uds);
 
 		this.session = session;
 		this.connection = connection;
 		this.catalog = catalog;
+		this.uds = uds;
 
 		// Partial properties cannot carry initialisers, so the defaults live here.
 		LinkMessage = DescribeState(session.State);
@@ -393,4 +401,93 @@ public partial class DtcViewModel : ObservableObject
 		ObdSessionState.PermissionDenied => "Немає дозволу на Bluetooth — надайте його на екрані підключення.",
 		_ => "Адаптер не підключено.",
 	};
+	/// <summary>Codes read from modules that standard OBD-II cannot reach.</summary>
+	public ObservableCollection<DtcRow> ExtendedCodes { get; } = [];
+
+	[ObservableProperty]
+	public partial bool HasExtended { get; set; }
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(CanScanExtended))]
+	public partial bool IsExtendedScanning { get; set; }
+
+	/// <summary>The scan button's guard. XAML cannot negate a bool without a converter.</summary>
+	public bool CanScanExtended => !IsExtendedScanning;
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasExtendedMessage))]
+	public partial string ExtendedMessage { get; set; } = string.Empty;
+
+	/// <summary>Same reason: XAML has no string-emptiness test of its own.</summary>
+	public bool HasExtendedMessage => !string.IsNullOrEmpty(ExtendedMessage);
+
+	/// <summary>
+	/// Interrogates every module on the bus with UDS service 0x19, not just the emissions ones.
+	/// </summary>
+	/// <remarks>
+	/// This is the answer to the commonest complaint about an OBD-II app: the dashboard shows a
+	/// warning lamp and the app reports no faults. Modes 03/07/0A are an EMISSIONS interface, so an
+	/// ABS, airbag, body or steering module is under no obligation to answer them and generally
+	/// does not. Those modules do answer service 0x19 when addressed directly, which is what this
+	/// does for 7E0 through 7E7.
+	/// Slow on purpose: each address is a separate addressed exchange and the adapter needs roughly
+	/// 56 ms per request, so the UI says so rather than looking frozen.
+	/// </remarks>
+	[RelayCommand]
+	async Task ScanExtendedAsync(CancellationToken cancellationToken)
+	{
+		if (!IsConnected)
+		{
+			ExtendedMessage = "Спершу підключіться до автомобіля.";
+			return;
+		}
+
+		IsExtendedScanning = true;
+		ExtendedMessage = "Опитую блоки 7E0…7E7 через UDS 19 02…";
+		try
+		{
+			ExtendedCodes.Clear();
+
+			// 0xFF: every code the module holds, confirmed or not. A narrower mask would hide
+			// exactly the intermittent faults a driver is usually chasing.
+			var codes = await uds
+				.ReadExtendedDtcsAsync(extendedScanHeaders, 0xFF, cancellationToken)
+				.ConfigureAwait(true);
+
+			foreach (var dtc in codes)
+			{
+				ExtendedCodes.Add(new DtcRow(
+					$"{dtc.FullCode}  ·  {dtc.EcuHeader}",
+					catalog.Describe(dtc.Code),
+					DescribeSystem(DtcDecoder.SystemOf(dtc.Code)),
+					DtcDecoder.IsManufacturerSpecific(dtc.Code),
+					dtc.Confirmed || dtc.TestFailedNow));
+			}
+
+			HasExtended = ExtendedCodes.Count > 0;
+			ExtendedMessage = HasExtended
+				? $"Знайдено {ExtendedCodes.Count} код(ів) поза стандартним OBD-II."
+				: "Жоден блок не повернув додаткових кодів. Якщо на панелі горить лампа, її блок "
+					+ "може використовувати власний протокол виробника, а не UDS 19.";
+		}
+		catch (OperationCanceledException)
+		{
+			ExtendedMessage = "Сканування скасовано.";
+		}
+		catch (Exception exception)
+		{
+			// A sweep that fails halfway must not take the screen down: the standard lists above it
+			// are still valid and are what most users came for.
+			ExtendedMessage = $"Сканування не завершилось: {exception.Message}";
+		}
+		finally
+		{
+			IsExtendedScanning = false;
+		}
+	}
+
+	/// <summary>7E0..7E7 - the eleven-bit diagnostic request addresses used on this bus.</summary>
+	static readonly string[] extendedScanHeaders =
+		["7E0", "7E1", "7E2", "7E3", "7E4", "7E5", "7E6", "7E7"];
+
 }

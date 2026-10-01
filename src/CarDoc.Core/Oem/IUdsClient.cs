@@ -1,3 +1,4 @@
+using CarDoc.Core.Dtc;
 using CarDoc.Core.Obd;
 
 namespace CarDoc.Core.Oem;
@@ -80,4 +81,26 @@ public interface IUdsClient
 
 	/// <summary>Probes each header in order (never in parallel - the adapter is half-duplex).</summary>
 	Task<IReadOnlyList<EcuProbeResult>> ProbeEcusAsync(IEnumerable<string> headers, CancellationToken cancellationToken);
+
+	/// <summary>
+	/// Reads trouble codes from modules that standard OBD-II cannot see, via UDS service 0x19.
+	/// </summary>
+	/// <remarks>
+	/// Modes 03/07/0A are an EMISSIONS interface. A module that plays no part in emissions
+	/// monitoring - ABS, airbag, body control, power steering, the instrument cluster itself - is
+	/// under no obligation to answer them, and most do not. So a car can show warning lamps on the
+	/// dashboard while mode 03 honestly reports no faults: the lamps are lit by modules that were
+	/// never asked. This walks the given addresses and asks each one directly.
+	/// A module that answers 7F is NOT an error: it exists and refused this particular request,
+	/// which is still proof it is there. Only silence means nothing is at that address.
+	/// </remarks>
+	/// <param name="ecuHeaders">Addresses to interrogate, e.g. 7E0..7E7.</param>
+	/// <param name="statusMask">
+	/// ISO 14229 status mask. 0xFF asks for every code the module holds, which is what a
+	/// diagnostic sweep wants; a narrower mask such as 0x08 returns confirmed faults only.
+	/// </param>
+	Task<IReadOnlyList<UdsDtc>> ReadExtendedDtcsAsync(
+		IEnumerable<string> ecuHeaders,
+		byte statusMask,
+		CancellationToken cancellationToken);
 }
