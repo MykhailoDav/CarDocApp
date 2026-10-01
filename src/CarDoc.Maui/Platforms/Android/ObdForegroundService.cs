@@ -43,6 +43,14 @@ public sealed class ObdForegroundService : Service
 	/// update replaces the ongoing notification instead of stacking a new one.</summary>
 	const int notificationId = 1327;
 
+	/// <summary>Identifies the lock in "adb shell dumpsys power", which is how it gets diagnosed.</summary>
+	const string wakeLockTag = "CarDoc::ObdPolling";
+
+	static readonly object wakeLockGate = new();
+
+	/// <summary>Static so a recreated Service instance cannot orphan a held lock.</summary>
+	static PowerManager.WakeLock? wakeLock;
+
 	/// <summary>The session this instance is hosting; null when Android recreated us without one.</summary>
 	IObdSession? session;
 
@@ -106,18 +114,28 @@ public sealed class ObdForegroundService : Service
 	/// </param>
 	public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
 	{
+		// The channel must exist before ANY notification is posted on API 26+, including the
+		// fallback one below, so it is the very first thing that happens here.
+		EnsureNotificationChannel();
+
 		// Attached first, so the very first notification already says what the session is doing.
 		AttachSession();
 
 		if (!TryStartForeground())
 		{
-			// Android gives a started foreground service about five seconds to post its notification
-			// and kills the process otherwise. If it could not be posted there is nothing to
-			// salvage: stop cleanly and let the session carry on unprotected while the app is
-			// visible.
+			// Context.StartForegroundService is a PROMISE to the system that this service posts a
+			// notification within about five seconds. Breaking it is not a soft failure: ActivityManager
+			// still has fgRequired set and kills the process with
+			// "Context.startForegroundService() did not then call Service.startForeground()".
+			// Stopping here without having posted anything is therefore a guaranteed crash on the
+			// one path that is most likely to fail - a phone where notifications were refused.
+			// So the promise is satisfied with a bare notification first, and only then do we stop.
+			SatisfyForegroundPromise();
 			StopHost(startId);
 			return StartCommandResult.NotSticky;
 		}
+
+		AcquireWakeLock();
 
 		if (session is null || session.State is ObdSessionState.Disconnected or ObdSessionState.Failed)
 		{
@@ -136,6 +154,8 @@ public sealed class ObdForegroundService : Service
 
 	public override void OnDestroy()
 	{
+		ReleaseWakeLock();
+
 		var current = session;
 		session = null;
 		if (current is not null)
@@ -229,6 +249,117 @@ public sealed class ObdForegroundService : Service
 	}
 
 	void OnSessionStateChanged(object? sender, ObdSessionState state) => UpdateNotification();
+
+	/// <summary>
+	/// Posts the simplest possible notification so the startForegroundService promise is kept.
+	/// </summary>
+	/// <remarks>
+	/// Deliberately depends on nothing: no session lookup, no content intent, no dynamic text. It
+	/// runs on the path where the normal notification could NOT be built, so every extra dependency
+	/// is another way to fail while the five second clock is running.
+	/// If even this fails there is nothing further to try, and the exception is swallowed rather
+	/// than being allowed to replace the real cause in the crash report.
+	/// </remarks>
+	void SatisfyForegroundPromise()
+	{
+		try
+		{
+			EnsureNotificationChannel();
+
+			// The platform builder, matching BuildNotification: one statement per setter, because the
+			// binding's setters are annotated nullable and chaining them only buys null warnings.
+			var builder = new Notification.Builder(this, channelId);
+			builder.SetContentTitle("CarDoc");
+			builder.SetContentText("Завершення роботи зі службою підключення…");
+			builder.SetSmallIcon(global::Android.Resource.Drawable.StatNotifySync);
+			builder.SetOngoing(false);
+			var notification = builder.Build();
+
+			if (OperatingSystem.IsAndroidVersionAtLeast(29))
+			{
+				StartForeground(
+					notificationId,
+					notification,
+					global::Android.Content.PM.ForegroundService.TypeConnectedDevice);
+			}
+			else
+			{
+				StartForeground(notificationId, notification);
+			}
+
+			foregroundStarted = true;
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"ObdForegroundService: could not satisfy the foreground promise: {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// Holds a PARTIAL_WAKE_LOCK while the session is live.
+	/// </summary>
+	/// <remarks>
+	/// A foreground service stops the PROCESS being reclaimed; it does NOT keep the CPU out of
+	/// suspend. The polling loop is an await Task.Delay and the RFCOMM reader is a blocking stream
+	/// read, and both simply stop making progress under Doze - which is the state a phone enters
+	/// minutes after the screen goes off on a windscreen mount.
+	/// STATIC on purpose: Android may destroy and recreate the Service object inside one process,
+	/// and an instance field would leave the first lock held with nothing able to release it.
+	/// Reference counting is off and the release is guarded, so a double release cannot throw
+	/// "WakeLock under-locked".
+	/// </remarks>
+	static void AcquireWakeLock()
+	{
+		lock (wakeLockGate)
+		{
+			if (wakeLock is { IsHeld: true })
+			{
+				return;
+			}
+
+			try
+			{
+				if (AndroidApplication.Context.GetSystemService(PowerService) is not PowerManager power)
+				{
+					return;
+				}
+
+				wakeLock ??= power.NewWakeLock(WakeLockFlags.Partial, wakeLockTag);
+				if (wakeLock is null)
+				{
+					return;
+				}
+
+				wakeLock.SetReferenceCounted(false);
+				wakeLock.Acquire();
+			}
+			catch (Exception ex)
+			{
+				// Without it polling still works while the screen is on, which is better than
+				// refusing to connect at all.
+				Debug.WriteLine($"ObdForegroundService: wake lock not acquired: {ex.Message}");
+			}
+		}
+	}
+
+	/// <summary>Releases the wake lock. Safe to call when none is held.</summary>
+	static void ReleaseWakeLock()
+	{
+		lock (wakeLockGate)
+		{
+			try
+			{
+				if (wakeLock is { IsHeld: true })
+				{
+					wakeLock.Release();
+				}
+			}
+			catch (Exception ex)
+			{
+				Debug.WriteLine($"ObdForegroundService: wake lock not released: {ex.Message}");
+			}
+		}
+	}
 
 	bool TryStartForeground()
 	{
@@ -380,6 +511,10 @@ public sealed class ObdForegroundService : Service
 	/// <summary>Takes the notification down and ends this service instance.</summary>
 	void StopHost(int startId)
 	{
+		// First, before anything can throw: a leaked PARTIAL_WAKE_LOCK drains the battery of a
+		// phone the user has left on the windscreen and gives no sign that it is doing so.
+		ReleaseWakeLock();
+
 		if (foregroundStarted)
 		{
 			foregroundStarted = false;

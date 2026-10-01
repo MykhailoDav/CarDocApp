@@ -87,6 +87,32 @@
           RowDefinitions="Auto,Auto,2*,3*,Auto">
 
         <!--  Row 0: where the session is, in one glance.  -->
+                    <!--
+                        A crash in a car is a crash nobody can report: by the time the phone reaches
+                        a laptop, logcat has rolled over. The previous run's trace is surfaced here
+                        so it can be shared from the vehicle.
+                    -->
+                    <Border Style="{StaticResource Card}"
+                            Stroke="{StaticResource Critical}"
+                            IsVisible="{Binding HasCrashReport}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Style="{StaticResource LabelTitle}"
+                                   TextColor="{StaticResource Critical}"
+                                   Text="Попередній запуск завершився збоєм" />
+                            <Label Style="{StaticResource ValueMonoSmall}"
+                                   LineBreakMode="WordWrap"
+                                   Text="{Binding CrashReportPreview}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Button Grid.Column="0"
+                                        Text="Надіслати"
+                                        Command="{Binding ShareCrashReportCommand}" />
+                                <Button Grid.Column="1"
+                                        Text="Приховати"
+                                        Command="{Binding DismissCrashReportCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
         <Border Grid.Row="0" Style="{StaticResource Card}">
             <Grid ColumnDefinitions="Auto,*"
                   ColumnSpacing="12"

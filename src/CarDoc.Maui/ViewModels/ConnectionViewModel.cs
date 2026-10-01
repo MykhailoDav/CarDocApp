@@ -292,6 +292,7 @@ public partial class ConnectionViewModel : ObservableObject
 		subscribed = true;
 
 		ApplyState(session.State);
+		CheckForCrashReport();
 
 		// Fire and forget on purpose: OnAppearing must not block on a binder round trip to the
 		// system Bluetooth service. The discard is explicit because CS4014 is an error here, and
@@ -764,4 +765,69 @@ public partial class ConnectionViewModel : ObservableObject
 		OnPropertyChanged(nameof(IsConnectVisible));
 		OnPropertyChanged(nameof(IsDisconnectVisible));
 	}
+	/// <summary>True when a previous run died and left a trace behind.</summary>
+	[ObservableProperty]
+	public partial bool HasCrashReport { get; set; }
+
+	/// <summary>First lines of that trace, enough to recognise the failure at a glance.</summary>
+	[ObservableProperty]
+	public partial string CrashReportPreview { get; set; } = string.Empty;
+
+	/// <summary>
+	/// Looks for a crash left by a previous run. Called when the screen appears.
+	/// </summary>
+	/// <remarks>
+	/// The connection screen is where this belongs: it is the first thing opened after a restart,
+	/// and a crash almost always happened while talking to the adapter.
+	/// </remarks>
+	public void CheckForCrashReport()
+	{
+		if (!CrashLog.Exists)
+		{
+			HasCrashReport = false;
+			CrashReportPreview = string.Empty;
+			return;
+		}
+
+		var text = CrashLog.Read();
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			HasCrashReport = false;
+			return;
+		}
+
+		// A stack trace is long and a card is small; the exception line is what identifies it.
+		var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+		CrashReportPreview = string.Join('\n', lines.Take(8)).Trim();
+		HasCrashReport = true;
+	}
+
+	/// <summary>Hands the whole file to the share sheet, so it can be sent from the car.</summary>
+	[RelayCommand]
+	async Task ShareCrashReportAsync()
+	{
+		try
+		{
+			await Share.Default.RequestAsync(new ShareFileRequest
+			{
+				Title = "Журнал збою CarDoc",
+				File = new ShareFile(CrashLog.Path),
+			}).ConfigureAwait(true);
+		}
+		catch (Exception exception)
+		{
+			// Sharing is a convenience; failing at it must not cost the user the connection screen.
+			CrashReportPreview = $"Не вдалося поділитися файлом: {exception.Message}";
+		}
+	}
+
+	/// <summary>Drops the file once it has been read or sent.</summary>
+	[RelayCommand]
+	void DismissCrashReport()
+	{
+		CrashLog.Clear();
+		HasCrashReport = false;
+		CrashReportPreview = string.Empty;
+	}
+
 }
