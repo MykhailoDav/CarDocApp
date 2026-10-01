@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:CarDoc.Controls"
+             xmlns:pids="clr-namespace:CarDoc.Core.Pids;assembly=CarDoc.Core"
+             x:Class="CarDoc.Controls.ParameterTile">
+
+    <!--
+        The content binds to the CONTROL, not to whatever the page put in the BindingContext:
+        ParameterTile.xaml.cs points this Border at the control itself right after
+        InitializeComponent. The tile therefore only ever shows what its own bindable properties
+        were given, which is what makes it reusable in any DataTemplate.
+        The stroke follows the value zone, and the zone is whatever PidDefinition.Evaluate returned
+        in the view model - no threshold is ever compared here.
+    -->
+    <Border x:Name="tileRoot"
+            x:DataType="controls:ParameterTile"
+            Style="{StaticResource Card}">
+
+        <Border.Triggers>
+            <DataTrigger TargetType="Border"
+                         Binding="{Binding Zone}"
+                         Value="{x:Static pids:ValueZone.Warning}">
+                <Setter Property="Stroke" Value="{StaticResource Warning}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border"
+                         Binding="{Binding Zone}"
+                         Value="{x:Static pids:ValueZone.Critical}">
+                <Setter Property="Stroke" Value="{StaticResource Critical}" />
+            </DataTrigger>
+        </Border.Triggers>
+
+        <VerticalStackLayout Spacing="4">
+
+            <Label Style="{StaticResource LabelCaption}"
+                   Text="{Binding Caption}"
+                   MaxLines="1"
+                   LineBreakMode="TailTruncation" />
+
+            <!--  The measured number. Mono so the digits do not jitter as the value changes.  -->
+            <HorizontalStackLayout Spacing="4"
+                                   IsVisible="{Binding IsAvailable}">
+                <Label Style="{StaticResource ValueMono}"
+                       Text="{Binding Value}"
+                       VerticalOptions="End" />
+                <Label Style="{StaticResource ValueMonoSmall}"
+                       Text="{Binding Unit}"
+                       VerticalOptions="End"
+                       Margin="0,0,0,3" />
+            </HorizontalStackLayout>
+
+            <!--  Never a blank tile: a parameter this car does not have says so in words.  -->
+            <Label Style="{StaticResource LabelCaption}"
+                   Text="{Binding Reason}"
+                   IsVisible="{Binding HasReason}"
+                   LineBreakMode="WordWrap" />
+
+            <!--  "Calculated", "from the adapter", "PID 2F" - the small print under the number.  -->
+            <Label Style="{StaticResource LabelCaption}"
+                   Text="{Binding Note}"
+                   IsVisible="{Binding HasNote}"
+                   FontAttributes="Italic"
+                   LineBreakMode="WordWrap" />
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

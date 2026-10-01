@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:CarDoc.Controls"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Панель приладів">
+
+    <!--
+        Everything on this screen is composed from what the CAR answered, not from a fixed list:
+        DashboardViewModel builds the dials and the tiles against IObdSession.SupportedPids, and a
+        parameter this car does not have is shown with the words "недоступно на цьому авто" and the
+        reason - never as an empty box.
+    -->
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="12">
+
+            <!--  Link state, the MEASURED refresh rate, and the cadence control.  -->
+            <Border Style="{StaticResource CardRaised}">
+                <VerticalStackLayout Spacing="8">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Style="{StaticResource LabelTitle}"
+                                   Text="{Binding ConnectionStateText}" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding StatusDetailText}"
+                                   IsVisible="{Binding HasStatusDetail}"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="End" Spacing="0">
+                            <Label Style="{StaticResource ValueMonoLarge}"
+                                   Text="{Binding RefreshRateText}"
+                                   HorizontalTextAlignment="End" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="оновлень/с (виміряно)"
+                                   HorizontalTextAlignment="End" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource Divider}" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          RowDefinitions="Auto,Auto"
+                          ColumnSpacing="8"
+                          RowSpacing="4">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Style="{StaticResource LabelCaption}"
+                               Text="Інтервал опитування"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Row="0" Grid.Column="1"
+                                ItemsSource="{Binding PollIntervalLabels}"
+                                SelectedIndex="{Binding SelectedPollIntervalIndex}" />
+                        <Button Grid.Row="0" Grid.Column="2"
+                                Text="Оновити"
+                                Padding="12,8"
+                                Command="{Binding ReloadCommand}" />
+                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                               Style="{StaticResource ValueMonoSmall}"
+                               Text="{Binding CycleSummaryText}" />
+                    </Grid>
+
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="ELM327 витрачає ≈56 мс на кожен запит, тому частоту оновлення обмежує адаптер, а не застосунок."
+                           LineBreakMode="WordWrap" />
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!--
+                The four dials, in fixed positions: оберти, швидкість, температура ОР, навантаження.
+                Each cell holds the gauge and, in its place, the reason there is no needle to watch.
+            -->
+            <Grid ColumnDefinitions="*,*"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="8"
+                  RowSpacing="8">
+
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}" Padding="8">
+                    <Grid HeightRequest="156">
+                        <controls:GaugeView Caption="{Binding RpmGauge.Caption}"
+                                            Unit="{Binding RpmGauge.Unit}"
+                                            Min="{Binding RpmGauge.Min}"
+                                            Max="{Binding RpmGauge.Max}"
+                                            WarningThreshold="{Binding RpmGauge.WarningThreshold}"
+                                            CriticalThreshold="{Binding RpmGauge.CriticalThreshold}"
+                                            HasValue="{Binding RpmGauge.HasValue}"
+                                            Value="{Binding RpmGauge.Value}"
+                                            IsVisible="{Binding RpmGauge.IsLive}" />
+                        <VerticalStackLayout IsVisible="{Binding RpmGauge.IsUnavailable}"
+                                             VerticalOptions="Center"
+                                             Spacing="4">
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding RpmGauge.Caption}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding RpmGauge.StateText}"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}" Padding="8">
+                    <Grid HeightRequest="156">
+                        <controls:GaugeView Caption="{Binding SpeedGauge.Caption}"
+                                            Unit="{Binding SpeedGauge.Unit}"
+                                            Min="{Binding SpeedGauge.Min}"
+                                            Max="{Binding SpeedGauge.Max}"
+                                            WarningThreshold="{Binding SpeedGauge.WarningThreshold}"
+                                            CriticalThreshold="{Binding SpeedGauge.CriticalThreshold}"
+                                            HasValue="{Binding SpeedGauge.HasValue}"
+                                            Value="{Binding SpeedGauge.Value}"
+                                            IsVisible="{Binding SpeedGauge.IsLive}" />
+                        <VerticalStackLayout IsVisible="{Binding SpeedGauge.IsUnavailable}"
+                                             VerticalOptions="Center"
+                                             Spacing="4">
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding SpeedGauge.Caption}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding SpeedGauge.StateText}"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Padding="8">
+                    <Grid HeightRequest="156">
+                        <controls:GaugeView Caption="{Binding CoolantGauge.Caption}"
+                                            Unit="{Binding CoolantGauge.Unit}"
+                                            Min="{Binding CoolantGauge.Min}"
+                                            Max="{Binding CoolantGauge.Max}"
+                                            WarningThreshold="{Binding CoolantGauge.WarningThreshold}"
+                                            CriticalThreshold="{Binding CoolantGauge.CriticalThreshold}"
+                                            HasValue="{Binding CoolantGauge.HasValue}"
+                                            Value="{Binding CoolantGauge.Value}"
+                                            IsVisible="{Binding CoolantGauge.IsLive}" />
+                        <VerticalStackLayout IsVisible="{Binding CoolantGauge.IsUnavailable}"
+                                             VerticalOptions="Center"
+                                             Spacing="4">
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding CoolantGauge.Caption}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding CoolantGauge.StateText}"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="8">
+                    <Grid HeightRequest="156">
+                        <controls:GaugeView Caption="{Binding LoadGauge.Caption}"
+                                            Unit="{Binding LoadGauge.Unit}"
+                                            Min="{Binding LoadGauge.Min}"
+                                            Max="{Binding LoadGauge.Max}"
+                                            WarningThreshold="{Binding LoadGauge.WarningThreshold}"
+                                            CriticalThreshold="{Binding LoadGauge.CriticalThreshold}"
+                                            HasValue="{Binding LoadGauge.HasValue}"
+                                            Value="{Binding LoadGauge.Value}"
+                                            IsVisible="{Binding LoadGauge.IsLive}" />
+                        <VerticalStackLayout IsVisible="{Binding LoadGauge.IsUnavailable}"
+                                             VerticalOptions="Center"
+                                             Spacing="4">
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding LoadGauge.Caption}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="{Binding LoadGauge.StateText}"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+            </Grid>
+
+            <!--  Everything else this car actually supports.  -->
+            <Label Style="{StaticResource LabelSectionHeader}"
+                   Text="ПАРАМЕТРИ"
+                   IsVisible="{Binding HasTiles}" />
+
+            <FlexLayout BindableLayout.ItemsSource="{Binding Tiles}"
+                        IsVisible="{Binding HasTiles}"
+                        Direction="Row"
+                        Wrap="Wrap"
+                        JustifyContent="SpaceBetween">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ParameterTileViewModel">
+                        <controls:ParameterTile FlexLayout.Basis="48%"
+                                                Margin="0,0,0,8"
+                                                Caption="{Binding Caption}"
+                                                Value="{Binding ValueText}"
+                                                Unit="{Binding Unit}"
+                                                Zone="{Binding Zone}"
+                                                IsAvailable="{Binding IsAvailable}"
+                                                Reason="{Binding Reason}"
+                                                Note="{Binding Note}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <!--
+                What this car does NOT have, said out loud. On the bench Espace that is 2F, 42, 5C
+                and 5E - four parameters that would otherwise have been four blank tiles.
+            -->
+            <Label Style="{StaticResource LabelSectionHeader}"
+                   Text="НЕДОСТУПНО НА ЦЬОМУ АВТО"
+                   IsVisible="{Binding HasExcludedTiles}" />
+
+            <Label Style="{StaticResource LabelCaption}"
+                   Text="{Binding ExcludedSummaryText}"
+                   IsVisible="{Binding HasExcludedTiles}"
+                   Margin="4,0,4,4"
+                   LineBreakMode="WordWrap" />
+
+            <FlexLayout BindableLayout.ItemsSource="{Binding ExcludedTiles}"
+                        IsVisible="{Binding HasExcludedTiles}"
+                        Direction="Row"
+                        Wrap="Wrap"
+                        JustifyContent="SpaceBetween">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ParameterTileViewModel">
+                        <controls:ParameterTile FlexLayout.Basis="48%"
+                                                Margin="0,0,0,8"
+                                                Caption="{Binding Caption}"
+                                                Value="{Binding ValueText}"
+                                                Unit="{Binding Unit}"
+                                                Zone="{Binding Zone}"
+                                                IsAvailable="{Binding IsAvailable}"
+                                                Reason="{Binding Reason}"
+                                                Note="{Binding Note}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Native chrome matches the app's Ground/Surface tokens so the status bar does not flash white. -->
+	<color name="colorPrimary">#151A20</color>
+	<color name="colorPrimaryDark">#0B0E11</color>
+	<color name="colorAccent">#38E07B</color>
+	<color name="windowBackground">#0B0E11</color>
+</resources>

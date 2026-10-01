@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.VehiclePage"
+             x:DataType="vm:VehicleViewModel"
+             Title="Автомобіль">
+
+    <!--
+        Every value on this screen carries the SOURCE it came from, because a fact decoded from the
+        VIN on the phone and a fact looked up in an online database are not worth the same.
+        There is no "no network" error state on purpose: the offline decode is a complete answer on
+        its own and simply shows up as a different source.
+    -->
+
+    <ContentPage.Resources>
+
+        <DataTemplate x:Key="FactTemplate" x:DataType="vm:VehicleFact">
+            <Grid Padding="0,4" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                <Label Grid.Row="0" Grid.Column="0"
+                       Style="{StaticResource LabelCaption}"
+                       Text="{Binding Label}" />
+                <Label Grid.Row="0" Grid.Column="1"
+                       Style="{StaticResource LabelCaption}"
+                       HorizontalTextAlignment="End"
+                       Text="{Binding Source}" />
+                <!--  Two labels, one cell: numbers and identifiers get the monospaced face, words do not.  -->
+                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                       IsVisible="{Binding IsText}"
+                       Text="{Binding Value}" />
+                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                       Style="{StaticResource ValueMono}"
+                       FontSize="16"
+                       IsVisible="{Binding IsMono}"
+                       Text="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="EcuTemplate" x:DataType="vm:EcuRow">
+            <Grid Padding="0,4" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Label Grid.Column="0"
+                       Style="{StaticResource ValueMono}"
+                       FontSize="16"
+                       Text="{Binding Header}" />
+                <Label Grid.Column="1"
+                       Style="{StaticResource LabelCaption}"
+                       VerticalTextAlignment="Center"
+                       Text="{Binding Description}" />
+            </Grid>
+        </DataTemplate>
+
+    </ContentPage.Resources>
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="12">
+
+                <!--  Who we are talking to  -->
+                <Border Style="{StaticResource CardRaised}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource LabelCaption}" Text="АВТОМОБІЛЬ" />
+                        <Label Style="{StaticResource LabelTitle}" Text="{Binding DisplayName}" />
+                        <Label Style="{StaticResource LabelCaption}" Text="{Binding LinkMessage}" />
+                        <Label Style="{StaticResource LabelCaption}"
+                               IsVisible="{Binding HasProfileNote}"
+                               Text="{Binding ProfileNote}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Style="{StaticResource LabelCaption}"
+                       IsVisible="{Binding HasStatus}"
+                       Text="{Binding StatusMessage}" />
+
+                <!--  VIN: 17 characters nobody should have to retype by hand  -->
+                <Label Style="{StaticResource LabelSectionHeader}" Text="VIN" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                                <Label Style="{StaticResource ValueMono}"
+                                       FontSize="18"
+                                       IsVisible="{Binding HasVin}"
+                                       Text="{Binding Vin}" />
+                                <Label Style="{StaticResource LabelCaption}"
+                                       IsVisible="{Binding HasVin}"
+                                       Text="{Binding VinSource}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Копіювати"
+                                    VerticalOptions="Center"
+                                    IsVisible="{Binding HasVin}"
+                                    Command="{Binding CopyVinCommand}" />
+                        </Grid>
+
+                        <!--  A car that refuses mode 09 is still perfectly diagnosable: say so, do not go blank.  -->
+                        <Label IsVisible="{Binding HasVinMessage}" Text="{Binding VinMessage}" />
+
+                        <Label Style="{StaticResource LabelCaption}"
+                               TextColor="{StaticResource Warning}"
+                               IsVisible="{Binding HasVinNote}"
+                               Text="{Binding VinNote}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!--  What the VIN decodes to, and what a lookup added on top of it  -->
+                <Label Style="{StaticResource LabelSectionHeader}" Text="ПАСПОРТНІ ДАНІ" />
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasFacts}">
+                    <VerticalStackLayout Spacing="0"
+                                         BindableLayout.ItemsSource="{Binding Facts}"
+                                         BindableLayout.ItemTemplate="{StaticResource FactTemplate}" />
+                </Border>
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasNoFacts}">
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="Характеристик автомобіля ще немає. Вони з'являться, коли буде зчитано VIN." />
+                </Border>
+
+                <!--  The plumbing: protocol, adapter, calibration identifier  -->
+                <Label Style="{StaticResource LabelSectionHeader}" Text="ЗВ'ЯЗОК І ЕЛЕКТРОНІКА" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource LabelCaption}" Text="Протокол обміну" />
+                        <Label Text="{Binding ProtocolName}" />
+
+                        <BoxView Style="{StaticResource Divider}" />
+
+                        <Label Style="{StaticResource LabelCaption}" Text="Адаптер" />
+                        <Label Style="{StaticResource ValueMono}" FontSize="16" Text="{Binding AdapterName}" />
+
+                        <BoxView Style="{StaticResource Divider}" />
+
+                        <Label Style="{StaticResource LabelCaption}" Text="Калібрування ЕБК · режим 09, PID 04" />
+                        <Label Style="{StaticResource ValueMono}"
+                               FontSize="16"
+                               IsVisible="{Binding HasCalibrationId}"
+                               Text="{Binding CalibrationId}" />
+                        <Label Style="{StaticResource LabelCaption}"
+                               IsVisible="{Binding HasNoCalibrationId}"
+                               Text="Автомобіль не повідомляє ідентифікатор калібрування." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!--  Which control units have answered us before  -->
+                <Label Style="{StaticResource LabelSectionHeader}" Text="МОДУЛІ, ЩО ВІДПОВІДАЛИ" />
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasEcus}">
+                    <VerticalStackLayout Spacing="0"
+                                         BindableLayout.ItemsSource="{Binding Ecus}"
+                                         BindableLayout.ItemTemplate="{StaticResource EcuTemplate}" />
+                </Border>
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasNoEcus}">
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="Перелік модулів ще не збережено для цього автомобіля." />
+                </Border>
+
+                <Label Style="{StaticResource LabelCaption}"
+                       Margin="4,8,4,0"
+                       Text="Джерела даних: «з автомобіля» — прочитано по шині; «офлайн-розбір VIN» — обчислено на пристрої без мережі; «NHTSA, онлайн» — довідник виробників; «кеш пристрою» — збережена відповідь довідника; «збережений профіль» — те, що застосунок запам'ятав раніше." />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+
+</ContentPage>

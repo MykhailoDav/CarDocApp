@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Gauge sweep with a redline segment and a needle. Kept inside the adaptive-icon safe zone. -->
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke-linecap="round">
+        <path d="M162.95 293.05 A 92 92 0 1 1 293.05 293.05" stroke="#2A333D" stroke-width="26" />
+        <path d="M162.95 293.05 A 92 92 0 1 1 316.87 204.19" stroke="#38E07B" stroke-width="26" />
+        <path d="M316.87 204.19 A 92 92 0 0 1 293.05 293.05" stroke="#FF5D5D" stroke-width="26" />
+        <path d="M228 228 L 272 158" stroke="#E8EDF2" stroke-width="16" />
+    </g>
+    <circle cx="228" cy="228" r="19" fill="#E8EDF2" />
+    <circle cx="228" cy="228" r="8" fill="#0B0E11" />
+</svg>

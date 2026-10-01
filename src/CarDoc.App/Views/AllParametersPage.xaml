@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.AllParametersPage"
+             x:DataType="vm:AllParametersViewModel"
+             Title="Усі параметри">
+
+    <!--
+        Everything the car can give: the whole decodable catalog, grouped by category, with the
+        car's own support map applied. Colours and type come from Resources/Styles; this page adds
+        no palette of its own. The row border reflects PidDefinition.Evaluate through the row's
+        IsWarning / IsCritical flags, so no threshold is written here.
+    -->
+
+    <ContentPage.Resources>
+        <!--  Compact variant of the shared button, so two of them fit beside a list row.  -->
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinimumHeightRequest" Value="44" />
+            <Setter Property="WidthRequest" Value="108" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*" RowSpacing="12">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="8">
+
+            <!--  Cost of the current selection, stated in the two numbers that actually matter.  -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="ЧАСТОТА ОНОВЛЕННЯ" Style="{StaticResource LabelCaption}" />
+                            <HorizontalStackLayout Spacing="4">
+                                <Label Text="{Binding RefreshRateText}" Style="{StaticResource ValueMonoLarge}" />
+                                <Label Text="Гц"
+                                       Style="{StaticResource LabelCaption}"
+                                       VerticalOptions="End"
+                                       Margin="0,0,0,8" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="У ЦИКЛІ"
+                                   Style="{StaticResource LabelCaption}"
+                                   HorizontalTextAlignment="End" />
+                            <Label Text="{Binding PolledCount, StringFormat='{}{0}'}"
+                                   Style="{StaticResource ValueMono}"
+                                   HorizontalTextAlignment="End" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="{Binding CostText}" Style="{StaticResource LabelCaption}" />
+
+                    <BoxView Style="{StaticResource Divider}" />
+
+                    <Label Text="{Binding ConnectionText}" Style="{StaticResource LabelCaption}" />
+                    <Label Text="{Binding SupportSummary}" Style="{StaticResource LabelCaption}" />
+                    <Label Text="{Binding StatusMessage}" Style="{StaticResource LabelCaption}" />
+
+                    <!--  Reading the mode 01 bitmaps takes four round trips; say so while it runs.  -->
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="8"
+                          IsVisible="{Binding IsScanning}">
+                        <ActivityIndicator Grid.Column="0"
+                                           IsRunning="{Binding IsScanning}"
+                                           WidthRequest="16"
+                                           HeightRequest="16"
+                                           VerticalOptions="Center" />
+                        <ProgressBar Grid.Column="1"
+                                     Progress="{Binding ScanProgress}"
+                                     VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="Немає підключення до адаптера — значення не оновлюються."
+                           Style="{StaticResource LabelCaption}"
+                           TextColor="{StaticResource Warning}"
+                           IsVisible="{Binding IsDisconnected}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
+                       Placeholder="Пошук за назвою або PID"
+                       CancelButtonColor="{StaticResource TextMuted}" />
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Switch Grid.Column="0"
+                        IsToggled="{Binding SupportedOnly, Mode=TwoWay}"
+                        VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Тільки підтримувані" />
+                    <Label Text="{Binding VisibleCount, StringFormat='{}Показано {0} параметрів'}"
+                           Style="{StaticResource LabelCaption}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="Сканувати" Command="{Binding ScanCommand}" />
+                <Button Grid.Column="1"
+                        Text="Експорт у CSV"
+                        Style="{StaticResource ButtonPrimary}"
+                        Command="{Binding ExportCsvCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Groups}"
+                        IsGrouped="True"
+                        ItemSizingStrategy="MeasureAllItems">
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:AllParametersGroup">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="{Binding Title}"
+                               Style="{StaticResource LabelSectionHeader}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Summary}"
+                               Style="{StaticResource ValueMonoSmall}"
+                               VerticalOptions="End"
+                               Margin="0,0,4,4" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AllParametersRowViewModel">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+
+                        <!--  Zone comes from PidDefinition.Evaluate, never from a number typed here.  -->
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsWarning}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource WarningBrush}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsCritical}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource CriticalBrush}" />
+                            </DataTrigger>
+                            <!--  Not supported by this car: dimmed, flat, and showing no number at all.  -->
+                            <DataTrigger TargetType="Border" Binding="{Binding IsUnsupported}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Ground}" />
+                                <Setter Property="Opacity" Value="0.6" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              RowDefinitions="Auto,Auto,Auto,Auto"
+                              ColumnSpacing="12"
+                              RowSpacing="4">
+
+                            <Label Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="{Binding Name}"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="2" />
+
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Spacing="4">
+                                <Label Text="{Binding ValueText}" Style="{StaticResource ValueMono}" />
+                                <Label Text="{Binding Unit}"
+                                       Style="{StaticResource LabelCaption}"
+                                       VerticalOptions="End"
+                                       Margin="0,0,0,4"
+                                       IsVisible="{Binding HasValue}" />
+                            </HorizontalStackLayout>
+
+                            <!--  PID and raw answer in mono, to be checked against a terminal.  -->
+                            <Label Grid.Row="2"
+                                   Grid.Column="0"
+                                   Text="{Binding HexText}"
+                                   Style="{StaticResource ValueMonoSmall}" />
+
+                            <Label Grid.Row="3"
+                                   Grid.Column="0"
+                                   Text="{Binding StateText}"
+                                   Style="{StaticResource LabelCaption}" />
+
+                            <VerticalStackLayout Grid.Row="0"
+                                                 Grid.RowSpan="4"
+                                                 Grid.Column="1"
+                                                 Spacing="4"
+                                                 VerticalOptions="Start">
+                                <Button Text="{Binding ToggleText}"
+                                        Style="{StaticResource RowButton}"
+                                        Command="{Binding TogglePollingCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsPolled}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource AccentDim}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Accent}" />
+                                            <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="Зчитати"
+                                        Style="{StaticResource RowButton}"
+                                        Command="{Binding ReadOnceCommand}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <Grid Padding="16">
+                    <Label Text="Нічого не знайдено"
+                           Style="{StaticResource LabelCaption}"
+                           HorizontalOptions="Center" />
+                </Grid>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

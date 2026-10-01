@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:CarDoc.Services"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.ConnectionPage"
+             x:DataType="vm:ConnectionViewModel"
+             Title="Підключення">
+
+    <!--
+        The screen is a five row Grid and deliberately NOT one big ScrollView: the AT log and the
+        device list are both scrollable lists of their own, and nesting a CollectionView inside a
+        ScrollView of the same orientation is how a list ends up either infinitely tall or unable
+        to scroll at all. Rows: state, transport, context, log, actions.
+        Every colour comes from Resources/Styles/Colors.xaml and every number from a ValueMono*
+        style, so digits do not jitter while they change.
+    -->
+
+    <ContentPage.Resources>
+
+        <!--  The connection state dot. The triggers below override this idle colour.  -->
+        <Style x:Key="StateDot" TargetType="BoxView">
+            <Setter Property="WidthRequest" Value="12" />
+            <Setter Property="HeightRequest" Value="12" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Color" Value="{StaticResource TextMuted}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="SegmentBorder" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="Stroke" Value="Transparent" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="12" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="MinimumHeightRequest" Value="36" />
+            <Setter Property="HeightRequest" Value="36" />
+        </Style>
+
+        <!--  One AT step per line. A style and not a local value, so the failure trigger wins.  -->
+        <Style x:Key="LogLine" TargetType="Label" BasedOn="{StaticResource ValueMonoSmall}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+        </Style>
+
+        <Style x:Key="LogDuration" TargetType="Label" BasedOn="{StaticResource ValueMonoSmall}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+
+        <!--  The protocol is a long human sentence, so it wraps instead of truncating.  -->
+        <Style x:Key="ProtocolValue" TargetType="Label" BasedOn="{StaticResource ValueMono}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+
+        <Style x:Key="DetailCaption" TargetType="Label" BasedOn="{StaticResource LabelCaption}">
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="DetailValue" TargetType="Label" BasedOn="{StaticResource ValueMono}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid Padding="{StaticResource PagePadding}"
+          RowSpacing="12"
+          RowDefinitions="Auto,Auto,2*,3*,Auto">
+
+        <!--  Row 0: where the session is, in one glance.  -->
+        <Border Grid.Row="0" Style="{StaticResource Card}">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="12"
+                  RowDefinitions="Auto,Auto,Auto"
+                  RowSpacing="2">
+                <BoxView Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Style="{StaticResource StateDot}">
+                    <BoxView.Triggers>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Warning}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsFailed}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Critical}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsPermissionDenied}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Critical}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsConnected}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </BoxView.Triggers>
+                </BoxView>
+
+                <Label Grid.Row="0"
+                       Grid.Column="1"
+                       Style="{StaticResource LabelTitle}"
+                       Text="{Binding StateCaption}" />
+
+                <Label Grid.Row="1"
+                       Grid.Column="1"
+                       Style="{StaticResource LabelCaption}"
+                       Text="{Binding StatusMessage}" />
+
+                <!--  The session's own words, kept verbatim: it carries the real failure reason.  -->
+                <Label Grid.Row="2"
+                       Grid.Column="1"
+                       Style="{StaticResource ValueMonoSmall}"
+                       FontSize="11"
+                       LineBreakMode="WordWrap"
+                       IsVisible="{Binding HasStatusDetail}"
+                       Text="{Binding StatusDetail}" />
+            </Grid>
+        </Border>
+
+        <!--  Row 1: real adapter or replay. Two halves of one card, not a Picker.  -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Border Grid.Column="0" Style="{StaticResource SegmentBorder}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectTransportCommand}"
+                                              CommandParameter="{x:Static services:ObdTransportKind.Bluetooth}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsRealAdapterSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Style="{StaticResource SegmentLabel}" Text="Реальний адаптер">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsRealAdapterSelected}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Ground}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource SegmentBorder}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectTransportCommand}"
+                                              CommandParameter="{x:Static services:ObdTransportKind.Demo}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsDemoSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Style="{StaticResource SegmentLabel}" Text="Демо">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsDemoSelected}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Ground}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!--
+            Row 2 holds four panels in the same cell; exactly one is ever visible, and which one is
+            decided in the view model rather than by four chained converters here.
+        -->
+
+        <!--  2a: the paired adapters.  -->
+        <Grid Grid.Row="2"
+              RowDefinitions="Auto,*,Auto"
+              RowSpacing="4"
+              IsVisible="{Binding IsDeviceSectionVisible}">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <Label Style="{StaticResource LabelSectionHeader}" Text="СПАРЕНІ ПРИСТРОЇ" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource SmallButton}"
+                        Text="Оновити"
+                        Command="{Binding RefreshDevicesCommand}" />
+            </Grid>
+
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Devices}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                            IsVisible="{Binding HasDevices}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="services:BluetoothDeviceInfo">
+                        <Border Style="{StaticResource CardRaised}" Margin="0,0,0,8">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto">
+                                <Label Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="{Binding Name}"
+                                       LineBreakMode="TailTruncation" />
+
+                                <!--  The MAC is the identity of an adapter, so it gets mono digits.  -->
+                                <Label Grid.Row="1"
+                                       Grid.Column="0"
+                                       Style="{StaticResource ValueMonoSmall}"
+                                       Text="{Binding Address}" />
+
+                                <!--  A hint, never a filter: a renamed adapter is still selectable.  -->
+                                <Border Grid.Row="0"
+                                        Grid.RowSpan="2"
+                                        Grid.Column="1"
+                                        BackgroundColor="{StaticResource AccentDim}"
+                                        Stroke="Transparent"
+                                        StrokeThickness="0"
+                                        Padding="8,4"
+                                        VerticalOptions="Center"
+                                        IsVisible="{Binding IsObdCandidate}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12" />
+                                    </Border.StrokeShape>
+                                    <Label Style="{StaticResource LabelCaption}"
+                                           TextColor="{StaticResource Accent}"
+                                           Text="OBD" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!--
+                The empty state carries the one instruction that actually unblocks the user: this
+                app never discovers devices, it reads the Android bond list.
+            -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource Card}"
+                    VerticalOptions="Start"
+                    IsVisible="{Binding ShowDeviceEmptyState}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding DeviceListMessage}" LineBreakMode="WordWrap" />
+                    <Label Style="{StaticResource LabelCaption}"
+                           LineBreakMode="WordWrap"
+                           Text="Спершу спаріть адаптер у налаштуваннях Android: Bluetooth → «OBDII» → PIN 1234. CarDoc не шукає пристрої сам, він показує вже спарені." />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator Grid.Row="2"
+                               HorizontalOptions="Start"
+                               WidthRequest="20"
+                               HeightRequest="20"
+                               IsRunning="{Binding IsRefreshingDevices}"
+                               IsVisible="{Binding IsRefreshingDevices}" />
+        </Grid>
+
+        <!--  2b: what the replay is, so nobody demos it thinking it is a car.  -->
+        <Border Grid.Row="2"
+                Style="{StaticResource Card}"
+                VerticalOptions="Start"
+                IsVisible="{Binding IsDemoInfoVisible}">
+            <VerticalStackLayout Spacing="8">
+                <Label Style="{StaticResource LabelTitle}" Text="Демонстраційний режим" />
+                <Label Style="{StaticResource LabelCaption}"
+                       LineBreakMode="WordWrap"
+                       Text="Відтворення стендового запису: ELM327 v1.5, Renault Grand Espace IV 2.0 dCi, протокол 8. Без адаптера, без автомобіля і без дозволів Bluetooth." />
+            </VerticalStackLayout>
+        </Border>
+
+        <!--  2c: a denial is not a failure - it needs a grant, never a retry.  -->
+        <Border Grid.Row="2"
+                Style="{StaticResource Card}"
+                Stroke="{StaticResource CriticalBrush}"
+                VerticalOptions="Start"
+                IsVisible="{Binding IsPermissionDenied}">
+            <VerticalStackLayout Spacing="8">
+                <Label Style="{StaticResource LabelTitle}"
+                       TextColor="{StaticResource Critical}"
+                       Text="Потрібен дозвіл на Bluetooth" />
+                <Label Style="{StaticResource LabelCaption}"
+                       LineBreakMode="WordWrap"
+                       Text="Android вимагає дозвіл «Пристрої поруч» (BLUETOOTH_CONNECT), щоб показати спарені адаптери та відкрити канал RFCOMM. Демонстраційний режим працює без нього." />
+                <Label Style="{StaticResource LabelCaption}"
+                       TextColor="{StaticResource Warning}"
+                       LineBreakMode="WordWrap"
+                       IsVisible="{Binding HasPermissionHint}"
+                       Text="{Binding PermissionHint}" />
+                <Button Style="{StaticResource ButtonPrimary}"
+                        Text="Надати дозвіл"
+                        Command="{Binding GrantPermissionCommand}" />
+                <Button Text="Відкрити налаштування додатка"
+                        Command="{Binding OpenSystemSettingsCommand}"
+                        IsVisible="{Binding CanOpenSettings}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!--  2d: what the handshake actually established.  -->
+        <ScrollView Grid.Row="2" IsVisible="{Binding IsResultVisible}">
+            <VerticalStackLayout Spacing="8">
+                <Border Style="{StaticResource CardRaised}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource LabelCaption}" Text="ПРОТОКОЛ" />
+
+                        <!--  Human form, never the bare ELM digit: "8" means nothing to a user.  -->
+                        <Label Style="{StaticResource ProtocolValue}" Text="{Binding ProtocolName}" />
+
+                        <Border BackgroundColor="{StaticResource WarningDim}"
+                                Stroke="Transparent"
+                                StrokeThickness="0"
+                                Padding="8,4"
+                                HorizontalOptions="Start"
+                                IsVisible="{Binding ProtocolTakenFromProfile}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Style="{StaticResource LabelCaption}"
+                                   TextColor="{StaticResource Warning}"
+                                   LineBreakMode="WordWrap"
+                                   Text="протокол з профілю, автовизначення пропущено" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnDefinitions="*,Auto"
+                          RowSpacing="8"
+                          ColumnSpacing="12">
+                        <Label Grid.Row="0" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="АДАПТЕР (ATZ)" />
+                        <Label Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValue}" Text="{Binding AdapterFirmware}" />
+
+                        <!--  ATRV, the adapter's own measurement: this car has no PID 42.  -->
+                        <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="НАПРУГА АКБ (ATRV)" />
+                        <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValue}" Text="{Binding BatteryVoltageText}" />
+
+                        <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="СЕРЕДНІЙ ЧАС ВІДПОВІДІ" />
+                        <Label Grid.Row="2" Grid.Column="1" Style="{StaticResource DetailValue}" Text="{Binding AverageResponseText}" />
+
+                        <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="НАЙДОВШИЙ КРОК" IsVisible="{Binding HasSlowestStep}" />
+                        <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource DetailValue}" FontSize="13" Text="{Binding SlowestStepText}" IsVisible="{Binding HasSlowestStep}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!--
+            Row 3: the live AT log. It is the debugger and the demo at once - every command, every
+            answer, every round trip, with a failed step in Critical so a dead handshake is obvious.
+        -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="4">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <Label Style="{StaticResource LabelSectionHeader}" Text="ЖУРНАЛ AT-КОМАНД" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource SmallButton}"
+                        Text="Очистити"
+                        Command="{Binding ClearLogCommand}"
+                        IsVisible="{Binding HasLog}" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="8">
+                <Grid>
+                    <Label Style="{StaticResource LabelCaption}"
+                           VerticalOptions="Start"
+                           LineBreakMode="WordWrap"
+                           IsVisible="{Binding IsLogEmpty}"
+                           Text="Журнал порожній. Кожен крок рукостискання — ATZ, ATE0, ATL0, ATS0, ATH1, ATSP…, ATRV, 0100 — зʼявиться тут разом із часом відповіді." />
+
+                    <!--  KeepLastItemInView is the whole auto-scroll: no code-behind, no ScrollTo.  -->
+                    <CollectionView ItemsSource="{Binding Log}"
+                                    ItemsUpdatingScrollMode="KeepLastItemInView"
+                                    ItemSizingStrategy="MeasureFirstItem"
+                                    SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AtLogEntry">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,1">
+                                    <Label Style="{StaticResource LogLine}" Text="{Binding Line}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Success}" Value="False">
+                                                <Setter Property="TextColor" Value="{StaticResource Critical}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="1"
+                                           Style="{StaticResource LogDuration}"
+                                           Text="{Binding DurationText}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--  Row 4: one action at a time. Connect is disabled while a handshake is in flight.  -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Button Grid.Column="0"
+                    Style="{StaticResource ButtonPrimary}"
+                    Text="Підключитись"
+                    Command="{Binding ConnectCommand}"
+                    IsVisible="{Binding IsConnectVisible}" />
+
+            <Button Grid.Column="0"
+                    Style="{StaticResource ButtonDanger}"
+                    Text="Відключитись"
+                    Command="{Binding DisconnectCommand}"
+                    IsVisible="{Binding IsDisconnectVisible}" />
+
+            <ActivityIndicator Grid.Column="1"
+                               WidthRequest="24"
+                               HeightRequest="24"
+                               VerticalOptions="Center"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}" />
+        </Grid>
+    </Grid>
+</ContentPage>

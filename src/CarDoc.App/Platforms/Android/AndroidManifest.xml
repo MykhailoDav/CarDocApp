@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<application android:allowBackup="true"
+	             android:icon="@mipmap/appicon"
+	             android:roundIcon="@mipmap/appicon_round"
+	             android:supportsRtl="true" />
+
+	<!--
+		Legacy Bluetooth permissions. On API 31+ these are replaced by BLUETOOTH_CONNECT,
+		hence the maxSdkVersion caps.
+	-->
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+	<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+	<!--
+		API 31+ runtime permission. Only CONNECT: this app reads the BONDED device list and opens an
+		RFCOMM socket, it never starts a discovery scan, so BLUETOOTH_SCAN would widen the declared
+		surface for no functional gain.
+	-->
+	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+	<!--
+		Before API 31 the OS refused to return bonded devices without a location permission.
+		Not needed once BLUETOOTH_CONNECT exists.
+	-->
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+
+	<!--
+		The OBD socket and the polling loop live in a foreground service: the screen showing live
+		data is exactly the screen a phone gets locked on, and Android kills background sockets.
+		WAKE_LOCK goes with it - a foreground service keeps the PROCESS alive but does not keep the
+		CPU out of Doze, and a suspended CPU stops the polling loop just as dead.
+	-->
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<!-- Optional online VIN refinement through the NHTSA vPIC API. -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<!-- Bluetooth Classic SPP is required; this app cannot work without it. -->
+	<uses-feature android:name="android.hardware.bluetooth" android:required="true" />
+
+</manifest>

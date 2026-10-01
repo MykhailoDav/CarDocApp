@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.DtcPage"
+             x:DataType="vm:DtcViewModel"
+             Title="Помилки">
+
+    <!--
+        Three lists, three different meanings: mode 03 is confirmed, mode 07 has been seen once and
+        mode 0A cannot be erased by mode 04 at all. An empty list is GOOD NEWS and is written out in
+        words - never left as an empty void that reads like a broken screen.
+    -->
+
+    <ContentPage.Resources>
+
+        <DataTemplate x:Key="DtcRowTemplate" x:DataType="vm:DtcRow">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <Grid ColumnDefinitions="4,*" ColumnSpacing="12">
+                    <!--  The zone stripe: confirmed and permanent are critical, pending is a warning.  -->
+                    <BoxView Grid.Column="0"
+                             Color="{StaticResource Critical}"
+                             IsVisible="{Binding IsCritical}"
+                             HorizontalOptions="Fill"
+                             VerticalOptions="Fill" />
+                    <BoxView Grid.Column="0"
+                             Color="{StaticResource Warning}"
+                             IsVisible="{Binding IsWarning}"
+                             HorizontalOptions="Fill"
+                             VerticalOptions="Fill" />
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                                   Style="{StaticResource ValueMono}"
+                                   FontSize="20"
+                                   Text="{Binding Code}" />
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource CardRaised}"
+                                    Padding="8,4"
+                                    HorizontalOptions="End"
+                                    VerticalOptions="Center">
+                                <Label Style="{StaticResource LabelCaption}" Text="{Binding SystemName}" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="{Binding Description}" />
+
+                        <!--  No generic dictionary may be trusted for a manufacturer code: say it outright.  -->
+                        <Label Style="{StaticResource LabelCaption}"
+                               TextColor="{StaticResource Warning}"
+                               IsVisible="{Binding IsManufacturerSpecific}"
+                               Text="Код виробника — значення визначає марка автомобіля, загальний словник для нього ненадійний." />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+    </ContentPage.Resources>
+
+    <Grid>
+
+        <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+            <ScrollView>
+                <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
+
+                    <Border Style="{StaticResource CardRaised}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Style="{StaticResource LabelCaption}" Text="ПАМ'ЯТЬ НЕСПРАВНОСТЕЙ" />
+                            <Label Style="{StaticResource LabelCaption}" Text="{Binding LinkMessage}" />
+                            <Label IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!--  Mode 03: confirmed faults, the ones that light the MIL  -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="АКТИВНІ · РЕЖИМ 03" />
+                        <Label Grid.Column="1"
+                               Style="{StaticResource ValueMonoSmall}"
+                               VerticalTextAlignment="Center"
+                               Text="{Binding StoredCountText}" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="0"
+                                         IsVisible="{Binding HasStored}"
+                                         BindableLayout.ItemsSource="{Binding StoredCodes}"
+                                         BindableLayout.ItemTemplate="{StaticResource DtcRowTemplate}" />
+                    <Border Style="{StaticResource Card}"
+                            Stroke="{StaticResource AccentBrush}"
+                            IsVisible="{Binding IsStoredClean}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="✓"
+                                   FontSize="20"
+                                   TextColor="{StaticResource Accent}"
+                                   VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1"
+                                   TextColor="{StaticResource Accent}"
+                                   Text="Активних помилок немає — пам'ять несправностей порожня." />
+                        </Grid>
+                    </Border>
+
+                    <!--  Mode 07: seen once in this or the last drive cycle, not yet confirmed  -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="ОЧІКУВАНІ · РЕЖИМ 07" />
+                        <Label Grid.Column="1"
+                               Style="{StaticResource ValueMonoSmall}"
+                               VerticalTextAlignment="Center"
+                               Text="{Binding PendingCountText}" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="0"
+                                         IsVisible="{Binding HasPending}"
+                                         BindableLayout.ItemsSource="{Binding PendingCodes}"
+                                         BindableLayout.ItemTemplate="{StaticResource DtcRowTemplate}" />
+                    <Border Style="{StaticResource Card}"
+                            Stroke="{StaticResource AccentBrush}"
+                            IsVisible="{Binding IsPendingClean}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="✓"
+                                   FontSize="20"
+                                   TextColor="{StaticResource Accent}"
+                                   VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1"
+                                   TextColor="{StaticResource Accent}"
+                                   Text="Очікуваних помилок немає — у поточному циклі їзди збоїв не зафіксовано." />
+                        </Grid>
+                    </Border>
+
+                    <!--  Mode 0A: only the ECU itself clears these  -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="ПОСТІЙНІ · РЕЖИМ 0A" />
+                        <Label Grid.Column="1"
+                               Style="{StaticResource ValueMonoSmall}"
+                               VerticalTextAlignment="Center"
+                               Text="{Binding PermanentCountText}" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="0"
+                                         IsVisible="{Binding HasPermanent}"
+                                         BindableLayout.ItemsSource="{Binding PermanentCodes}"
+                                         BindableLayout.ItemTemplate="{StaticResource DtcRowTemplate}" />
+                    <Border Style="{StaticResource Card}"
+                            Stroke="{StaticResource AccentBrush}"
+                            IsVisible="{Binding IsPermanentClean}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="✓"
+                                   FontSize="20"
+                                   TextColor="{StaticResource Accent}"
+                                   VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1"
+                                   TextColor="{StaticResource Accent}"
+                                   Text="Постійних помилок немає — ЕБК не тримає жодного неочищуваного коду." />
+                        </Grid>
+                    </Border>
+
+                    <Label Style="{StaticResource LabelCaption}"
+                           Margin="4,12,4,0"
+                           Text="Постійні коди (режим 0A) стирає лише сам ЕБК, після того як переконається, що несправності більше немає. Режим 04 їх не чіпає." />
+
+                    <Button Margin="0,8,0,0"
+                            Style="{StaticResource ButtonDanger}"
+                            Text="Скинути помилки"
+                            Command="{Binding RequestClearCommand}" />
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!--
+            The confirmation. An in-page panel rather than a platform alert, so the view model stays
+            free of any reference to a Page or to Shell - and so there is room to say honestly what
+            clearing actually costs.
+        -->
+        <Grid IsVisible="{Binding IsClearConfirmationVisible}">
+            <BoxView Color="{StaticResource Ground}" Opacity="0.94">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CancelClearCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <ScrollView Margin="16" VerticalOptions="Center">
+                <Border Style="{StaticResource CardRaised}" Stroke="{StaticResource CriticalBrush}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource LabelTitle}" Text="Скинути помилки?" />
+
+                        <Label Text="Буде надіслано режим 04. Перш ніж підтверджувати, прочитайте, що саме станеться:" />
+
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="• Разом із кодами зникнуть стоп-кадр (freeze frame) і всі монітори готовності." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="• Доки монітори не перерахуються, автомобіль може не пройти інструментальний контроль — для цього потрібен повний цикл їзди." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="• Скидання не усуває несправність. Якщо причина залишилась, код повернеться — інколи вже в цій же поїздці." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="• Постійні коди (режим 0A) не стираються: їх очищає лише ЕБК самостійно." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="• Більшість авто приймає режим 04 лише при ввімкненому запаленні та заглушеному двигуні." />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                            <Button Grid.Column="0"
+                                    Text="Скасувати"
+                                    Command="{Binding CancelClearCommand}" />
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource ButtonDanger}"
+                                    Text="Скинути"
+                                    Command="{Binding ConfirmClearCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!--
+        CarDoc is single-theme dark on purpose: it is used in a car, often at night, often on a
+        windscreen mount. There is deliberately no AppThemeBinding anywhere in this app.
+        Depth comes from surface elevation, never from shadows.
+    -->
+
+    <Color x:Key="Ground">#0B0E11</Color>
+    <Color x:Key="Surface">#151A20</Color>
+    <Color x:Key="SurfaceAlt">#1E252D</Color>
+    <Color x:Key="Stroke">#2A333D</Color>
+    <Color x:Key="TextPrimary">#E8EDF2</Color>
+    <Color x:Key="TextMuted">#8A97A5</Color>
+    <Color x:Key="Accent">#38E07B</Color>
+    <Color x:Key="Warning">#F5B942</Color>
+    <Color x:Key="Critical">#FF5D5D</Color>
+
+    <!-- Derived tints used by gauges and state dots. -->
+    <Color x:Key="AccentDim">#1F7A44</Color>
+    <Color x:Key="WarningDim">#7A5C1F</Color>
+    <Color x:Key="CriticalDim">#7A2D2D</Color>
+
+    <SolidColorBrush x:Key="GroundBrush" Color="{StaticResource Ground}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAlt}" />
+    <SolidColorBrush x:Key="StrokeBrush" Color="{StaticResource Stroke}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}" />
+    <SolidColorBrush x:Key="CriticalBrush" Color="{StaticResource Critical}" />
+
+</ResourceDictionary>

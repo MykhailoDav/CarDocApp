@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.OemPage"
+             x:DataType="vm:OemViewModel"
+             Title="OEM">
+
+    <!--
+        Manufacturer-specific parameters, and the ECU probe that finds the modules they live in.
+        The catalog ships empty on purpose, so the empty state is the normal state of this screen
+        rather than an error: OEM identifiers are discovered on a live car with CarDoc.PidScanner
+        and written into oem-parameters.json, never hardcoded in C#.
+        Colours and type come from Resources/Styles. Every number uses a ValueMono* style so that
+        addresses and readings line up in a column instead of jittering.
+    -->
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
+
+                <Label Style="{StaticResource LabelSectionHeader}" Text="ПАРАМЕТРИ ВИРОБНИКА" />
+
+                <Label Style="{StaticResource LabelCaption}"
+                       Text="{Binding Status}" />
+
+                <!--  Empty state: what is missing, and how an entry actually gets here.  -->
+                <Border IsVisible="{Binding HasNoParameters}" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource LabelTitle}"
+                               Text="Для цього авто ще нічого не знайдено" />
+                        <Label Text="Нестандартні параметри не зашиті в застосунок. Їх знаходять на живому авто утилітою CarDoc.PidScanner і вписують у файл каталогу oem-parameters.json — після цього вони з'являються тут без жодної зміни коду." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="Сканування блоків нижче — перший крок цього пошуку: воно показує, за якими адресами взагалі є модулі." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!--
+                    BindableLayout rather than a CollectionView: both lists are short and bounded
+                    (a handful of catalog rows, at most eight scan rows) and they share one page
+                    scroll, which a nested CollectionView would fight over.
+                -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Parameters}"
+                                     IsVisible="{Binding HasParameters}"
+                                     Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OemParameterRow">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+
+                                    <!--  "7E1 · 22 F1 90": who was asked, and what for.  -->
+                                    <Label Style="{StaticResource ValueMonoSmall}"
+                                           Text="{Binding Address}" />
+
+                                    <Label Text="{Binding Name}" />
+
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Label Style="{StaticResource ValueMono}"
+                                               Text="{Binding Value}" />
+                                        <Label Style="{StaticResource LabelCaption}"
+                                               Text="{Binding Unit}"
+                                               VerticalOptions="End" />
+                                    </HorizontalStackLayout>
+
+                                    <Label IsVisible="{Binding HasError}"
+                                           Style="{StaticResource LabelCaption}"
+                                           Text="{Binding Error}"
+                                           TextColor="{StaticResource Warning}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Style="{StaticResource LabelSectionHeader}" Text="СКАНУВАННЯ БЛОКІВ" />
+
+                <!--  The scan is slow and it lies on a sleeping car, so say so before it is run.  -->
+                <Border Style="{StaticResource CardRaised}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Сканування опитує вісім адрес підряд (7E0…7E7) і може тривати кілька хвилин — адаптер напівдуплексний, паралельно опитувати не можна." />
+                        <Label Style="{StaticResource LabelCaption}"
+                               Text="Двигун має працювати. На вимкненому запалюванні блоки засинають і мовчать, і порожній результат тоді не означає нічого."
+                               TextColor="{StaticResource Warning}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <HorizontalStackLayout IsVisible="{Binding IsScanning}" Spacing="8">
+                    <ActivityIndicator HeightRequest="16"
+                                       IsRunning="{Binding IsScanning}"
+                                       VerticalOptions="Center"
+                                       WidthRequest="16" />
+                    <Label Style="{StaticResource ValueMonoSmall}"
+                           Text="{Binding ScanProgress}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!--
+                    Three outcomes that mean three different things, so they never share a colour:
+                    answered with data (Accent), answered 7F - the module EXISTS and refused
+                    (Warning), NO DATA - nothing at that address (Stroke, i.e. no emphasis at all).
+                    A link failure is a fourth row style, because "nothing there" is a claim we
+                    cannot make when the request never reached the bus.
+                -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ScanResults}"
+                                     IsVisible="{Binding HasScanResults}"
+                                     Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EcuScanRow">
+                            <Border Style="{StaticResource Card}">
+                                <Border.Triggers>
+                                    <DataTrigger Binding="{Binding Outcome}"
+                                                 TargetType="Border"
+                                                 Value="{x:Static vm:EcuScanOutcome.Answered}">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Outcome}"
+                                                 TargetType="Border"
+                                                 Value="{x:Static vm:EcuScanOutcome.Refused}">
+                                        <Setter Property="Stroke" Value="{StaticResource Warning}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Outcome}"
+                                                 TargetType="Border"
+                                                 Value="{x:Static vm:EcuScanOutcome.LinkError}">
+                                        <Setter Property="Stroke" Value="{StaticResource Critical}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="12"
+                                      RowDefinitions="Auto,Auto"
+                                      RowSpacing="4">
+
+                                    <Label Grid.Row="0"
+                                           Grid.Column="0"
+                                           Style="{StaticResource ValueMonoSmall}"
+                                           Text="{Binding Request}"
+                                           VerticalOptions="Center" />
+
+                                    <Label Grid.Row="0"
+                                           Grid.Column="1"
+                                           HorizontalTextAlignment="End"
+                                           Text="{Binding OutcomeText}"
+                                           VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger Binding="{Binding Outcome}"
+                                                         TargetType="Label"
+                                                         Value="{x:Static vm:EcuScanOutcome.Answered}">
+                                                <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Outcome}"
+                                                         TargetType="Label"
+                                                         Value="{x:Static vm:EcuScanOutcome.Refused}">
+                                                <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Outcome}"
+                                                         TargetType="Label"
+                                                         Value="{x:Static vm:EcuScanOutcome.Silent}">
+                                                <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Outcome}"
+                                                         TargetType="Label"
+                                                         Value="{x:Static vm:EcuScanOutcome.LinkError}">
+                                                <Setter Property="TextColor" Value="{StaticResource Critical}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+
+                                    <Label Grid.Row="1"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="2"
+                                           IsVisible="{Binding HasDetail}"
+                                           Style="{StaticResource ValueMonoSmall}"
+                                           Text="{Binding Detail}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!--  Action bar. Depth comes from the surface change and a 1px rule, never a shadow.  -->
+        <VerticalStackLayout Grid.Row="1" BackgroundColor="{StaticResource Surface}">
+            <BoxView Margin="0" Style="{StaticResource Divider}" />
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="8"
+                  Padding="16,8,16,16">
+                <Button Grid.Column="0"
+                        Command="{Binding ScanEcusCommand}"
+                        Style="{StaticResource ButtonPrimary}"
+                        Text="Сканувати блоки" />
+                <Button Grid.Column="1"
+                        Command="{Binding ScanEcusCancelCommand}"
+                        IsVisible="{Binding IsScanning}"
+                        Style="{StaticResource ButtonDanger}"
+                        Text="Зупинити" />
+            </Grid>
+        </VerticalStackLayout>
+
+    </Grid>
+
+</ContentPage>

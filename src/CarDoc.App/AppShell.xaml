@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="CarDoc.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:CarDoc"
+       xmlns:services="clr-namespace:CarDoc.Services"
+       xmlns:views="clr-namespace:CarDoc.Views"
+       Title="CarDoc">
+
+    <!--
+        Four data tabs, and the connection screen deliberately NOT among them.
+
+        Підключення is a route pushed from the chip in the title bar, not a fifth tab, for three
+        reasons. The tab bar has to have room for the OEM tab when a car actually has OEM entries,
+        and six bottom tabs on a phone is one bad decision too many. Connecting is a MODE, not a
+        destination you browse to and back from. And the chip is both the answer to "am I
+        connected?" and the way to do something about it, which is one thing in the chrome instead
+        of two.
+
+        Colours and type come from Resources/Styles; the Shell chrome style lives there too.
+    -->
+
+    <Shell.TitleView>
+        <Grid x:Name="shellTitleView"
+              x:DataType="local:AppShell"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="8">
+
+            <!--
+                A TitleView replaces the toolbar title outright (ShellToolbar blanks Title as soon
+                as one is set), so the screen name has to be carried here. OnNavigated keeps it in
+                step with whatever page is current.
+            -->
+            <Label Grid.Column="0"
+                   LineBreakMode="TailTruncation"
+                   Style="{StaticResource LabelTitle}"
+                   Text="{Binding ScreenTitle}"
+                   VerticalOptions="Center" />
+
+            <Border Grid.Column="1"
+                    BackgroundColor="{StaticResource SurfaceAlt}"
+                    Padding="8,4"
+                    Stroke="{StaticResource Stroke}"
+                    StrokeThickness="1"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenConnectionCommand}" />
+                </Border.GestureRecognizers>
+
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+
+                    <!--
+                        No local Color here on purpose: a Setter inside a trigger sits BELOW a local
+                        value in MAUI's precedence, so a hardcoded colour would win over every state
+                        below and the dot would never change. Opacity is animated from code-behind
+                        while the link is being established.
+                    -->
+                    <BoxView x:Name="connectionDot"
+                             CornerRadius="5"
+                             HeightRequest="10"
+                             VerticalOptions="Center"
+                             WidthRequest="10">
+                        <BoxView.Triggers>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Disconnected}">
+                                <Setter Property="Color" Value="{StaticResource TextMuted}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Connecting}">
+                                <Setter Property="Color" Value="{StaticResource Warning}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Initialising}">
+                                <Setter Property="Color" Value="{StaticResource Warning}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Reconnecting}">
+                                <Setter Property="Color" Value="{StaticResource Warning}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Connected}">
+                                <Setter Property="Color" Value="{StaticResource Accent}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.Failed}">
+                                <Setter Property="Color" Value="{StaticResource Critical}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionState}"
+                                         TargetType="BoxView"
+                                         Value="{x:Static services:ObdSessionState.PermissionDenied}">
+                                <Setter Property="Color" Value="{StaticResource Critical}" />
+                            </DataTrigger>
+                        </BoxView.Triggers>
+                    </BoxView>
+
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="{Binding ConnectionStateText}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+    </Shell.TitleView>
+
+    <!--
+        The OEM tab is NOT declared here. It is added at runtime, and only when
+        IOemParameterProvider.HasParametersForAsync says this car actually has entries - which today
+        is never, because no OEM parameter has been discovered yet. A tab that is always visible and
+        always empty would be a lie about what the app can do; hiding it is the app telling the
+        truth about its own catalog.
+    -->
+    <TabBar x:Name="mainTabBar" Route="main">
+
+        <ShellContent Title="Дашборд"
+                      ContentTemplate="{DataTemplate views:DashboardPage}"
+                      Route="dashboard" />
+
+        <ShellContent Title="Параметри"
+                      ContentTemplate="{DataTemplate views:AllParametersPage}"
+                      Route="parameters" />
+
+        <ShellContent Title="Авто"
+                      ContentTemplate="{DataTemplate views:VehiclePage}"
+                      Route="vehicle" />
+
+        <ShellContent Title="Помилки"
+                      ContentTemplate="{DataTemplate views:DtcPage}"
+                      Route="dtc" />
+
+    </TabBar>
+
+</Shell>
