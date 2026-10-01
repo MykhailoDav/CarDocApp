@@ -1,0 +1,1386 @@
+{
+  "wmi": {
+    "VF1": {
+      "manufacturer": "Renault",
+      "country": "Франція"
+    },
+    "VF2": {
+      "manufacturer": "Renault",
+      "country": "Франція"
+    },
+    "VF3": {
+      "manufacturer": "Peugeot",
+      "country": "Франція"
+    },
+    "VF6": {
+      "manufacturer": "Renault Trucks",
+      "country": "Франція"
+    },
+    "VF7": {
+      "manufacturer": "Citroen",
+      "country": "Франція"
+    },
+    "VF8": {
+      "manufacturer": "Matra",
+      "country": "Франція"
+    },
+    "VF9": {
+      "manufacturer": "Bugatti",
+      "country": "Франція"
+    },
+    "VNE": {
+      "manufacturer": "Irisbus",
+      "country": "Франція"
+    },
+    "VNK": {
+      "manufacturer": "Toyota",
+      "country": "Франція"
+    },
+    "VNV": {
+      "manufacturer": "Renault Trucks",
+      "country": "Франція"
+    },
+    "VR1": {
+      "manufacturer": "DS Automobiles",
+      "country": "Франція"
+    },
+    "VR3": {
+      "manufacturer": "Peugeot",
+      "country": "Франція"
+    },
+    "VR7": {
+      "manufacturer": "Citroen",
+      "country": "Франція"
+    },
+    "VSS": {
+      "manufacturer": "SEAT",
+      "country": "Іспанія"
+    },
+    "VSK": {
+      "manufacturer": "Nissan",
+      "country": "Іспанія"
+    },
+    "VSX": {
+      "manufacturer": "Opel",
+      "country": "Іспанія"
+    },
+    "VS6": {
+      "manufacturer": "Ford",
+      "country": "Іспанія"
+    },
+    "VSE": {
+      "manufacturer": "Santana",
+      "country": "Іспанія"
+    },
+    "ZFA": {
+      "manufacturer": "Fiat",
+      "country": "Італія"
+    },
+    "ZFF": {
+      "manufacturer": "Ferrari",
+      "country": "Італія"
+    },
+    "ZFC": {
+      "manufacturer": "Fiat Professional",
+      "country": "Італія"
+    },
+    "ZAR": {
+      "manufacturer": "Alfa Romeo",
+      "country": "Італія"
+    },
+    "ZAM": {
+      "manufacturer": "Maserati",
+      "country": "Італія"
+    },
+    "ZLA": {
+      "manufacturer": "Lancia",
+      "country": "Італія"
+    },
+    "ZHW": {
+      "manufacturer": "Lamborghini",
+      "country": "Італія"
+    },
+    "ZDM": {
+      "manufacturer": "Ducati",
+      "country": "Італія"
+    },
+    "ZAP": {
+      "manufacturer": "Piaggio",
+      "country": "Італія"
+    },
+    "ZCF": {
+      "manufacturer": "Iveco",
+      "country": "Італія"
+    },
+    "ZCG": {
+      "manufacturer": "Cagiva",
+      "country": "Італія"
+    },
+    "WVW": {
+      "manufacturer": "Volkswagen",
+      "country": "Німеччина"
+    },
+    "WV1": {
+      "manufacturer": "Volkswagen",
+      "country": "Німеччина"
+    },
+    "WV2": {
+      "manufacturer": "Volkswagen",
+      "country": "Німеччина"
+    },
+    "WVG": {
+      "manufacturer": "Volkswagen",
+      "country": "Німеччина"
+    },
+    "WAU": {
+      "manufacturer": "Audi",
+      "country": "Німеччина"
+    },
+    "WA1": {
+      "manufacturer": "Audi",
+      "country": "Німеччина"
+    },
+    "WUA": {
+      "manufacturer": "Audi Sport",
+      "country": "Німеччина"
+    },
+    "WBA": {
+      "manufacturer": "BMW",
+      "country": "Німеччина"
+    },
+    "WBS": {
+      "manufacturer": "BMW M",
+      "country": "Німеччина"
+    },
+    "WBY": {
+      "manufacturer": "BMW i",
+      "country": "Німеччина"
+    },
+    "WBX": {
+      "manufacturer": "BMW",
+      "country": "Німеччина"
+    },
+    "WMW": {
+      "manufacturer": "MINI",
+      "country": "Німеччина"
+    },
+    "WDB": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "WDD": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "WDC": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "WDF": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "W1K": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "W1N": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "W1V": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "Німеччина"
+    },
+    "WME": {
+      "manufacturer": "smart",
+      "country": "Німеччина"
+    },
+    "WMA": {
+      "manufacturer": "MAN",
+      "country": "Німеччина"
+    },
+    "WEB": {
+      "manufacturer": "EvoBus / Setra",
+      "country": "Німеччина"
+    },
+    "WF0": {
+      "manufacturer": "Ford",
+      "country": "Німеччина"
+    },
+    "WP0": {
+      "manufacturer": "Porsche",
+      "country": "Німеччина"
+    },
+    "WP1": {
+      "manufacturer": "Porsche",
+      "country": "Німеччина"
+    },
+    "W0L": {
+      "manufacturer": "Opel",
+      "country": "Німеччина"
+    },
+    "W0V": {
+      "manufacturer": "Opel",
+      "country": "Німеччина"
+    },
+    "WJM": {
+      "manufacturer": "Iveco Magirus",
+      "country": "Німеччина"
+    },
+    "WAG": {
+      "manufacturer": "Neoplan",
+      "country": "Німеччина"
+    },
+    "W09": {
+      "manufacturer": "RUF",
+      "country": "Німеччина"
+    },
+    "SAL": {
+      "manufacturer": "Land Rover",
+      "country": "Велика Британія"
+    },
+    "SAJ": {
+      "manufacturer": "Jaguar",
+      "country": "Велика Британія"
+    },
+    "SAR": {
+      "manufacturer": "Rover",
+      "country": "Велика Британія"
+    },
+    "SAX": {
+      "manufacturer": "MG Rover",
+      "country": "Велика Британія"
+    },
+    "SCA": {
+      "manufacturer": "Rolls-Royce",
+      "country": "Велика Британія"
+    },
+    "SCB": {
+      "manufacturer": "Bentley",
+      "country": "Велика Британія"
+    },
+    "SCC": {
+      "manufacturer": "Lotus",
+      "country": "Велика Британія"
+    },
+    "SCF": {
+      "manufacturer": "Aston Martin",
+      "country": "Велика Британія"
+    },
+    "SCE": {
+      "manufacturer": "DeLorean",
+      "country": "Велика Британія"
+    },
+    "SDB": {
+      "manufacturer": "Peugeot",
+      "country": "Велика Британія"
+    },
+    "SHS": {
+      "manufacturer": "Honda",
+      "country": "Велика Британія"
+    },
+    "SJN": {
+      "manufacturer": "Nissan",
+      "country": "Велика Британія"
+    },
+    "SB1": {
+      "manufacturer": "Toyota",
+      "country": "Велика Британія"
+    },
+    "SMT": {
+      "manufacturer": "Triumph Motorcycles",
+      "country": "Велика Британія"
+    },
+    "SFA": {
+      "manufacturer": "Ford",
+      "country": "Велика Британія"
+    },
+    "SUF": {
+      "manufacturer": "Fiat Auto Poland",
+      "country": "Польща"
+    },
+    "SUL": {
+      "manufacturer": "FSC Lublin",
+      "country": "Польща"
+    },
+    "SUP": {
+      "manufacturer": "FSO",
+      "country": "Польща"
+    },
+    "SU9": {
+      "manufacturer": "Solaris Bus & Coach",
+      "country": "Польща"
+    },
+    "TMB": {
+      "manufacturer": "Skoda",
+      "country": "Чехія"
+    },
+    "TMA": {
+      "manufacturer": "Hyundai",
+      "country": "Чехія"
+    },
+    "TMK": {
+      "manufacturer": "Iveco Czech Republic",
+      "country": "Чехія"
+    },
+    "TRU": {
+      "manufacturer": "Audi",
+      "country": "Угорщина"
+    },
+    "TSM": {
+      "manufacturer": "Suzuki",
+      "country": "Угорщина"
+    },
+    "YV1": {
+      "manufacturer": "Volvo",
+      "country": "Швеція"
+    },
+    "YV2": {
+      "manufacturer": "Volvo Trucks",
+      "country": "Швеція"
+    },
+    "YV3": {
+      "manufacturer": "Volvo Buses",
+      "country": "Швеція"
+    },
+    "YV4": {
+      "manufacturer": "Volvo",
+      "country": "Швеція"
+    },
+    "YS2": {
+      "manufacturer": "Scania",
+      "country": "Швеція"
+    },
+    "YS3": {
+      "manufacturer": "Saab",
+      "country": "Швеція"
+    },
+    "YS4": {
+      "manufacturer": "Scania",
+      "country": "Швеція"
+    },
+    "YK1": {
+      "manufacturer": "Valmet Automotive",
+      "country": "Фінляндія"
+    },
+    "YB1": {
+      "manufacturer": "Volvo Europa Truck",
+      "country": "Бельгія"
+    },
+    "YE2": {
+      "manufacturer": "Van Hool",
+      "country": "Бельгія"
+    },
+    "XLR": {
+      "manufacturer": "DAF Trucks",
+      "country": "Нідерланди"
+    },
+    "XL9": {
+      "manufacturer": "Spyker",
+      "country": "Нідерланди"
+    },
+    "XLB": {
+      "manufacturer": "Volvo (NedCar)",
+      "country": "Нідерланди"
+    },
+    "XMC": {
+      "manufacturer": "Mitsubishi (NedCar)",
+      "country": "Нідерланди"
+    },
+    "XLE": {
+      "manufacturer": "Scania",
+      "country": "Нідерланди"
+    },
+    "XTA": {
+      "manufacturer": "LADA (АвтоВАЗ)",
+      "country": "Росія"
+    },
+    "XTT": {
+      "manufacturer": "УАЗ",
+      "country": "Росія"
+    },
+    "XTC": {
+      "manufacturer": "КамАЗ",
+      "country": "Росія"
+    },
+    "XTH": {
+      "manufacturer": "ГАЗ",
+      "country": "Росія"
+    },
+    "XTY": {
+      "manufacturer": "ПАЗ",
+      "country": "Росія"
+    },
+    "XW8": {
+      "manufacturer": "Volkswagen Group Rus",
+      "country": "Росія"
+    },
+    "XW7": {
+      "manufacturer": "Toyota Motor Russia",
+      "country": "Росія"
+    },
+    "X7L": {
+      "manufacturer": "Renault Russia",
+      "country": "Росія"
+    },
+    "X7M": {
+      "manufacturer": "TagAZ",
+      "country": "Росія"
+    },
+    "X4X": {
+      "manufacturer": "BMW (Автотор)",
+      "country": "Росія"
+    },
+    "Z94": {
+      "manufacturer": "Hyundai Motor Manufacturing Rus",
+      "country": "Росія"
+    },
+    "Z8N": {
+      "manufacturer": "Nissan Manufacturing Rus",
+      "country": "Росія"
+    },
+    "Z6F": {
+      "manufacturer": "Ford Sollers",
+      "country": "Росія"
+    },
+    "Y6D": {
+      "manufacturer": "ЗАЗ",
+      "country": "Україна"
+    },
+    "Y3M": {
+      "manufacturer": "МАЗ",
+      "country": "Білорусь"
+    },
+    "NM0": {
+      "manufacturer": "Ford Otosan",
+      "country": "Туреччина"
+    },
+    "NMT": {
+      "manufacturer": "Toyota",
+      "country": "Туреччина"
+    },
+    "NLH": {
+      "manufacturer": "Hyundai Assan",
+      "country": "Туреччина"
+    },
+    "NM4": {
+      "manufacturer": "Tofas / Fiat",
+      "country": "Туреччина"
+    },
+    "JHM": {
+      "manufacturer": "Honda",
+      "country": "Японія"
+    },
+    "JHL": {
+      "manufacturer": "Honda",
+      "country": "Японія"
+    },
+    "JHG": {
+      "manufacturer": "Honda",
+      "country": "Японія"
+    },
+    "JH4": {
+      "manufacturer": "Acura",
+      "country": "Японія"
+    },
+    "JF1": {
+      "manufacturer": "Subaru",
+      "country": "Японія"
+    },
+    "JF2": {
+      "manufacturer": "Subaru",
+      "country": "Японія"
+    },
+    "JM1": {
+      "manufacturer": "Mazda",
+      "country": "Японія"
+    },
+    "JM3": {
+      "manufacturer": "Mazda",
+      "country": "Японія"
+    },
+    "JMZ": {
+      "manufacturer": "Mazda",
+      "country": "Японія"
+    },
+    "JMB": {
+      "manufacturer": "Mitsubishi",
+      "country": "Японія"
+    },
+    "JMY": {
+      "manufacturer": "Mitsubishi",
+      "country": "Японія"
+    },
+    "JA3": {
+      "manufacturer": "Mitsubishi",
+      "country": "Японія"
+    },
+    "JA4": {
+      "manufacturer": "Mitsubishi",
+      "country": "Японія"
+    },
+    "JN1": {
+      "manufacturer": "Nissan",
+      "country": "Японія"
+    },
+    "JN6": {
+      "manufacturer": "Nissan",
+      "country": "Японія"
+    },
+    "JN8": {
+      "manufacturer": "Nissan",
+      "country": "Японія"
+    },
+    "JNK": {
+      "manufacturer": "Infiniti",
+      "country": "Японія"
+    },
+    "JTD": {
+      "manufacturer": "Toyota",
+      "country": "Японія"
+    },
+    "JTE": {
+      "manufacturer": "Toyota",
+      "country": "Японія"
+    },
+    "JTH": {
+      "manufacturer": "Lexus",
+      "country": "Японія"
+    },
+    "JT2": {
+      "manufacturer": "Toyota",
+      "country": "Японія"
+    },
+    "JT3": {
+      "manufacturer": "Toyota",
+      "country": "Японія"
+    },
+    "JS1": {
+      "manufacturer": "Suzuki",
+      "country": "Японія"
+    },
+    "JS2": {
+      "manufacturer": "Suzuki",
+      "country": "Японія"
+    },
+    "JS3": {
+      "manufacturer": "Suzuki",
+      "country": "Японія"
+    },
+    "JSA": {
+      "manufacturer": "Suzuki",
+      "country": "Японія"
+    },
+    "JYA": {
+      "manufacturer": "Yamaha",
+      "country": "Японія"
+    },
+    "JKA": {
+      "manufacturer": "Kawasaki",
+      "country": "Японія"
+    },
+    "JDA": {
+      "manufacturer": "Daihatsu",
+      "country": "Японія"
+    },
+    "JL5": {
+      "manufacturer": "Mitsubishi Fuso",
+      "country": "Японія"
+    },
+    "KMH": {
+      "manufacturer": "Hyundai",
+      "country": "Південна Корея"
+    },
+    "KMF": {
+      "manufacturer": "Hyundai",
+      "country": "Південна Корея"
+    },
+    "KM8": {
+      "manufacturer": "Hyundai",
+      "country": "Південна Корея"
+    },
+    "KMJ": {
+      "manufacturer": "Hyundai",
+      "country": "Південна Корея"
+    },
+    "KNA": {
+      "manufacturer": "Kia",
+      "country": "Південна Корея"
+    },
+    "KND": {
+      "manufacturer": "Kia",
+      "country": "Південна Корея"
+    },
+    "KNE": {
+      "manufacturer": "Kia",
+      "country": "Південна Корея"
+    },
+    "KL1": {
+      "manufacturer": "GM Korea (Daewoo)",
+      "country": "Південна Корея"
+    },
+    "KL3": {
+      "manufacturer": "GM Korea (Chevrolet)",
+      "country": "Південна Корея"
+    },
+    "KL5": {
+      "manufacturer": "GM Korea",
+      "country": "Південна Корея"
+    },
+    "KPA": {
+      "manufacturer": "SsangYong",
+      "country": "Південна Корея"
+    },
+    "KPT": {
+      "manufacturer": "SsangYong",
+      "country": "Південна Корея"
+    },
+    "KNM": {
+      "manufacturer": "Renault Samsung",
+      "country": "Південна Корея"
+    },
+    "LSV": {
+      "manufacturer": "Volkswagen (SAIC)",
+      "country": "Китай"
+    },
+    "LFV": {
+      "manufacturer": "FAW-Volkswagen",
+      "country": "Китай"
+    },
+    "LSJ": {
+      "manufacturer": "MG / SAIC",
+      "country": "Китай"
+    },
+    "LGW": {
+      "manufacturer": "Great Wall / Haval",
+      "country": "Китай"
+    },
+    "LGX": {
+      "manufacturer": "BYD",
+      "country": "Китай"
+    },
+    "LVS": {
+      "manufacturer": "Ford (Changan)",
+      "country": "Китай"
+    },
+    "LBV": {
+      "manufacturer": "BMW Brilliance",
+      "country": "Китай"
+    },
+    "LZW": {
+      "manufacturer": "SAIC-GM-Wuling",
+      "country": "Китай"
+    },
+    "LVV": {
+      "manufacturer": "Chery",
+      "country": "Китай"
+    },
+    "LRW": {
+      "manufacturer": "Tesla",
+      "country": "Китай"
+    },
+    "LMG": {
+      "manufacturer": "GAC",
+      "country": "Китай"
+    },
+    "LYV": {
+      "manufacturer": "Volvo",
+      "country": "Китай"
+    },
+    "MAT": {
+      "manufacturer": "Tata Motors",
+      "country": "Індія"
+    },
+    "MA1": {
+      "manufacturer": "Mahindra",
+      "country": "Індія"
+    },
+    "MA3": {
+      "manufacturer": "Maruti Suzuki",
+      "country": "Індія"
+    },
+    "MA6": {
+      "manufacturer": "GM India",
+      "country": "Індія"
+    },
+    "MAK": {
+      "manufacturer": "Honda",
+      "country": "Індія"
+    },
+    "MB1": {
+      "manufacturer": "Ashok Leyland",
+      "country": "Індія"
+    },
+    "MMB": {
+      "manufacturer": "Mitsubishi",
+      "country": "Таїланд"
+    },
+    "MMC": {
+      "manufacturer": "Mitsubishi",
+      "country": "Таїланд"
+    },
+    "MMT": {
+      "manufacturer": "Mitsubishi",
+      "country": "Таїланд"
+    },
+    "MR0": {
+      "manufacturer": "Toyota",
+      "country": "Таїланд"
+    },
+    "MNB": {
+      "manufacturer": "Ford",
+      "country": "Таїланд"
+    },
+    "MNT": {
+      "manufacturer": "Nissan",
+      "country": "Таїланд"
+    },
+    "MP1": {
+      "manufacturer": "Isuzu",
+      "country": "Таїланд"
+    },
+    "MHF": {
+      "manufacturer": "Toyota",
+      "country": "Індонезія"
+    },
+    "MHR": {
+      "manufacturer": "Honda",
+      "country": "Індонезія"
+    },
+    "1FA": {
+      "manufacturer": "Ford",
+      "country": "США"
+    },
+    "1FM": {
+      "manufacturer": "Ford",
+      "country": "США"
+    },
+    "1FT": {
+      "manufacturer": "Ford",
+      "country": "США"
+    },
+    "1G1": {
+      "manufacturer": "Chevrolet",
+      "country": "США"
+    },
+    "1GC": {
+      "manufacturer": "Chevrolet",
+      "country": "США"
+    },
+    "1G4": {
+      "manufacturer": "Buick",
+      "country": "США"
+    },
+    "1G6": {
+      "manufacturer": "Cadillac",
+      "country": "США"
+    },
+    "1GY": {
+      "manufacturer": "Cadillac",
+      "country": "США"
+    },
+    "1HG": {
+      "manufacturer": "Honda",
+      "country": "США"
+    },
+    "19U": {
+      "manufacturer": "Acura",
+      "country": "США"
+    },
+    "1J4": {
+      "manufacturer": "Jeep",
+      "country": "США"
+    },
+    "1C4": {
+      "manufacturer": "Chrysler / Jeep",
+      "country": "США"
+    },
+    "1C6": {
+      "manufacturer": "RAM",
+      "country": "США"
+    },
+    "1N4": {
+      "manufacturer": "Nissan",
+      "country": "США"
+    },
+    "1VW": {
+      "manufacturer": "Volkswagen",
+      "country": "США"
+    },
+    "1YV": {
+      "manufacturer": "Mazda",
+      "country": "США"
+    },
+    "4T1": {
+      "manufacturer": "Toyota",
+      "country": "США"
+    },
+    "4S3": {
+      "manufacturer": "Subaru",
+      "country": "США"
+    },
+    "4S4": {
+      "manufacturer": "Subaru",
+      "country": "США"
+    },
+    "4US": {
+      "manufacturer": "BMW",
+      "country": "США"
+    },
+    "4JG": {
+      "manufacturer": "Mercedes-Benz",
+      "country": "США"
+    },
+    "5YJ": {
+      "manufacturer": "Tesla",
+      "country": "США"
+    },
+    "5NP": {
+      "manufacturer": "Hyundai",
+      "country": "США"
+    },
+    "5XY": {
+      "manufacturer": "Hyundai",
+      "country": "США"
+    },
+    "5N1": {
+      "manufacturer": "Nissan",
+      "country": "США"
+    },
+    "5TD": {
+      "manufacturer": "Toyota",
+      "country": "США"
+    },
+    "5FN": {
+      "manufacturer": "Honda",
+      "country": "США"
+    },
+    "5J6": {
+      "manufacturer": "Honda",
+      "country": "США"
+    },
+    "2HG": {
+      "manufacturer": "Honda",
+      "country": "Канада"
+    },
+    "2T1": {
+      "manufacturer": "Toyota",
+      "country": "Канада"
+    },
+    "2G1": {
+      "manufacturer": "Chevrolet",
+      "country": "Канада"
+    },
+    "2FM": {
+      "manufacturer": "Ford",
+      "country": "Канада"
+    },
+    "3VW": {
+      "manufacturer": "Volkswagen",
+      "country": "Мексика"
+    },
+    "3FA": {
+      "manufacturer": "Ford",
+      "country": "Мексика"
+    },
+    "3N1": {
+      "manufacturer": "Nissan",
+      "country": "Мексика"
+    },
+    "3GN": {
+      "manufacturer": "Chevrolet",
+      "country": "Мексика"
+    },
+    "9BW": {
+      "manufacturer": "Volkswagen",
+      "country": "Бразилія"
+    },
+    "9BD": {
+      "manufacturer": "Fiat",
+      "country": "Бразилія"
+    },
+    "9BG": {
+      "manufacturer": "Chevrolet",
+      "country": "Бразилія"
+    },
+    "9BF": {
+      "manufacturer": "Ford",
+      "country": "Бразилія"
+    },
+    "93Y": {
+      "manufacturer": "Renault",
+      "country": "Бразилія"
+    },
+    "8AP": {
+      "manufacturer": "Fiat",
+      "country": "Аргентина"
+    },
+    "8AG": {
+      "manufacturer": "Chevrolet",
+      "country": "Аргентина"
+    },
+    "8AF": {
+      "manufacturer": "Ford",
+      "country": "Аргентина"
+    },
+    "6G1": {
+      "manufacturer": "Holden",
+      "country": "Австралія"
+    },
+    "6FP": {
+      "manufacturer": "Ford",
+      "country": "Австралія"
+    }
+  },
+  "regions": [
+    {
+      "range": "AA-AH",
+      "country": "Південна Африка"
+    },
+    {
+      "range": "AJ-AN",
+      "country": "Кот-д'Івуар"
+    },
+    {
+      "range": "AP-A0",
+      "country": "Африка"
+    },
+    {
+      "range": "BA-BE",
+      "country": "Ангола"
+    },
+    {
+      "range": "BF-BK",
+      "country": "Кенія"
+    },
+    {
+      "range": "BL-BR",
+      "country": "Танзанія"
+    },
+    {
+      "range": "BS-B0",
+      "country": "Африка"
+    },
+    {
+      "range": "CA-CE",
+      "country": "Бенін"
+    },
+    {
+      "range": "CF-CK",
+      "country": "Мадагаскар"
+    },
+    {
+      "range": "CL-CR",
+      "country": "Туніс"
+    },
+    {
+      "range": "CS-C0",
+      "country": "Африка"
+    },
+    {
+      "range": "DA-DE",
+      "country": "Єгипет"
+    },
+    {
+      "range": "DF-DK",
+      "country": "Марокко"
+    },
+    {
+      "range": "DL-DR",
+      "country": "Замбія"
+    },
+    {
+      "range": "DS-D0",
+      "country": "Африка"
+    },
+    {
+      "range": "EA-EE",
+      "country": "Ефіопія"
+    },
+    {
+      "range": "EF-EK",
+      "country": "Мозамбік"
+    },
+    {
+      "range": "EL-E0",
+      "country": "Африка"
+    },
+    {
+      "range": "FA-FE",
+      "country": "Гана"
+    },
+    {
+      "range": "FF-FK",
+      "country": "Нігерія"
+    },
+    {
+      "range": "FL-FR",
+      "country": "Мадагаскар"
+    },
+    {
+      "range": "FS-F0",
+      "country": "Африка"
+    },
+    {
+      "range": "GA-G0",
+      "country": "Африка"
+    },
+    {
+      "range": "HA-H0",
+      "country": "Африка"
+    },
+    {
+      "range": "JA-J0",
+      "country": "Японія"
+    },
+    {
+      "range": "KA-KE",
+      "country": "Шрі-Ланка"
+    },
+    {
+      "range": "KF-KK",
+      "country": "Ізраїль"
+    },
+    {
+      "range": "KL-KR",
+      "country": "Південна Корея"
+    },
+    {
+      "range": "KS-K0",
+      "country": "Казахстан"
+    },
+    {
+      "range": "LA-L0",
+      "country": "Китай"
+    },
+    {
+      "range": "MA-ME",
+      "country": "Індія"
+    },
+    {
+      "range": "MF-MK",
+      "country": "Індонезія"
+    },
+    {
+      "range": "ML-MR",
+      "country": "Таїланд"
+    },
+    {
+      "range": "MS-M0",
+      "country": "М'янма"
+    },
+    {
+      "range": "NA-NE",
+      "country": "Іран"
+    },
+    {
+      "range": "NF-NK",
+      "country": "Пакистан"
+    },
+    {
+      "range": "NL-NR",
+      "country": "Туреччина"
+    },
+    {
+      "range": "NS-N0",
+      "country": "Азія"
+    },
+    {
+      "range": "PA-PE",
+      "country": "Філіппіни"
+    },
+    {
+      "range": "PF-PK",
+      "country": "Сінгапур"
+    },
+    {
+      "range": "PL-PR",
+      "country": "Малайзія"
+    },
+    {
+      "range": "PS-P0",
+      "country": "Азія"
+    },
+    {
+      "range": "RA-RE",
+      "country": "Об'єднані Арабські Емірати"
+    },
+    {
+      "range": "RF-RK",
+      "country": "Тайвань"
+    },
+    {
+      "range": "RL-RR",
+      "country": "В'єтнам"
+    },
+    {
+      "range": "RS-R0",
+      "country": "Саудівська Аравія"
+    },
+    {
+      "range": "SA-SM",
+      "country": "Велика Британія"
+    },
+    {
+      "range": "SN-ST",
+      "country": "Німеччина"
+    },
+    {
+      "range": "SU-SZ",
+      "country": "Польща"
+    },
+    {
+      "range": "S1-S4",
+      "country": "Латвія"
+    },
+    {
+      "range": "S5-S0",
+      "country": "Європа"
+    },
+    {
+      "range": "TA-TH",
+      "country": "Швейцарія"
+    },
+    {
+      "range": "TJ-TP",
+      "country": "Чехія"
+    },
+    {
+      "range": "TR-TV",
+      "country": "Угорщина"
+    },
+    {
+      "range": "TW-T1",
+      "country": "Португалія"
+    },
+    {
+      "range": "T2-T0",
+      "country": "Європа"
+    },
+    {
+      "range": "UA-UG",
+      "country": "Європа"
+    },
+    {
+      "range": "UH-UM",
+      "country": "Данія"
+    },
+    {
+      "range": "UN-UT",
+      "country": "Ірландія"
+    },
+    {
+      "range": "UU-UZ",
+      "country": "Румунія"
+    },
+    {
+      "range": "U1-U4",
+      "country": "Європа"
+    },
+    {
+      "range": "U5-U7",
+      "country": "Словаччина"
+    },
+    {
+      "range": "U8-U0",
+      "country": "Європа"
+    },
+    {
+      "range": "VA-VE",
+      "country": "Австрія"
+    },
+    {
+      "range": "VF-VR",
+      "country": "Франція"
+    },
+    {
+      "range": "VS-VW",
+      "country": "Іспанія"
+    },
+    {
+      "range": "VX-V2",
+      "country": "Сербія"
+    },
+    {
+      "range": "V3-V5",
+      "country": "Хорватія"
+    },
+    {
+      "range": "V6-V0",
+      "country": "Естонія"
+    },
+    {
+      "range": "WA-W0",
+      "country": "Німеччина"
+    },
+    {
+      "range": "XA-XE",
+      "country": "Болгарія"
+    },
+    {
+      "range": "XF-XK",
+      "country": "Греція"
+    },
+    {
+      "range": "XL-XR",
+      "country": "Нідерланди"
+    },
+    {
+      "range": "XS-XW",
+      "country": "Росія"
+    },
+    {
+      "range": "XX-X2",
+      "country": "Люксембург"
+    },
+    {
+      "range": "X3-X0",
+      "country": "Росія"
+    },
+    {
+      "range": "YA-YE",
+      "country": "Бельгія"
+    },
+    {
+      "range": "YF-YK",
+      "country": "Фінляндія"
+    },
+    {
+      "range": "YL-YR",
+      "country": "Мальта"
+    },
+    {
+      "range": "YS-YW",
+      "country": "Швеція"
+    },
+    {
+      "range": "YX-Y2",
+      "country": "Норвегія"
+    },
+    {
+      "range": "Y3-Y5",
+      "country": "Білорусь"
+    },
+    {
+      "range": "Y6-Y0",
+      "country": "Україна"
+    },
+    {
+      "range": "ZA-ZR",
+      "country": "Італія"
+    },
+    {
+      "range": "ZS-ZW",
+      "country": "Європа"
+    },
+    {
+      "range": "ZX-Z2",
+      "country": "Словенія"
+    },
+    {
+      "range": "Z3-Z5",
+      "country": "Литва"
+    },
+    {
+      "range": "Z6-Z0",
+      "country": "Росія"
+    },
+    {
+      "range": "1A-10",
+      "country": "США"
+    },
+    {
+      "range": "2A-20",
+      "country": "Канада"
+    },
+    {
+      "range": "3A-37",
+      "country": "Мексика"
+    },
+    {
+      "range": "38-30",
+      "country": "Кайманові Острови"
+    },
+    {
+      "range": "4A-40",
+      "country": "США"
+    },
+    {
+      "range": "5A-50",
+      "country": "США"
+    },
+    {
+      "range": "6A-6W",
+      "country": "Австралія"
+    },
+    {
+      "range": "6X-60",
+      "country": "Океанія"
+    },
+    {
+      "range": "7A-7E",
+      "country": "Нова Зеландія"
+    },
+    {
+      "range": "7F-70",
+      "country": "Океанія"
+    },
+    {
+      "range": "8A-8E",
+      "country": "Аргентина"
+    },
+    {
+      "range": "8F-8K",
+      "country": "Чилі"
+    },
+    {
+      "range": "8L-8R",
+      "country": "Еквадор"
+    },
+    {
+      "range": "8S-8W",
+      "country": "Перу"
+    },
+    {
+      "range": "8X-82",
+      "country": "Венесуела"
+    },
+    {
+      "range": "83-80",
+      "country": "Південна Америка"
+    },
+    {
+      "range": "9A-9E",
+      "country": "Бразилія"
+    },
+    {
+      "range": "9F-9K",
+      "country": "Колумбія"
+    },
+    {
+      "range": "9L-9R",
+      "country": "Парагвай"
+    },
+    {
+      "range": "9S-9W",
+      "country": "Уругвай"
+    },
+    {
+      "range": "9X-92",
+      "country": "Тринідад і Тобаго"
+    },
+    {
+      "range": "93-99",
+      "country": "Бразилія"
+    },
+    {
+      "range": "90-90",
+      "country": "Південна Америка"
+    },
+    {
+      "range": "0A-00",
+      "country": "Невідомий регіон"
+    }
+  ]
+}

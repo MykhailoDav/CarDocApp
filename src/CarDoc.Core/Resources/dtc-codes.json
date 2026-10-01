@@ -1,0 +1,3542 @@
+[
+ {
+  "code": "B0001",
+  "en": "Driver Frontal Stage 1 Deployment Control",
+  "uk": "Ланцюг спрацювання фронтальної подушки безпеки водія, ступінь 1"
+ },
+ {
+  "code": "B0002",
+  "en": "Driver Frontal Stage 2 Deployment Control",
+  "uk": "Ланцюг спрацювання фронтальної подушки безпеки водія, ступінь 2"
+ },
+ {
+  "code": "B0010",
+  "en": "Passenger Frontal Stage 1 Deployment Control",
+  "uk": "Ланцюг спрацювання фронтальної подушки безпеки пасажира, ступінь 1"
+ },
+ {
+  "code": "C0031",
+  "en": "Left Front Wheel Speed Sensor Circuit",
+  "uk": "Ланцюг датчика швидкості лівого переднього колеса"
+ },
+ {
+  "code": "C0034",
+  "en": "Right Front Wheel Speed Sensor Circuit",
+  "uk": "Ланцюг датчика швидкості правого переднього колеса"
+ },
+ {
+  "code": "C0037",
+  "en": "Left Rear Wheel Speed Sensor Circuit",
+  "uk": "Ланцюг датчика швидкості лівого заднього колеса"
+ },
+ {
+  "code": "C0040",
+  "en": "Right Rear Wheel Speed Sensor Circuit",
+  "uk": "Ланцюг датчика швидкості правого заднього колеса"
+ },
+ {
+  "code": "P0001",
+  "en": "Fuel Volume Regulator Control Circuit/Open",
+  "uk": "Ланцюг керування регулятором об'єму палива - обрив"
+ },
+ {
+  "code": "P0002",
+  "en": "Fuel Volume Regulator Control Circuit Range/Performance",
+  "uk": "Ланцюг керування регулятором об'єму палива - невідповідність характеристик"
+ },
+ {
+  "code": "P0003",
+  "en": "Fuel Volume Regulator Control Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі регулятора об'єму палива"
+ },
+ {
+  "code": "P0004",
+  "en": "Fuel Volume Regulator Control Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі регулятора об'єму палива"
+ },
+ {
+  "code": "P0005",
+  "en": "Fuel Shutoff Valve A Control Circuit/Open",
+  "uk": "Ланцюг керування клапаном відсічення палива A - обрив"
+ },
+ {
+  "code": "P0006",
+  "en": "Fuel Shutoff Valve A Control Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі клапана відсічення палива A"
+ },
+ {
+  "code": "P0007",
+  "en": "Fuel Shutoff Valve A Control Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі клапана відсічення палива A"
+ },
+ {
+  "code": "P0008",
+  "en": "Engine Position System Performance (Bank 1)",
+  "uk": "Невідповідність характеристик системи визначення положення валів (банк 1)"
+ },
+ {
+  "code": "P0009",
+  "en": "Engine Position System Performance (Bank 2)",
+  "uk": "Невідповідність характеристик системи визначення положення валів (банк 2)"
+ },
+ {
+  "code": "P0010",
+  "en": "A Camshaft Position Actuator Circuit (Bank 1)",
+  "uk": "Ланцюг приводу фазообертача розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0011",
+  "en": "A Camshaft Position - Timing Over-Advanced or System Performance (Bank 1)",
+  "uk": "Занадто раннє регулювання фаз розподільного вала A або несправність системи (банк 1)"
+ },
+ {
+  "code": "P0012",
+  "en": "A Camshaft Position - Timing Over-Retarded (Bank 1)",
+  "uk": "Занадто пізнє регулювання фаз розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0013",
+  "en": "B Camshaft Position Actuator Circuit (Bank 1)",
+  "uk": "Ланцюг приводу фазообертача розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0014",
+  "en": "B Camshaft Position - Timing Over-Advanced or System Performance (Bank 1)",
+  "uk": "Занадто раннє регулювання фаз розподільного вала B або несправність системи (банк 1)"
+ },
+ {
+  "code": "P0015",
+  "en": "B Camshaft Position - Timing Over-Retarded (Bank 1)",
+  "uk": "Занадто пізнє регулювання фаз розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0016",
+  "en": "Crankshaft Position - Camshaft Position Correlation (Bank 1 Sensor A)",
+  "uk": "Неузгодженість положень колінчастого та розподільного валів (банк 1, датчик A)"
+ },
+ {
+  "code": "P0017",
+  "en": "Crankshaft Position - Camshaft Position Correlation (Bank 1 Sensor B)",
+  "uk": "Неузгодженість положень колінчастого та розподільного валів (банк 1, датчик B)"
+ },
+ {
+  "code": "P0018",
+  "en": "Crankshaft Position - Camshaft Position Correlation (Bank 2 Sensor A)",
+  "uk": "Неузгодженість положень колінчастого та розподільного валів (банк 2, датчик A)"
+ },
+ {
+  "code": "P0019",
+  "en": "Crankshaft Position - Camshaft Position Correlation (Bank 2 Sensor B)",
+  "uk": "Неузгодженість положень колінчастого та розподільного валів (банк 2, датчик B)"
+ },
+ {
+  "code": "P0020",
+  "en": "A Camshaft Position Actuator Circuit (Bank 2)",
+  "uk": "Ланцюг приводу фазообертача розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0021",
+  "en": "A Camshaft Position - Timing Over-Advanced or System Performance (Bank 2)",
+  "uk": "Занадто раннє регулювання фаз розподільного вала A або несправність системи (банк 2)"
+ },
+ {
+  "code": "P0022",
+  "en": "A Camshaft Position - Timing Over-Retarded (Bank 2)",
+  "uk": "Занадто пізнє регулювання фаз розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0023",
+  "en": "B Camshaft Position Actuator Circuit (Bank 2)",
+  "uk": "Ланцюг приводу фазообертача розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0024",
+  "en": "B Camshaft Position - Timing Over-Advanced or System Performance (Bank 2)",
+  "uk": "Занадто раннє регулювання фаз розподільного вала B або несправність системи (банк 2)"
+ },
+ {
+  "code": "P0025",
+  "en": "B Camshaft Position - Timing Over-Retarded (Bank 2)",
+  "uk": "Занадто пізнє регулювання фаз розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0026",
+  "en": "Intake Valve Control Solenoid Circuit Range/Performance (Bank 1)",
+  "uk": "Невідповідність характеристик ланцюга соленоїда керування впускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0027",
+  "en": "Exhaust Valve Control Solenoid Circuit Range/Performance (Bank 1)",
+  "uk": "Невідповідність характеристик ланцюга соленоїда керування випускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0028",
+  "en": "Intake Valve Control Solenoid Circuit Range/Performance (Bank 2)",
+  "uk": "Невідповідність характеристик ланцюга соленоїда керування впускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0029",
+  "en": "Exhaust Valve Control Solenoid Circuit Range/Performance (Bank 2)",
+  "uk": "Невідповідність характеристик ланцюга соленоїда керування випускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0030",
+  "en": "HO2S Heater Control Circuit (Bank 1, Sensor 1)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0031",
+  "en": "HO2S Heater Control Circuit Low (Bank 1, Sensor 1)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0032",
+  "en": "HO2S Heater Control Circuit High (Bank 1, Sensor 1)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0033",
+  "en": "Turbocharger Bypass Valve Control Circuit/Open",
+  "uk": "Ланцюг керування перепускним клапаном турбокомпресора - обрив"
+ },
+ {
+  "code": "P0034",
+  "en": "Turbocharger Bypass Valve Control Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі перепускного клапана турбокомпресора"
+ },
+ {
+  "code": "P0035",
+  "en": "Turbocharger Bypass Valve Control Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі перепускного клапана турбокомпресора"
+ },
+ {
+  "code": "P0036",
+  "en": "HO2S Heater Control Circuit (Bank 1, Sensor 2)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0037",
+  "en": "HO2S Heater Control Circuit Low (Bank 1, Sensor 2)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0038",
+  "en": "HO2S Heater Control Circuit High (Bank 1, Sensor 2)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0039",
+  "en": "Turbocharger/Supercharger Bypass Valve Control Circuit Range/Performance",
+  "uk": "Невідповідність характеристик перепускного клапана турбокомпресора"
+ },
+ {
+  "code": "P0040",
+  "en": "O2 Sensor Signals Swapped (Bank 1 Sensor 1 / Bank 2 Sensor 1)",
+  "uk": "Переплутані сигнали датчиків кисню (банк 1 датчик 1 / банк 2 датчик 1)"
+ },
+ {
+  "code": "P0041",
+  "en": "O2 Sensor Signals Swapped (Bank 1 Sensor 2 / Bank 2 Sensor 2)",
+  "uk": "Переплутані сигнали датчиків кисню (банк 1 датчик 2 / банк 2 датчик 2)"
+ },
+ {
+  "code": "P0042",
+  "en": "HO2S Heater Control Circuit (Bank 1, Sensor 3)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0043",
+  "en": "HO2S Heater Control Circuit Low (Bank 1, Sensor 3)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0044",
+  "en": "HO2S Heater Control Circuit High (Bank 1, Sensor 3)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0045",
+  "en": "Turbocharger/Supercharger Boost Control Solenoid Circuit/Open",
+  "uk": "Ланцюг соленоїда керування тиском наддуву - обрив"
+ },
+ {
+  "code": "P0046",
+  "en": "Turbocharger/Supercharger Boost Control Solenoid Circuit Range/Performance",
+  "uk": "Невідповідність характеристик соленоїда керування тиском наддуву"
+ },
+ {
+  "code": "P0047",
+  "en": "Turbocharger/Supercharger Boost Control Solenoid Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі соленоїда керування тиском наддуву"
+ },
+ {
+  "code": "P0048",
+  "en": "Turbocharger/Supercharger Boost Control Solenoid Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі соленоїда керування тиском наддуву"
+ },
+ {
+  "code": "P0049",
+  "en": "Turbocharger/Supercharger Turbine Overspeed",
+  "uk": "Перевищення частоти обертання турбіни турбокомпресора"
+ },
+ {
+  "code": "P0050",
+  "en": "HO2S Heater Control Circuit (Bank 2, Sensor 1)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0051",
+  "en": "HO2S Heater Control Circuit Low (Bank 2, Sensor 1)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0052",
+  "en": "HO2S Heater Control Circuit High (Bank 2, Sensor 1)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0053",
+  "en": "HO2S Heater Resistance (Bank 1, Sensor 1)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0054",
+  "en": "HO2S Heater Resistance (Bank 1, Sensor 2)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0055",
+  "en": "HO2S Heater Resistance (Bank 1, Sensor 3)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0056",
+  "en": "HO2S Heater Control Circuit (Bank 2, Sensor 2)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0057",
+  "en": "HO2S Heater Control Circuit Low (Bank 2, Sensor 2)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0058",
+  "en": "HO2S Heater Control Circuit High (Bank 2, Sensor 2)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0059",
+  "en": "HO2S Heater Resistance (Bank 2, Sensor 1)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0060",
+  "en": "HO2S Heater Resistance (Bank 2, Sensor 2)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0061",
+  "en": "HO2S Heater Resistance (Bank 2, Sensor 3)",
+  "uk": "Невідповідний опір підігрівача датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0062",
+  "en": "HO2S Heater Control Circuit (Bank 2, Sensor 3)",
+  "uk": "Ланцюг керування підігрівачем датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0063",
+  "en": "HO2S Heater Control Circuit Low (Bank 2, Sensor 3)",
+  "uk": "Низький рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0064",
+  "en": "HO2S Heater Control Circuit High (Bank 2, Sensor 3)",
+  "uk": "Високий рівень сигналу в ланцюзі підігрівача датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0068",
+  "en": "MAP/MAF - Throttle Position Correlation",
+  "uk": "Неузгодженість показань витратоміра повітря та положення дросельної заслінки"
+ },
+ {
+  "code": "P0069",
+  "en": "Manifold Absolute Pressure - Barometric Pressure Correlation",
+  "uk": "Неузгодженість абсолютного тиску у впускному колекторі та барометричного тиску"
+ },
+ {
+  "code": "P0070",
+  "en": "Ambient Air Temperature Sensor Circuit",
+  "uk": "Ланцюг датчика температури навколишнього повітря"
+ },
+ {
+  "code": "P0071",
+  "en": "Ambient Air Temperature Sensor Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури навколишнього повітря"
+ },
+ {
+  "code": "P0072",
+  "en": "Ambient Air Temperature Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури навколишнього повітря"
+ },
+ {
+  "code": "P0073",
+  "en": "Ambient Air Temperature Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика температури навколишнього повітря"
+ },
+ {
+  "code": "P0074",
+  "en": "Ambient Air Temperature Sensor Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури навколишнього повітря"
+ },
+ {
+  "code": "P0075",
+  "en": "Intake Valve Control Solenoid Circuit (Bank 1)",
+  "uk": "Ланцюг соленоїда керування впускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0076",
+  "en": "Intake Valve Control Solenoid Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу соленоїда керування впускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0077",
+  "en": "Intake Valve Control Solenoid Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу соленоїда керування впускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0078",
+  "en": "Exhaust Valve Control Solenoid Circuit (Bank 1)",
+  "uk": "Ланцюг соленоїда керування випускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0079",
+  "en": "Exhaust Valve Control Solenoid Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу соленоїда керування випускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0080",
+  "en": "Exhaust Valve Control Solenoid Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу соленоїда керування випускними клапанами (банк 1)"
+ },
+ {
+  "code": "P0081",
+  "en": "Intake Valve Control Solenoid Circuit (Bank 2)",
+  "uk": "Ланцюг соленоїда керування впускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0082",
+  "en": "Intake Valve Control Solenoid Circuit Low (Bank 2)",
+  "uk": "Низький рівень сигналу соленоїда керування впускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0083",
+  "en": "Intake Valve Control Solenoid Circuit High (Bank 2)",
+  "uk": "Високий рівень сигналу соленоїда керування впускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0084",
+  "en": "Exhaust Valve Control Solenoid Circuit (Bank 2)",
+  "uk": "Ланцюг соленоїда керування випускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0085",
+  "en": "Exhaust Valve Control Solenoid Circuit Low (Bank 2)",
+  "uk": "Низький рівень сигналу соленоїда керування випускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0086",
+  "en": "Exhaust Valve Control Solenoid Circuit High (Bank 2)",
+  "uk": "Високий рівень сигналу соленоїда керування випускними клапанами (банк 2)"
+ },
+ {
+  "code": "P0087",
+  "en": "Fuel Rail/System Pressure - Too Low",
+  "uk": "Занадто низький тиск у паливній рампі"
+ },
+ {
+  "code": "P0088",
+  "en": "Fuel Rail/System Pressure - Too High",
+  "uk": "Занадто високий тиск у паливній рампі"
+ },
+ {
+  "code": "P0089",
+  "en": "Fuel Pressure Regulator 1 Performance",
+  "uk": "Невідповідність характеристик регулятора тиску палива 1"
+ },
+ {
+  "code": "P0090",
+  "en": "Fuel Pressure Regulator 1 Control Circuit/Open",
+  "uk": "Ланцюг керування регулятором тиску палива 1 - обрив"
+ },
+ {
+  "code": "P0091",
+  "en": "Fuel Pressure Regulator 1 Control Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі регулятора тиску палива 1"
+ },
+ {
+  "code": "P0092",
+  "en": "Fuel Pressure Regulator 1 Control Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі регулятора тиску палива 1"
+ },
+ {
+  "code": "P0093",
+  "en": "Fuel System Leak Detected - Large Leak",
+  "uk": "Виявлено велику витоку палива"
+ },
+ {
+  "code": "P0094",
+  "en": "Fuel System Leak Detected - Small Leak",
+  "uk": "Виявлено невелику витоку палива"
+ },
+ {
+  "code": "P0095",
+  "en": "Intake Air Temperature Sensor 2 Circuit",
+  "uk": "Ланцюг датчика температури впускного повітря 2"
+ },
+ {
+  "code": "P0096",
+  "en": "Intake Air Temperature Sensor 2 Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури впускного повітря 2"
+ },
+ {
+  "code": "P0097",
+  "en": "Intake Air Temperature Sensor 2 Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури впускного повітря 2"
+ },
+ {
+  "code": "P0098",
+  "en": "Intake Air Temperature Sensor 2 Circuit High",
+  "uk": "Високий рівень сигналу датчика температури впускного повітря 2"
+ },
+ {
+  "code": "P0099",
+  "en": "Intake Air Temperature Sensor 2 Circuit Intermittent/Erratic",
+  "uk": "Переривчастий сигнал датчика температури впускного повітря 2"
+ },
+ {
+  "code": "P0100",
+  "en": "Mass or Volume Air Flow Sensor A Circuit",
+  "uk": "Ланцюг датчика масової витрати повітря"
+ },
+ {
+  "code": "P0101",
+  "en": "Mass or Volume Air Flow Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика масової витрати повітря"
+ },
+ {
+  "code": "P0102",
+  "en": "Mass or Volume Air Flow Sensor A Circuit Low Input",
+  "uk": "Низький рівень сигналу датчика масової витрати повітря"
+ },
+ {
+  "code": "P0103",
+  "en": "Mass or Volume Air Flow Sensor A Circuit High Input",
+  "uk": "Високий рівень сигналу датчика масової витрати повітря"
+ },
+ {
+  "code": "P0104",
+  "en": "Mass or Volume Air Flow Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика масової витрати повітря"
+ },
+ {
+  "code": "P0105",
+  "en": "Manifold Absolute Pressure/Barometric Pressure Circuit",
+  "uk": "Ланцюг датчика абсолютного тиску у впускному колекторі"
+ },
+ {
+  "code": "P0106",
+  "en": "Manifold Absolute Pressure/Barometric Pressure Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика абсолютного тиску у впускному колекторі"
+ },
+ {
+  "code": "P0107",
+  "en": "Manifold Absolute Pressure/Barometric Pressure Circuit Low Input",
+  "uk": "Низький рівень сигналу датчика абсолютного тиску у впускному колекторі"
+ },
+ {
+  "code": "P0108",
+  "en": "Manifold Absolute Pressure/Barometric Pressure Circuit High Input",
+  "uk": "Високий рівень сигналу датчика абсолютного тиску у впускному колекторі"
+ },
+ {
+  "code": "P0109",
+  "en": "Manifold Absolute Pressure/Barometric Pressure Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика абсолютного тиску у впускному колекторі"
+ },
+ {
+  "code": "P0110",
+  "en": "Intake Air Temperature Sensor 1 Circuit",
+  "uk": "Ланцюг датчика температури впускного повітря"
+ },
+ {
+  "code": "P0111",
+  "en": "Intake Air Temperature Sensor 1 Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури впускного повітря"
+ },
+ {
+  "code": "P0112",
+  "en": "Intake Air Temperature Sensor 1 Circuit Low Input",
+  "uk": "Низький рівень сигналу датчика температури впускного повітря"
+ },
+ {
+  "code": "P0113",
+  "en": "Intake Air Temperature Sensor 1 Circuit High Input",
+  "uk": "Високий рівень сигналу датчика температури впускного повітря"
+ },
+ {
+  "code": "P0114",
+  "en": "Intake Air Temperature Sensor 1 Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури впускного повітря"
+ },
+ {
+  "code": "P0115",
+  "en": "Engine Coolant Temperature Sensor 1 Circuit",
+  "uk": "Ланцюг датчика температури охолоджувальної рідини"
+ },
+ {
+  "code": "P0116",
+  "en": "Engine Coolant Temperature Sensor 1 Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури охолоджувальної рідини"
+ },
+ {
+  "code": "P0117",
+  "en": "Engine Coolant Temperature Sensor 1 Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури охолоджувальної рідини"
+ },
+ {
+  "code": "P0118",
+  "en": "Engine Coolant Temperature Sensor 1 Circuit High",
+  "uk": "Високий рівень сигналу датчика температури охолоджувальної рідини"
+ },
+ {
+  "code": "P0119",
+  "en": "Engine Coolant Temperature Sensor 1 Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури охолоджувальної рідини"
+ },
+ {
+  "code": "P0120",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit",
+  "uk": "Ланцюг датчика положення дросельної заслінки або педалі A"
+ },
+ {
+  "code": "P0121",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення дросельної заслінки або педалі A"
+ },
+ {
+  "code": "P0122",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення дросельної заслінки або педалі A"
+ },
+ {
+  "code": "P0123",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit High",
+  "uk": "Високий рівень сигналу датчика положення дросельної заслінки або педалі A"
+ },
+ {
+  "code": "P0124",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення дросельної заслінки або педалі A"
+ },
+ {
+  "code": "P0125",
+  "en": "Insufficient Coolant Temperature for Closed Loop Fuel Control",
+  "uk": "Недостатня температура охолоджувальної рідини для роботи за замкненим контуром"
+ },
+ {
+  "code": "P0126",
+  "en": "Insufficient Coolant Temperature for Stable Operation",
+  "uk": "Недостатня температура охолоджувальної рідини для стабільної роботи двигуна"
+ },
+ {
+  "code": "P0127",
+  "en": "Intake Air Temperature Too High",
+  "uk": "Занадто висока температура впускного повітря"
+ },
+ {
+  "code": "P0128",
+  "en": "Coolant Thermostat - Temperature Below Thermostat Regulating Temperature",
+  "uk": "Термостат: температура охолоджувальної рідини нижча за робочу"
+ },
+ {
+  "code": "P0129",
+  "en": "Barometric Pressure Too Low",
+  "uk": "Занадто низький барометричний тиск"
+ },
+ {
+  "code": "P0130",
+  "en": "O2 Sensor Circuit (Bank 1, Sensor 1)",
+  "uk": "Ланцюг датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0131",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 1, Sensor 1)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0132",
+  "en": "O2 Sensor Circuit High Voltage (Bank 1, Sensor 1)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0133",
+  "en": "O2 Sensor Circuit Slow Response (Bank 1, Sensor 1)",
+  "uk": "Повільна реакція датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0134",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 1, Sensor 1)",
+  "uk": "Відсутня активність датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0135",
+  "en": "O2 Sensor Heater Circuit (Bank 1, Sensor 1)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 1, датчик 1)"
+ },
+ {
+  "code": "P0136",
+  "en": "O2 Sensor Circuit (Bank 1, Sensor 2)",
+  "uk": "Ланцюг датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0137",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 1, Sensor 2)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0138",
+  "en": "O2 Sensor Circuit High Voltage (Bank 1, Sensor 2)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0139",
+  "en": "O2 Sensor Circuit Slow Response (Bank 1, Sensor 2)",
+  "uk": "Повільна реакція датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0140",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 1, Sensor 2)",
+  "uk": "Відсутня активність датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0141",
+  "en": "O2 Sensor Heater Circuit (Bank 1, Sensor 2)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 1, датчик 2)"
+ },
+ {
+  "code": "P0142",
+  "en": "O2 Sensor Circuit (Bank 1, Sensor 3)",
+  "uk": "Ланцюг датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0143",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 1, Sensor 3)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0144",
+  "en": "O2 Sensor Circuit High Voltage (Bank 1, Sensor 3)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0145",
+  "en": "O2 Sensor Circuit Slow Response (Bank 1, Sensor 3)",
+  "uk": "Повільна реакція датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0146",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 1, Sensor 3)",
+  "uk": "Відсутня активність датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0147",
+  "en": "O2 Sensor Heater Circuit (Bank 1, Sensor 3)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 1, датчик 3)"
+ },
+ {
+  "code": "P0150",
+  "en": "O2 Sensor Circuit (Bank 2, Sensor 1)",
+  "uk": "Ланцюг датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0151",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 2, Sensor 1)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0152",
+  "en": "O2 Sensor Circuit High Voltage (Bank 2, Sensor 1)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0153",
+  "en": "O2 Sensor Circuit Slow Response (Bank 2, Sensor 1)",
+  "uk": "Повільна реакція датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0154",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 2, Sensor 1)",
+  "uk": "Відсутня активність датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0155",
+  "en": "O2 Sensor Heater Circuit (Bank 2, Sensor 1)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 2, датчик 1)"
+ },
+ {
+  "code": "P0156",
+  "en": "O2 Sensor Circuit (Bank 2, Sensor 2)",
+  "uk": "Ланцюг датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0157",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 2, Sensor 2)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0158",
+  "en": "O2 Sensor Circuit High Voltage (Bank 2, Sensor 2)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0159",
+  "en": "O2 Sensor Circuit Slow Response (Bank 2, Sensor 2)",
+  "uk": "Повільна реакція датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0160",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 2, Sensor 2)",
+  "uk": "Відсутня активність датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0161",
+  "en": "O2 Sensor Heater Circuit (Bank 2, Sensor 2)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 2, датчик 2)"
+ },
+ {
+  "code": "P0162",
+  "en": "O2 Sensor Circuit (Bank 2, Sensor 3)",
+  "uk": "Ланцюг датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0163",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 2, Sensor 3)",
+  "uk": "Низька напруга в ланцюзі датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0164",
+  "en": "O2 Sensor Circuit High Voltage (Bank 2, Sensor 3)",
+  "uk": "Висока напруга в ланцюзі датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0165",
+  "en": "O2 Sensor Circuit Slow Response (Bank 2, Sensor 3)",
+  "uk": "Повільна реакція датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0166",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 2, Sensor 3)",
+  "uk": "Відсутня активність датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0167",
+  "en": "O2 Sensor Heater Circuit (Bank 2, Sensor 3)",
+  "uk": "Ланцюг підігрівача датчика кисню (банк 2, датчик 3)"
+ },
+ {
+  "code": "P0168",
+  "en": "Fuel Temperature Too High",
+  "uk": "Занадто висока температура палива"
+ },
+ {
+  "code": "P0169",
+  "en": "Incorrect Fuel Composition",
+  "uk": "Невідповідний склад палива"
+ },
+ {
+  "code": "P0170",
+  "en": "Fuel Trim Malfunction (Bank 1)",
+  "uk": "Несправність корекції паливоподачі (банк 1)"
+ },
+ {
+  "code": "P0171",
+  "en": "System Too Lean (Bank 1)",
+  "uk": "Занадто бідна суміш (банк 1)"
+ },
+ {
+  "code": "P0172",
+  "en": "System Too Rich (Bank 1)",
+  "uk": "Занадто багата суміш (банк 1)"
+ },
+ {
+  "code": "P0173",
+  "en": "Fuel Trim Malfunction (Bank 2)",
+  "uk": "Несправність корекції паливоподачі (банк 2)"
+ },
+ {
+  "code": "P0174",
+  "en": "System Too Lean (Bank 2)",
+  "uk": "Занадто бідна суміш (банк 2)"
+ },
+ {
+  "code": "P0175",
+  "en": "System Too Rich (Bank 2)",
+  "uk": "Занадто багата суміш (банк 2)"
+ },
+ {
+  "code": "P0176",
+  "en": "Fuel Composition Sensor Circuit",
+  "uk": "Ланцюг датчика складу палива"
+ },
+ {
+  "code": "P0177",
+  "en": "Fuel Composition Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика складу палива"
+ },
+ {
+  "code": "P0178",
+  "en": "Fuel Composition Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика складу палива"
+ },
+ {
+  "code": "P0179",
+  "en": "Fuel Composition Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика складу палива"
+ },
+ {
+  "code": "P0180",
+  "en": "Fuel Temperature Sensor A Circuit",
+  "uk": "Ланцюг датчика температури палива A"
+ },
+ {
+  "code": "P0181",
+  "en": "Fuel Temperature Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури палива A"
+ },
+ {
+  "code": "P0182",
+  "en": "Fuel Temperature Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури палива A"
+ },
+ {
+  "code": "P0183",
+  "en": "Fuel Temperature Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика температури палива A"
+ },
+ {
+  "code": "P0184",
+  "en": "Fuel Temperature Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури палива A"
+ },
+ {
+  "code": "P0185",
+  "en": "Fuel Temperature Sensor B Circuit",
+  "uk": "Ланцюг датчика температури палива B"
+ },
+ {
+  "code": "P0186",
+  "en": "Fuel Temperature Sensor B Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури палива B"
+ },
+ {
+  "code": "P0187",
+  "en": "Fuel Temperature Sensor B Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури палива B"
+ },
+ {
+  "code": "P0188",
+  "en": "Fuel Temperature Sensor B Circuit High",
+  "uk": "Високий рівень сигналу датчика температури палива B"
+ },
+ {
+  "code": "P0189",
+  "en": "Fuel Temperature Sensor B Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури палива B"
+ },
+ {
+  "code": "P0190",
+  "en": "Fuel Rail Pressure Sensor Circuit",
+  "uk": "Ланцюг датчика тиску в паливній рампі"
+ },
+ {
+  "code": "P0191",
+  "en": "Fuel Rail Pressure Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску в паливній рампі"
+ },
+ {
+  "code": "P0192",
+  "en": "Fuel Rail Pressure Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика тиску в паливній рампі"
+ },
+ {
+  "code": "P0193",
+  "en": "Fuel Rail Pressure Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика тиску в паливній рампі"
+ },
+ {
+  "code": "P0194",
+  "en": "Fuel Rail Pressure Sensor Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика тиску в паливній рампі"
+ },
+ {
+  "code": "P0195",
+  "en": "Engine Oil Temperature Sensor Circuit",
+  "uk": "Ланцюг датчика температури моторної оливи"
+ },
+ {
+  "code": "P0196",
+  "en": "Engine Oil Temperature Sensor Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури моторної оливи"
+ },
+ {
+  "code": "P0197",
+  "en": "Engine Oil Temperature Sensor Low",
+  "uk": "Низький рівень сигналу датчика температури моторної оливи"
+ },
+ {
+  "code": "P0198",
+  "en": "Engine Oil Temperature Sensor High",
+  "uk": "Високий рівень сигналу датчика температури моторної оливи"
+ },
+ {
+  "code": "P0199",
+  "en": "Engine Oil Temperature Sensor Intermittent",
+  "uk": "Переривчастий сигнал датчика температури моторної оливи"
+ },
+ {
+  "code": "P0200",
+  "en": "Injector Circuit/Open",
+  "uk": "Ланцюг форсунок - обрив"
+ },
+ {
+  "code": "P0201",
+  "en": "Injector Circuit/Open - Cylinder 1",
+  "uk": "Обрив ланцюга форсунки циліндра 1"
+ },
+ {
+  "code": "P0202",
+  "en": "Injector Circuit/Open - Cylinder 2",
+  "uk": "Обрив ланцюга форсунки циліндра 2"
+ },
+ {
+  "code": "P0203",
+  "en": "Injector Circuit/Open - Cylinder 3",
+  "uk": "Обрив ланцюга форсунки циліндра 3"
+ },
+ {
+  "code": "P0204",
+  "en": "Injector Circuit/Open - Cylinder 4",
+  "uk": "Обрив ланцюга форсунки циліндра 4"
+ },
+ {
+  "code": "P0205",
+  "en": "Injector Circuit/Open - Cylinder 5",
+  "uk": "Обрив ланцюга форсунки циліндра 5"
+ },
+ {
+  "code": "P0206",
+  "en": "Injector Circuit/Open - Cylinder 6",
+  "uk": "Обрив ланцюга форсунки циліндра 6"
+ },
+ {
+  "code": "P0207",
+  "en": "Injector Circuit/Open - Cylinder 7",
+  "uk": "Обрив ланцюга форсунки циліндра 7"
+ },
+ {
+  "code": "P0208",
+  "en": "Injector Circuit/Open - Cylinder 8",
+  "uk": "Обрив ланцюга форсунки циліндра 8"
+ },
+ {
+  "code": "P0213",
+  "en": "Cold Start Injector 1",
+  "uk": "Форсунка холодного пуску 1"
+ },
+ {
+  "code": "P0214",
+  "en": "Cold Start Injector 2",
+  "uk": "Форсунка холодного пуску 2"
+ },
+ {
+  "code": "P0215",
+  "en": "Engine Shutoff Solenoid",
+  "uk": "Соленоїд зупинки двигуна"
+ },
+ {
+  "code": "P0216",
+  "en": "Injection Timing Control Circuit",
+  "uk": "Ланцюг керування моментом упорскування"
+ },
+ {
+  "code": "P0217",
+  "en": "Engine Over Temperature Condition",
+  "uk": "Перегрів двигуна"
+ },
+ {
+  "code": "P0218",
+  "en": "Transmission Fluid Over Temperature Condition",
+  "uk": "Перегрів трансмісійної рідини"
+ },
+ {
+  "code": "P0219",
+  "en": "Engine Overspeed Condition",
+  "uk": "Перевищення частоти обертання двигуна"
+ },
+ {
+  "code": "P0220",
+  "en": "Throttle/Pedal Position Sensor/Switch B Circuit",
+  "uk": "Ланцюг датчика положення дросельної заслінки або педалі B"
+ },
+ {
+  "code": "P0221",
+  "en": "Throttle/Pedal Position Sensor/Switch B Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення дросельної заслінки або педалі B"
+ },
+ {
+  "code": "P0222",
+  "en": "Throttle/Pedal Position Sensor/Switch B Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення дросельної заслінки або педалі B"
+ },
+ {
+  "code": "P0223",
+  "en": "Throttle/Pedal Position Sensor/Switch B Circuit High",
+  "uk": "Високий рівень сигналу датчика положення дросельної заслінки або педалі B"
+ },
+ {
+  "code": "P0224",
+  "en": "Throttle/Pedal Position Sensor/Switch B Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення дросельної заслінки або педалі B"
+ },
+ {
+  "code": "P0225",
+  "en": "Throttle/Pedal Position Sensor/Switch C Circuit",
+  "uk": "Ланцюг датчика положення дросельної заслінки або педалі C"
+ },
+ {
+  "code": "P0226",
+  "en": "Throttle/Pedal Position Sensor/Switch C Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення дросельної заслінки або педалі C"
+ },
+ {
+  "code": "P0227",
+  "en": "Throttle/Pedal Position Sensor/Switch C Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення дросельної заслінки або педалі C"
+ },
+ {
+  "code": "P0228",
+  "en": "Throttle/Pedal Position Sensor/Switch C Circuit High",
+  "uk": "Високий рівень сигналу датчика положення дросельної заслінки або педалі C"
+ },
+ {
+  "code": "P0229",
+  "en": "Throttle/Pedal Position Sensor/Switch C Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення дросельної заслінки або педалі C"
+ },
+ {
+  "code": "P0230",
+  "en": "Fuel Pump Primary Circuit",
+  "uk": "Первинний ланцюг паливного насоса"
+ },
+ {
+  "code": "P0231",
+  "en": "Fuel Pump Secondary Circuit Low",
+  "uk": "Низький рівень сигналу вторинного ланцюга паливного насоса"
+ },
+ {
+  "code": "P0232",
+  "en": "Fuel Pump Secondary Circuit High",
+  "uk": "Високий рівень сигналу вторинного ланцюга паливного насоса"
+ },
+ {
+  "code": "P0233",
+  "en": "Fuel Pump Secondary Circuit Intermittent",
+  "uk": "Переривчастий сигнал вторинного ланцюга паливного насоса"
+ },
+ {
+  "code": "P0234",
+  "en": "Turbocharger/Supercharger Overboost Condition",
+  "uk": "Перевищення тиску наддуву"
+ },
+ {
+  "code": "P0235",
+  "en": "Turbocharger Boost Sensor A Circuit",
+  "uk": "Ланцюг датчика тиску наддуву A"
+ },
+ {
+  "code": "P0236",
+  "en": "Turbocharger Boost Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску наддуву A"
+ },
+ {
+  "code": "P0237",
+  "en": "Turbocharger Boost Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика тиску наддуву A"
+ },
+ {
+  "code": "P0238",
+  "en": "Turbocharger Boost Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика тиску наддуву A"
+ },
+ {
+  "code": "P0239",
+  "en": "Turbocharger Boost Sensor B Circuit",
+  "uk": "Ланцюг датчика тиску наддуву B"
+ },
+ {
+  "code": "P0240",
+  "en": "Turbocharger Boost Sensor B Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску наддуву B"
+ },
+ {
+  "code": "P0241",
+  "en": "Turbocharger Boost Sensor B Circuit Low",
+  "uk": "Низький рівень сигналу датчика тиску наддуву B"
+ },
+ {
+  "code": "P0242",
+  "en": "Turbocharger Boost Sensor B Circuit High",
+  "uk": "Високий рівень сигналу датчика тиску наддуву B"
+ },
+ {
+  "code": "P0243",
+  "en": "Turbocharger Wastegate Solenoid A",
+  "uk": "Соленоїд перепускного клапана турбіни A"
+ },
+ {
+  "code": "P0244",
+  "en": "Turbocharger Wastegate Solenoid A Range/Performance",
+  "uk": "Невідповідність характеристик соленоїда перепускного клапана турбіни A"
+ },
+ {
+  "code": "P0245",
+  "en": "Turbocharger Wastegate Solenoid A Low",
+  "uk": "Низький рівень сигналу соленоїда перепускного клапана турбіни A"
+ },
+ {
+  "code": "P0246",
+  "en": "Turbocharger Wastegate Solenoid A High",
+  "uk": "Високий рівень сигналу соленоїда перепускного клапана турбіни A"
+ },
+ {
+  "code": "P0247",
+  "en": "Turbocharger Wastegate Solenoid B",
+  "uk": "Соленоїд перепускного клапана турбіни B"
+ },
+ {
+  "code": "P0248",
+  "en": "Turbocharger Wastegate Solenoid B Range/Performance",
+  "uk": "Невідповідність характеристик соленоїда перепускного клапана турбіни B"
+ },
+ {
+  "code": "P0249",
+  "en": "Turbocharger Wastegate Solenoid B Low",
+  "uk": "Низький рівень сигналу соленоїда перепускного клапана турбіни B"
+ },
+ {
+  "code": "P0250",
+  "en": "Turbocharger Wastegate Solenoid B High",
+  "uk": "Високий рівень сигналу соленоїда перепускного клапана турбіни B"
+ },
+ {
+  "code": "P0251",
+  "en": "Injection Pump Fuel Metering Control A (Cam/Rotor/Injector)",
+  "uk": "Керування дозуванням палива ПНВТ A"
+ },
+ {
+  "code": "P0252",
+  "en": "Injection Pump Fuel Metering Control A Range/Performance",
+  "uk": "Невідповідність характеристик дозування палива ПНВТ A"
+ },
+ {
+  "code": "P0253",
+  "en": "Injection Pump Fuel Metering Control A Low",
+  "uk": "Низький рівень сигналу дозування палива ПНВТ A"
+ },
+ {
+  "code": "P0254",
+  "en": "Injection Pump Fuel Metering Control A High",
+  "uk": "Високий рівень сигналу дозування палива ПНВТ A"
+ },
+ {
+  "code": "P0255",
+  "en": "Injection Pump Fuel Metering Control A Intermittent",
+  "uk": "Переривчастий сигнал дозування палива ПНВТ A"
+ },
+ {
+  "code": "P0256",
+  "en": "Injection Pump Fuel Metering Control B (Cam/Rotor/Injector)",
+  "uk": "Керування дозуванням палива ПНВТ B"
+ },
+ {
+  "code": "P0257",
+  "en": "Injection Pump Fuel Metering Control B Range/Performance",
+  "uk": "Невідповідність характеристик дозування палива ПНВТ B"
+ },
+ {
+  "code": "P0258",
+  "en": "Injection Pump Fuel Metering Control B Low",
+  "uk": "Низький рівень сигналу дозування палива ПНВТ B"
+ },
+ {
+  "code": "P0259",
+  "en": "Injection Pump Fuel Metering Control B High",
+  "uk": "Високий рівень сигналу дозування палива ПНВТ B"
+ },
+ {
+  "code": "P0260",
+  "en": "Injection Pump Fuel Metering Control B Intermittent",
+  "uk": "Переривчастий сигнал дозування палива ПНВТ B"
+ },
+ {
+  "code": "P0261",
+  "en": "Cylinder 1 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 1"
+ },
+ {
+  "code": "P0262",
+  "en": "Cylinder 1 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 1"
+ },
+ {
+  "code": "P0263",
+  "en": "Cylinder 1 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 1"
+ },
+ {
+  "code": "P0264",
+  "en": "Cylinder 2 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 2"
+ },
+ {
+  "code": "P0265",
+  "en": "Cylinder 2 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 2"
+ },
+ {
+  "code": "P0266",
+  "en": "Cylinder 2 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 2"
+ },
+ {
+  "code": "P0267",
+  "en": "Cylinder 3 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 3"
+ },
+ {
+  "code": "P0268",
+  "en": "Cylinder 3 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 3"
+ },
+ {
+  "code": "P0269",
+  "en": "Cylinder 3 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 3"
+ },
+ {
+  "code": "P0270",
+  "en": "Cylinder 4 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 4"
+ },
+ {
+  "code": "P0271",
+  "en": "Cylinder 4 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 4"
+ },
+ {
+  "code": "P0272",
+  "en": "Cylinder 4 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 4"
+ },
+ {
+  "code": "P0273",
+  "en": "Cylinder 5 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 5"
+ },
+ {
+  "code": "P0274",
+  "en": "Cylinder 5 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 5"
+ },
+ {
+  "code": "P0275",
+  "en": "Cylinder 5 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 5"
+ },
+ {
+  "code": "P0276",
+  "en": "Cylinder 6 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 6"
+ },
+ {
+  "code": "P0277",
+  "en": "Cylinder 6 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 6"
+ },
+ {
+  "code": "P0278",
+  "en": "Cylinder 6 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 6"
+ },
+ {
+  "code": "P0279",
+  "en": "Cylinder 7 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 7"
+ },
+ {
+  "code": "P0280",
+  "en": "Cylinder 7 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 7"
+ },
+ {
+  "code": "P0281",
+  "en": "Cylinder 7 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 7"
+ },
+ {
+  "code": "P0282",
+  "en": "Cylinder 8 Injector Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі форсунки циліндра 8"
+ },
+ {
+  "code": "P0283",
+  "en": "Cylinder 8 Injector Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі форсунки циліндра 8"
+ },
+ {
+  "code": "P0284",
+  "en": "Cylinder 8 Contribution/Balance",
+  "uk": "Невідповідний внесок або баланс циліндра 8"
+ },
+ {
+  "code": "P0297",
+  "en": "Vehicle Overspeed Condition",
+  "uk": "Перевищення швидкості автомобіля"
+ },
+ {
+  "code": "P0298",
+  "en": "Engine Oil Over Temperature",
+  "uk": "Перегрів моторної оливи"
+ },
+ {
+  "code": "P0299",
+  "en": "Turbocharger/Supercharger Underboost",
+  "uk": "Недостатній тиск наддуву"
+ },
+ {
+  "code": "P0300",
+  "en": "Random/Multiple Cylinder Misfire Detected",
+  "uk": "Виявлено випадкові або множинні пропуски запалювання"
+ },
+ {
+  "code": "P0301",
+  "en": "Cylinder 1 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 1"
+ },
+ {
+  "code": "P0302",
+  "en": "Cylinder 2 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 2"
+ },
+ {
+  "code": "P0303",
+  "en": "Cylinder 3 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 3"
+ },
+ {
+  "code": "P0304",
+  "en": "Cylinder 4 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 4"
+ },
+ {
+  "code": "P0305",
+  "en": "Cylinder 5 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 5"
+ },
+ {
+  "code": "P0306",
+  "en": "Cylinder 6 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 6"
+ },
+ {
+  "code": "P0307",
+  "en": "Cylinder 7 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 7"
+ },
+ {
+  "code": "P0308",
+  "en": "Cylinder 8 Misfire Detected",
+  "uk": "Виявлено пропуски запалювання в циліндрі 8"
+ },
+ {
+  "code": "P0313",
+  "en": "Misfire Detected with Low Fuel Level",
+  "uk": "Пропуски запалювання за низького рівня палива"
+ },
+ {
+  "code": "P0314",
+  "en": "Single Cylinder Misfire (Cylinder not Specified)",
+  "uk": "Пропуски запалювання в одному циліндрі (номер не визначено)"
+ },
+ {
+  "code": "P0315",
+  "en": "Crankshaft Position System Variation Not Learned",
+  "uk": "Не виконано адаптацію датчика положення колінчастого вала"
+ },
+ {
+  "code": "P0316",
+  "en": "Misfire Detected on Startup (First 1000 Revolutions)",
+  "uk": "Пропуски запалювання під час пуску (перші 1000 обертів)"
+ },
+ {
+  "code": "P0320",
+  "en": "Ignition/Distributor Engine Speed Input Circuit",
+  "uk": "Ланцюг вхідного сигналу частоти обертання двигуна"
+ },
+ {
+  "code": "P0321",
+  "en": "Ignition/Distributor Engine Speed Input Circuit Range/Performance",
+  "uk": "Невідповідність характеристик сигналу частоти обертання двигуна"
+ },
+ {
+  "code": "P0322",
+  "en": "Ignition/Distributor Engine Speed Input Circuit No Signal",
+  "uk": "Відсутній сигнал частоти обертання двигуна"
+ },
+ {
+  "code": "P0323",
+  "en": "Ignition/Distributor Engine Speed Input Circuit Intermittent",
+  "uk": "Переривчастий сигнал частоти обертання двигуна"
+ },
+ {
+  "code": "P0325",
+  "en": "Knock Sensor 1 Circuit (Bank 1)",
+  "uk": "Ланцюг датчика детонації 1 (банк 1)"
+ },
+ {
+  "code": "P0326",
+  "en": "Knock Sensor 1 Circuit Range/Performance (Bank 1)",
+  "uk": "Невідповідність характеристик датчика детонації 1 (банк 1)"
+ },
+ {
+  "code": "P0327",
+  "en": "Knock Sensor 1 Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу датчика детонації 1 (банк 1)"
+ },
+ {
+  "code": "P0328",
+  "en": "Knock Sensor 1 Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу датчика детонації 1 (банк 1)"
+ },
+ {
+  "code": "P0329",
+  "en": "Knock Sensor 1 Circuit Intermittent (Bank 1)",
+  "uk": "Переривчастий сигнал датчика детонації 1 (банк 1)"
+ },
+ {
+  "code": "P0330",
+  "en": "Knock Sensor 2 Circuit (Bank 2)",
+  "uk": "Ланцюг датчика детонації 2 (банк 2)"
+ },
+ {
+  "code": "P0331",
+  "en": "Knock Sensor 2 Circuit Range/Performance (Bank 2)",
+  "uk": "Невідповідність характеристик датчика детонації 2 (банк 2)"
+ },
+ {
+  "code": "P0332",
+  "en": "Knock Sensor 2 Circuit Low (Bank 2)",
+  "uk": "Низький рівень сигналу датчика детонації 2 (банк 2)"
+ },
+ {
+  "code": "P0333",
+  "en": "Knock Sensor 2 Circuit High (Bank 2)",
+  "uk": "Високий рівень сигналу датчика детонації 2 (банк 2)"
+ },
+ {
+  "code": "P0334",
+  "en": "Knock Sensor 2 Circuit Intermittent (Bank 2)",
+  "uk": "Переривчастий сигнал датчика детонації 2 (банк 2)"
+ },
+ {
+  "code": "P0335",
+  "en": "Crankshaft Position Sensor A Circuit",
+  "uk": "Ланцюг датчика положення колінчастого вала A"
+ },
+ {
+  "code": "P0336",
+  "en": "Crankshaft Position Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення колінчастого вала A"
+ },
+ {
+  "code": "P0337",
+  "en": "Crankshaft Position Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення колінчастого вала A"
+ },
+ {
+  "code": "P0338",
+  "en": "Crankshaft Position Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика положення колінчастого вала A"
+ },
+ {
+  "code": "P0339",
+  "en": "Crankshaft Position Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення колінчастого вала A"
+ },
+ {
+  "code": "P0340",
+  "en": "Camshaft Position Sensor A Circuit (Bank 1)",
+  "uk": "Ланцюг датчика положення розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0341",
+  "en": "Camshaft Position Sensor A Circuit Range/Performance (Bank 1)",
+  "uk": "Невідповідність характеристик датчика положення розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0342",
+  "en": "Camshaft Position Sensor A Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу датчика положення розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0343",
+  "en": "Camshaft Position Sensor A Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу датчика положення розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0344",
+  "en": "Camshaft Position Sensor A Circuit Intermittent (Bank 1)",
+  "uk": "Переривчастий сигнал датчика положення розподільного вала A (банк 1)"
+ },
+ {
+  "code": "P0345",
+  "en": "Camshaft Position Sensor A Circuit (Bank 2)",
+  "uk": "Ланцюг датчика положення розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0346",
+  "en": "Camshaft Position Sensor A Circuit Range/Performance (Bank 2)",
+  "uk": "Невідповідність характеристик датчика положення розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0347",
+  "en": "Camshaft Position Sensor A Circuit Low (Bank 2)",
+  "uk": "Низький рівень сигналу датчика положення розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0348",
+  "en": "Camshaft Position Sensor A Circuit High (Bank 2)",
+  "uk": "Високий рівень сигналу датчика положення розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0349",
+  "en": "Camshaft Position Sensor A Circuit Intermittent (Bank 2)",
+  "uk": "Переривчастий сигнал датчика положення розподільного вала A (банк 2)"
+ },
+ {
+  "code": "P0350",
+  "en": "Ignition Coil Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання"
+ },
+ {
+  "code": "P0351",
+  "en": "Ignition Coil A Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання A"
+ },
+ {
+  "code": "P0352",
+  "en": "Ignition Coil B Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання B"
+ },
+ {
+  "code": "P0353",
+  "en": "Ignition Coil C Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання C"
+ },
+ {
+  "code": "P0354",
+  "en": "Ignition Coil D Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання D"
+ },
+ {
+  "code": "P0355",
+  "en": "Ignition Coil E Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання E"
+ },
+ {
+  "code": "P0356",
+  "en": "Ignition Coil F Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання F"
+ },
+ {
+  "code": "P0357",
+  "en": "Ignition Coil G Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання G"
+ },
+ {
+  "code": "P0358",
+  "en": "Ignition Coil H Primary/Secondary Circuit",
+  "uk": "Первинний або вторинний ланцюг котушки запалювання H"
+ },
+ {
+  "code": "P0365",
+  "en": "Camshaft Position Sensor B Circuit (Bank 1)",
+  "uk": "Ланцюг датчика положення розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0366",
+  "en": "Camshaft Position Sensor B Circuit Range/Performance (Bank 1)",
+  "uk": "Невідповідність характеристик датчика положення розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0367",
+  "en": "Camshaft Position Sensor B Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу датчика положення розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0368",
+  "en": "Camshaft Position Sensor B Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу датчика положення розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0369",
+  "en": "Camshaft Position Sensor B Circuit Intermittent (Bank 1)",
+  "uk": "Переривчастий сигнал датчика положення розподільного вала B (банк 1)"
+ },
+ {
+  "code": "P0370",
+  "en": "Timing Reference High Resolution Signal A",
+  "uk": "Опорний сигнал синхронізації високої роздільності A"
+ },
+ {
+  "code": "P0371",
+  "en": "Timing Reference High Resolution Signal A Too Many Pulses",
+  "uk": "Забагато імпульсів опорного сигналу синхронізації A"
+ },
+ {
+  "code": "P0372",
+  "en": "Timing Reference High Resolution Signal A Too Few Pulses",
+  "uk": "Замало імпульсів опорного сигналу синхронізації A"
+ },
+ {
+  "code": "P0373",
+  "en": "Timing Reference High Resolution Signal A Intermittent/Erratic Pulses",
+  "uk": "Переривчасті імпульси опорного сигналу синхронізації A"
+ },
+ {
+  "code": "P0374",
+  "en": "Timing Reference High Resolution Signal A No Pulses",
+  "uk": "Відсутні імпульси опорного сигналу синхронізації A"
+ },
+ {
+  "code": "P0380",
+  "en": "Glow Plug/Heater Circuit A",
+  "uk": "Ланцюг свічок розжарювання A"
+ },
+ {
+  "code": "P0381",
+  "en": "Glow Plug/Heater Indicator Circuit",
+  "uk": "Ланцюг індикатора свічок розжарювання"
+ },
+ {
+  "code": "P0385",
+  "en": "Crankshaft Position Sensor B Circuit",
+  "uk": "Ланцюг датчика положення колінчастого вала B"
+ },
+ {
+  "code": "P0386",
+  "en": "Crankshaft Position Sensor B Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення колінчастого вала B"
+ },
+ {
+  "code": "P0387",
+  "en": "Crankshaft Position Sensor B Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення колінчастого вала B"
+ },
+ {
+  "code": "P0388",
+  "en": "Crankshaft Position Sensor B Circuit High",
+  "uk": "Високий рівень сигналу датчика положення колінчастого вала B"
+ },
+ {
+  "code": "P0389",
+  "en": "Crankshaft Position Sensor B Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення колінчастого вала B"
+ },
+ {
+  "code": "P0390",
+  "en": "Camshaft Position Sensor B Circuit (Bank 2)",
+  "uk": "Ланцюг датчика положення розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0391",
+  "en": "Camshaft Position Sensor B Circuit Range/Performance (Bank 2)",
+  "uk": "Невідповідність характеристик датчика положення розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0392",
+  "en": "Camshaft Position Sensor B Circuit Low (Bank 2)",
+  "uk": "Низький рівень сигналу датчика положення розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0393",
+  "en": "Camshaft Position Sensor B Circuit High (Bank 2)",
+  "uk": "Високий рівень сигналу датчика положення розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0394",
+  "en": "Camshaft Position Sensor B Circuit Intermittent (Bank 2)",
+  "uk": "Переривчастий сигнал датчика положення розподільного вала B (банк 2)"
+ },
+ {
+  "code": "P0400",
+  "en": "Exhaust Gas Recirculation Flow",
+  "uk": "Витрата у системі рециркуляції відпрацьованих газів (EGR)"
+ },
+ {
+  "code": "P0401",
+  "en": "Exhaust Gas Recirculation Flow Insufficient Detected",
+  "uk": "Недостатня витрата у системі рециркуляції відпрацьованих газів (EGR)"
+ },
+ {
+  "code": "P0402",
+  "en": "Exhaust Gas Recirculation Flow Excessive Detected",
+  "uk": "Надмірна витрата у системі рециркуляції відпрацьованих газів (EGR)"
+ },
+ {
+  "code": "P0403",
+  "en": "Exhaust Gas Recirculation Control Circuit",
+  "uk": "Ланцюг керування клапаном EGR"
+ },
+ {
+  "code": "P0404",
+  "en": "Exhaust Gas Recirculation Control Circuit Range/Performance",
+  "uk": "Невідповідність характеристик ланцюга керування клапаном EGR"
+ },
+ {
+  "code": "P0405",
+  "en": "Exhaust Gas Recirculation Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика EGR A"
+ },
+ {
+  "code": "P0406",
+  "en": "Exhaust Gas Recirculation Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика EGR A"
+ },
+ {
+  "code": "P0407",
+  "en": "Exhaust Gas Recirculation Sensor B Circuit Low",
+  "uk": "Низький рівень сигналу датчика EGR B"
+ },
+ {
+  "code": "P0408",
+  "en": "Exhaust Gas Recirculation Sensor B Circuit High",
+  "uk": "Високий рівень сигналу датчика EGR B"
+ },
+ {
+  "code": "P0409",
+  "en": "Exhaust Gas Recirculation Sensor A Circuit",
+  "uk": "Ланцюг датчика EGR A"
+ },
+ {
+  "code": "P0410",
+  "en": "Secondary Air Injection System",
+  "uk": "Система вторинного подавання повітря"
+ },
+ {
+  "code": "P0411",
+  "en": "Secondary Air Injection System Incorrect Flow Detected",
+  "uk": "Невідповідна витрата у системі вторинного подавання повітря"
+ },
+ {
+  "code": "P0412",
+  "en": "Secondary Air Injection System Switching Valve A Circuit",
+  "uk": "Ланцюг перемикального клапана A системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0413",
+  "en": "Secondary Air Injection System Switching Valve A Circuit Open",
+  "uk": "Обрив ланцюга перемикального клапана A системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0414",
+  "en": "Secondary Air Injection System Switching Valve A Circuit Shorted",
+  "uk": "Коротке замикання ланцюга перемикального клапана A системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0415",
+  "en": "Secondary Air Injection System Switching Valve B Circuit",
+  "uk": "Ланцюг перемикального клапана B системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0416",
+  "en": "Secondary Air Injection System Switching Valve B Circuit Open",
+  "uk": "Обрив ланцюга перемикального клапана B системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0417",
+  "en": "Secondary Air Injection System Switching Valve B Circuit Shorted",
+  "uk": "Коротке замикання ланцюга перемикального клапана B системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0418",
+  "en": "Secondary Air Injection System Control A Circuit",
+  "uk": "Ланцюг керування A системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0419",
+  "en": "Secondary Air Injection System Control B Circuit",
+  "uk": "Ланцюг керування B системи вторинного подавання повітря"
+ },
+ {
+  "code": "P0420",
+  "en": "Catalyst System Efficiency Below Threshold (Bank 1)",
+  "uk": "Ефективність каталітичного нейтралізатора нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P0421",
+  "en": "Warm Up Catalyst Efficiency Below Threshold (Bank 1)",
+  "uk": "Ефективність пускового каталітичного нейтралізатора нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P0422",
+  "en": "Main Catalyst Efficiency Below Threshold (Bank 1)",
+  "uk": "Ефективність основного каталітичного нейтралізатора нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P0423",
+  "en": "Heated Catalyst Efficiency Below Threshold (Bank 1)",
+  "uk": "Ефективність каталітичного нейтралізатора з підігрівом нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P0424",
+  "en": "Heated Catalyst Temperature Below Threshold (Bank 1)",
+  "uk": "Температура каталітичного нейтралізатора з підігрівом нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P0430",
+  "en": "Catalyst System Efficiency Below Threshold (Bank 2)",
+  "uk": "Ефективність каталітичного нейтралізатора нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P0431",
+  "en": "Warm Up Catalyst Efficiency Below Threshold (Bank 2)",
+  "uk": "Ефективність пускового каталітичного нейтралізатора нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P0432",
+  "en": "Main Catalyst Efficiency Below Threshold (Bank 2)",
+  "uk": "Ефективність основного каталітичного нейтралізатора нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P0433",
+  "en": "Heated Catalyst Efficiency Below Threshold (Bank 2)",
+  "uk": "Ефективність каталітичного нейтралізатора з підігрівом нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P0434",
+  "en": "Heated Catalyst Temperature Below Threshold (Bank 2)",
+  "uk": "Температура каталітичного нейтралізатора з підігрівом нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P0440",
+  "en": "Evaporative Emission System",
+  "uk": "Система уловлювання парів палива (EVAP)"
+ },
+ {
+  "code": "P0441",
+  "en": "Evaporative Emission System Incorrect Purge Flow",
+  "uk": "Невідповідна витрата продувки системи EVAP"
+ },
+ {
+  "code": "P0442",
+  "en": "Evaporative Emission System Leak Detected (Small Leak)",
+  "uk": "Виявлено невелику негерметичність системи EVAP"
+ },
+ {
+  "code": "P0443",
+  "en": "Evaporative Emission System Purge Control Valve Circuit",
+  "uk": "Ланцюг клапана продувки адсорбера"
+ },
+ {
+  "code": "P0444",
+  "en": "Evaporative Emission System Purge Control Valve Circuit Open",
+  "uk": "Обрив ланцюга клапана продувки адсорбера"
+ },
+ {
+  "code": "P0445",
+  "en": "Evaporative Emission System Purge Control Valve Circuit Shorted",
+  "uk": "Коротке замикання ланцюга клапана продувки адсорбера"
+ },
+ {
+  "code": "P0446",
+  "en": "Evaporative Emission System Vent Control Circuit",
+  "uk": "Ланцюг клапана вентиляції адсорбера"
+ },
+ {
+  "code": "P0447",
+  "en": "Evaporative Emission System Vent Control Circuit Open",
+  "uk": "Обрив ланцюга клапана вентиляції адсорбера"
+ },
+ {
+  "code": "P0448",
+  "en": "Evaporative Emission System Vent Control Circuit Shorted",
+  "uk": "Коротке замикання ланцюга клапана вентиляції адсорбера"
+ },
+ {
+  "code": "P0449",
+  "en": "Evaporative Emission System Vent Valve/Solenoid Circuit",
+  "uk": "Ланцюг соленоїда вентиляції адсорбера"
+ },
+ {
+  "code": "P0450",
+  "en": "Evaporative Emission System Pressure Sensor/Switch",
+  "uk": "Датчик тиску системи EVAP"
+ },
+ {
+  "code": "P0451",
+  "en": "Evaporative Emission System Pressure Sensor Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску системи EVAP"
+ },
+ {
+  "code": "P0452",
+  "en": "Evaporative Emission System Pressure Sensor Low Input",
+  "uk": "Низький рівень сигналу датчика тиску системи EVAP"
+ },
+ {
+  "code": "P0453",
+  "en": "Evaporative Emission System Pressure Sensor High Input",
+  "uk": "Високий рівень сигналу датчика тиску системи EVAP"
+ },
+ {
+  "code": "P0454",
+  "en": "Evaporative Emission System Pressure Sensor Intermittent",
+  "uk": "Переривчастий сигнал датчика тиску системи EVAP"
+ },
+ {
+  "code": "P0455",
+  "en": "Evaporative Emission System Leak Detected (Large Leak)",
+  "uk": "Виявлено велику негерметичність системи EVAP"
+ },
+ {
+  "code": "P0456",
+  "en": "Evaporative Emission System Leak Detected (Very Small Leak)",
+  "uk": "Виявлено дуже малу негерметичність системи EVAP"
+ },
+ {
+  "code": "P0457",
+  "en": "Evaporative Emission System Leak Detected (Fuel Cap Loose/Off)",
+  "uk": "Негерметичність системи EVAP: нещільно закрита кришка паливного бака"
+ },
+ {
+  "code": "P0458",
+  "en": "Evaporative Emission System Purge Control Valve Circuit Low",
+  "uk": "Низький рівень сигналу клапана продувки адсорбера"
+ },
+ {
+  "code": "P0459",
+  "en": "Evaporative Emission System Purge Control Valve Circuit High",
+  "uk": "Високий рівень сигналу клапана продувки адсорбера"
+ },
+ {
+  "code": "P0460",
+  "en": "Fuel Level Sensor A Circuit",
+  "uk": "Ланцюг датчика рівня палива"
+ },
+ {
+  "code": "P0461",
+  "en": "Fuel Level Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика рівня палива"
+ },
+ {
+  "code": "P0462",
+  "en": "Fuel Level Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика рівня палива"
+ },
+ {
+  "code": "P0463",
+  "en": "Fuel Level Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика рівня палива"
+ },
+ {
+  "code": "P0464",
+  "en": "Fuel Level Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика рівня палива"
+ },
+ {
+  "code": "P0465",
+  "en": "Purge Flow Sensor Circuit",
+  "uk": "Ланцюг датчика витрати продувки адсорбера"
+ },
+ {
+  "code": "P0466",
+  "en": "Purge Flow Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика витрати продувки адсорбера"
+ },
+ {
+  "code": "P0467",
+  "en": "Purge Flow Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика витрати продувки"
+ },
+ {
+  "code": "P0468",
+  "en": "Purge Flow Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика витрати продувки"
+ },
+ {
+  "code": "P0469",
+  "en": "Purge Flow Sensor Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика витрати продувки"
+ },
+ {
+  "code": "P0470",
+  "en": "Exhaust Pressure Sensor Circuit",
+  "uk": "Ланцюг датчика тиску відпрацьованих газів"
+ },
+ {
+  "code": "P0471",
+  "en": "Exhaust Pressure Sensor Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску відпрацьованих газів"
+ },
+ {
+  "code": "P0472",
+  "en": "Exhaust Pressure Sensor Low",
+  "uk": "Низький рівень сигналу датчика тиску відпрацьованих газів"
+ },
+ {
+  "code": "P0473",
+  "en": "Exhaust Pressure Sensor High",
+  "uk": "Високий рівень сигналу датчика тиску відпрацьованих газів"
+ },
+ {
+  "code": "P0474",
+  "en": "Exhaust Pressure Sensor Intermittent",
+  "uk": "Переривчастий сигнал датчика тиску відпрацьованих газів"
+ },
+ {
+  "code": "P0475",
+  "en": "Exhaust Pressure Control Valve",
+  "uk": "Клапан керування тиском відпрацьованих газів"
+ },
+ {
+  "code": "P0476",
+  "en": "Exhaust Pressure Control Valve Range/Performance",
+  "uk": "Невідповідність характеристик клапана керування тиском відпрацьованих газів"
+ },
+ {
+  "code": "P0477",
+  "en": "Exhaust Pressure Control Valve Low",
+  "uk": "Низький рівень сигналу клапана керування тиском відпрацьованих газів"
+ },
+ {
+  "code": "P0478",
+  "en": "Exhaust Pressure Control Valve High",
+  "uk": "Високий рівень сигналу клапана керування тиском відпрацьованих газів"
+ },
+ {
+  "code": "P0479",
+  "en": "Exhaust Pressure Control Valve Intermittent",
+  "uk": "Переривчастий сигнал клапана керування тиском відпрацьованих газів"
+ },
+ {
+  "code": "P0480",
+  "en": "Fan 1 Control Circuit",
+  "uk": "Ланцюг керування вентилятором 1"
+ },
+ {
+  "code": "P0481",
+  "en": "Fan 2 Control Circuit",
+  "uk": "Ланцюг керування вентилятором 2"
+ },
+ {
+  "code": "P0482",
+  "en": "Fan 3 Control Circuit",
+  "uk": "Ланцюг керування вентилятором 3"
+ },
+ {
+  "code": "P0483",
+  "en": "Fan Rationality Check",
+  "uk": "Невірогідні показання системи керування вентилятором"
+ },
+ {
+  "code": "P0484",
+  "en": "Fan Circuit Over Current",
+  "uk": "Перевищення струму в ланцюзі вентилятора"
+ },
+ {
+  "code": "P0485",
+  "en": "Fan Power/Ground Circuit",
+  "uk": "Ланцюг живлення або маси вентилятора"
+ },
+ {
+  "code": "P0486",
+  "en": "Exhaust Gas Recirculation Sensor B Circuit",
+  "uk": "Ланцюг датчика EGR B"
+ },
+ {
+  "code": "P0487",
+  "en": "Exhaust Gas Recirculation Throttle Position Control Circuit",
+  "uk": "Ланцюг керування положенням заслінки EGR"
+ },
+ {
+  "code": "P0488",
+  "en": "Exhaust Gas Recirculation Throttle Position Control Range/Performance",
+  "uk": "Невідповідність характеристик керування положенням заслінки EGR"
+ },
+ {
+  "code": "P0489",
+  "en": "Exhaust Gas Recirculation Control Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі керування клапаном EGR"
+ },
+ {
+  "code": "P0490",
+  "en": "Exhaust Gas Recirculation Control Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі керування клапаном EGR"
+ },
+ {
+  "code": "P0491",
+  "en": "Secondary Air Injection System Insufficient Flow (Bank 1)",
+  "uk": "Недостатня витрата системи вторинного подавання повітря (банк 1)"
+ },
+ {
+  "code": "P0492",
+  "en": "Secondary Air Injection System Insufficient Flow (Bank 2)",
+  "uk": "Недостатня витрата системи вторинного подавання повітря (банк 2)"
+ },
+ {
+  "code": "P0493",
+  "en": "Fan Overspeed",
+  "uk": "Перевищення частоти обертання вентилятора"
+ },
+ {
+  "code": "P0494",
+  "en": "Fan Speed Low",
+  "uk": "Занизька частота обертання вентилятора"
+ },
+ {
+  "code": "P0495",
+  "en": "Fan Speed High",
+  "uk": "Зависока частота обертання вентилятора"
+ },
+ {
+  "code": "P0496",
+  "en": "Evaporative Emission System High Purge Flow",
+  "uk": "Надмірна витрата продувки системи EVAP"
+ },
+ {
+  "code": "P0497",
+  "en": "Evaporative Emission System Low Purge Flow",
+  "uk": "Недостатня витрата продувки системи EVAP"
+ },
+ {
+  "code": "P0498",
+  "en": "Evaporative Emission System Vent Valve Control Circuit Low",
+  "uk": "Низький рівень сигналу клапана вентиляції адсорбера"
+ },
+ {
+  "code": "P0499",
+  "en": "Evaporative Emission System Vent Valve Control Circuit High",
+  "uk": "Високий рівень сигналу клапана вентиляції адсорбера"
+ },
+ {
+  "code": "P0500",
+  "en": "Vehicle Speed Sensor A",
+  "uk": "Датчик швидкості автомобіля A"
+ },
+ {
+  "code": "P0501",
+  "en": "Vehicle Speed Sensor A Range/Performance",
+  "uk": "Невідповідність характеристик датчика швидкості автомобіля A"
+ },
+ {
+  "code": "P0502",
+  "en": "Vehicle Speed Sensor A Circuit Low Input",
+  "uk": "Низький рівень сигналу датчика швидкості автомобіля A"
+ },
+ {
+  "code": "P0503",
+  "en": "Vehicle Speed Sensor A Intermittent/Erratic/High",
+  "uk": "Переривчастий або зависокий сигнал датчика швидкості автомобіля A"
+ },
+ {
+  "code": "P0504",
+  "en": "Brake Switch A/B Correlation",
+  "uk": "Неузгодженість вимикачів стоп-сигналу A та B"
+ },
+ {
+  "code": "P0505",
+  "en": "Idle Air Control System",
+  "uk": "Система регулювання холостого ходу"
+ },
+ {
+  "code": "P0506",
+  "en": "Idle Air Control System RPM Lower Than Expected",
+  "uk": "Частота обертання холостого ходу нижча за очікувану"
+ },
+ {
+  "code": "P0507",
+  "en": "Idle Air Control System RPM Higher Than Expected",
+  "uk": "Частота обертання холостого ходу вища за очікувану"
+ },
+ {
+  "code": "P0508",
+  "en": "Idle Air Control System Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі регулятора холостого ходу"
+ },
+ {
+  "code": "P0509",
+  "en": "Idle Air Control System Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі регулятора холостого ходу"
+ },
+ {
+  "code": "P0510",
+  "en": "Closed Throttle Position Switch",
+  "uk": "Вимикач закритого положення дросельної заслінки"
+ },
+ {
+  "code": "P0511",
+  "en": "Idle Air Control Circuit",
+  "uk": "Ланцюг регулятора холостого ходу"
+ },
+ {
+  "code": "P0512",
+  "en": "Starter Request Circuit",
+  "uk": "Ланцюг запиту на запуск стартера"
+ },
+ {
+  "code": "P0513",
+  "en": "Incorrect Immobilizer Key",
+  "uk": "Невідповідний ключ імобілайзера"
+ },
+ {
+  "code": "P0514",
+  "en": "Battery Temperature Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури акумулятора"
+ },
+ {
+  "code": "P0515",
+  "en": "Battery Temperature Sensor Circuit",
+  "uk": "Ланцюг датчика температури акумулятора"
+ },
+ {
+  "code": "P0516",
+  "en": "Battery Temperature Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури акумулятора"
+ },
+ {
+  "code": "P0517",
+  "en": "Battery Temperature Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика температури акумулятора"
+ },
+ {
+  "code": "P0520",
+  "en": "Engine Oil Pressure Sensor/Switch Circuit",
+  "uk": "Ланцюг датчика тиску моторної оливи"
+ },
+ {
+  "code": "P0521",
+  "en": "Engine Oil Pressure Sensor/Switch Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску моторної оливи"
+ },
+ {
+  "code": "P0522",
+  "en": "Engine Oil Pressure Sensor/Switch Low Voltage",
+  "uk": "Низька напруга датчика тиску моторної оливи"
+ },
+ {
+  "code": "P0523",
+  "en": "Engine Oil Pressure Sensor/Switch High Voltage",
+  "uk": "Висока напруга датчика тиску моторної оливи"
+ },
+ {
+  "code": "P0524",
+  "en": "Engine Oil Pressure Too Low",
+  "uk": "Занадто низький тиск моторної оливи"
+ },
+ {
+  "code": "P0530",
+  "en": "A/C Refrigerant Pressure Sensor A Circuit",
+  "uk": "Ланцюг датчика тиску холодоагенту кондиціонера"
+ },
+ {
+  "code": "P0531",
+  "en": "A/C Refrigerant Pressure Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску холодоагенту кондиціонера"
+ },
+ {
+  "code": "P0532",
+  "en": "A/C Refrigerant Pressure Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика тиску холодоагенту кондиціонера"
+ },
+ {
+  "code": "P0533",
+  "en": "A/C Refrigerant Pressure Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика тиску холодоагенту кондиціонера"
+ },
+ {
+  "code": "P0534",
+  "en": "Air Conditioner Refrigerant Charge Loss",
+  "uk": "Втрата заправки холодоагенту кондиціонера"
+ },
+ {
+  "code": "P0560",
+  "en": "System Voltage",
+  "uk": "Напруга бортової мережі"
+ },
+ {
+  "code": "P0561",
+  "en": "System Voltage Unstable",
+  "uk": "Нестабільна напруга бортової мережі"
+ },
+ {
+  "code": "P0562",
+  "en": "System Voltage Low",
+  "uk": "Занизька напруга бортової мережі"
+ },
+ {
+  "code": "P0563",
+  "en": "System Voltage High",
+  "uk": "Зависока напруга бортової мережі"
+ },
+ {
+  "code": "P0564",
+  "en": "Cruise Control Multi-Function Input A Circuit",
+  "uk": "Ланцюг багатофункціонального входу круїз-контролю A"
+ },
+ {
+  "code": "P0565",
+  "en": "Cruise Control On Signal",
+  "uk": "Сигнал увімкнення круїз-контролю"
+ },
+ {
+  "code": "P0566",
+  "en": "Cruise Control Off Signal",
+  "uk": "Сигнал вимкнення круїз-контролю"
+ },
+ {
+  "code": "P0567",
+  "en": "Cruise Control Resume Signal",
+  "uk": "Сигнал відновлення круїз-контролю"
+ },
+ {
+  "code": "P0568",
+  "en": "Cruise Control Set Signal",
+  "uk": "Сигнал встановлення швидкості круїз-контролю"
+ },
+ {
+  "code": "P0569",
+  "en": "Cruise Control Coast Signal",
+  "uk": "Сигнал зниження швидкості круїз-контролю"
+ },
+ {
+  "code": "P0570",
+  "en": "Cruise Control Accel Signal",
+  "uk": "Сигнал розгону круїз-контролю"
+ },
+ {
+  "code": "P0571",
+  "en": "Brake Switch A Circuit",
+  "uk": "Ланцюг вимикача стоп-сигналу A"
+ },
+ {
+  "code": "P0572",
+  "en": "Brake Switch A Circuit Low",
+  "uk": "Низький рівень сигналу вимикача стоп-сигналу A"
+ },
+ {
+  "code": "P0573",
+  "en": "Brake Switch A Circuit High",
+  "uk": "Високий рівень сигналу вимикача стоп-сигналу A"
+ },
+ {
+  "code": "P0574",
+  "en": "Cruise Control System - Vehicle Speed Too High",
+  "uk": "Круїз-контроль: занадто висока швидкість автомобіля"
+ },
+ {
+  "code": "P0575",
+  "en": "Cruise Control Input Circuit",
+  "uk": "Ланцюг вхідних сигналів круїз-контролю"
+ },
+ {
+  "code": "P0579",
+  "en": "Cruise Control Multi-Function Input A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик багатофункціонального входу круїз-контролю A"
+ },
+ {
+  "code": "P0580",
+  "en": "Cruise Control Multi-Function Input A Circuit Low",
+  "uk": "Низький рівень багатофункціонального входу круїз-контролю A"
+ },
+ {
+  "code": "P0581",
+  "en": "Cruise Control Multi-Function Input A Circuit High",
+  "uk": "Високий рівень багатофункціонального входу круїз-контролю A"
+ },
+ {
+  "code": "P0600",
+  "en": "Serial Communication Link",
+  "uk": "Послідовний канал обміну даними"
+ },
+ {
+  "code": "P0601",
+  "en": "Internal Control Module Memory Check Sum Error",
+  "uk": "Помилка контрольної суми пам'яті блока керування"
+ },
+ {
+  "code": "P0602",
+  "en": "Control Module Programming Error",
+  "uk": "Помилка програмування блока керування"
+ },
+ {
+  "code": "P0603",
+  "en": "Internal Control Module Keep Alive Memory (KAM) Error",
+  "uk": "Помилка енергонезалежної пам'яті блока керування (KAM)"
+ },
+ {
+  "code": "P0604",
+  "en": "Internal Control Module Random Access Memory (RAM) Error",
+  "uk": "Помилка оперативної пам'яті блока керування (RAM)"
+ },
+ {
+  "code": "P0605",
+  "en": "Internal Control Module Read Only Memory (ROM) Error",
+  "uk": "Помилка постійної пам'яті блока керування (ROM)"
+ },
+ {
+  "code": "P0606",
+  "en": "ECM/PCM Processor",
+  "uk": "Несправність процесора блока керування двигуном"
+ },
+ {
+  "code": "P0607",
+  "en": "Control Module Performance",
+  "uk": "Невідповідність характеристик блока керування"
+ },
+ {
+  "code": "P0608",
+  "en": "Control Module VSS Output A",
+  "uk": "Вихід сигналу швидкості блока керування A"
+ },
+ {
+  "code": "P0609",
+  "en": "Control Module VSS Output B",
+  "uk": "Вихід сигналу швидкості блока керування B"
+ },
+ {
+  "code": "P0610",
+  "en": "Control Module Vehicle Options Error",
+  "uk": "Помилка конфігурації опцій автомобіля"
+ },
+ {
+  "code": "P0611",
+  "en": "Fuel Injector Control Module Performance",
+  "uk": "Невідповідність характеристик блока керування форсунками"
+ },
+ {
+  "code": "P0612",
+  "en": "Fuel Injector Control Module Relay Control",
+  "uk": "Керування реле блока керування форсунками"
+ },
+ {
+  "code": "P0613",
+  "en": "TCM Processor",
+  "uk": "Несправність процесора блока керування трансмісією"
+ },
+ {
+  "code": "P0614",
+  "en": "ECM/TCM Incompatible",
+  "uk": "Несумісність блоків керування двигуном і трансмісією"
+ },
+ {
+  "code": "P0615",
+  "en": "Starter Relay Circuit",
+  "uk": "Ланцюг реле стартера"
+ },
+ {
+  "code": "P0616",
+  "en": "Starter Relay Circuit Low",
+  "uk": "Низький рівень сигналу в ланцюзі реле стартера"
+ },
+ {
+  "code": "P0617",
+  "en": "Starter Relay Circuit High",
+  "uk": "Високий рівень сигналу в ланцюзі реле стартера"
+ },
+ {
+  "code": "P0620",
+  "en": "Generator Control Circuit",
+  "uk": "Ланцюг керування генератором"
+ },
+ {
+  "code": "P0621",
+  "en": "Generator Lamp/L Terminal Circuit",
+  "uk": "Ланцюг лампи заряду або клеми L генератора"
+ },
+ {
+  "code": "P0622",
+  "en": "Generator Field/F Terminal Circuit",
+  "uk": "Ланцюг обмотки збудження або клеми F генератора"
+ },
+ {
+  "code": "P0623",
+  "en": "Generator Lamp Control Circuit",
+  "uk": "Ланцюг керування лампою заряду"
+ },
+ {
+  "code": "P0624",
+  "en": "Fuel Cap Lamp Control Circuit",
+  "uk": "Ланцюг керування лампою кришки паливного бака"
+ },
+ {
+  "code": "P0625",
+  "en": "Generator Field/F Terminal Circuit Low",
+  "uk": "Низький рівень сигналу обмотки збудження генератора"
+ },
+ {
+  "code": "P0626",
+  "en": "Generator Field/F Terminal Circuit High",
+  "uk": "Високий рівень сигналу обмотки збудження генератора"
+ },
+ {
+  "code": "P0627",
+  "en": "Fuel Pump A Control Circuit/Open",
+  "uk": "Ланцюг керування паливним насосом A - обрив"
+ },
+ {
+  "code": "P0628",
+  "en": "Fuel Pump A Control Circuit Low",
+  "uk": "Низький рівень сигналу керування паливним насосом A"
+ },
+ {
+  "code": "P0629",
+  "en": "Fuel Pump A Control Circuit High",
+  "uk": "Високий рівень сигналу керування паливним насосом A"
+ },
+ {
+  "code": "P0630",
+  "en": "VIN Not Programmed or Incompatible - ECM/PCM",
+  "uk": "VIN не запрограмований або несумісний з блоком керування двигуном"
+ },
+ {
+  "code": "P0631",
+  "en": "VIN Not Programmed or Incompatible - TCM",
+  "uk": "VIN не запрограмований або несумісний з блоком керування трансмісією"
+ },
+ {
+  "code": "P0632",
+  "en": "Odometer Not Programmed - ECM/PCM",
+  "uk": "Пробіг не запрограмований у блоці керування двигуном"
+ },
+ {
+  "code": "P0633",
+  "en": "Immobilizer Key Not Programmed - ECM/PCM",
+  "uk": "Ключ імобілайзера не запрограмований у блоці керування двигуном"
+ },
+ {
+  "code": "P0634",
+  "en": "PCM/ECM/TCM Internal Temperature Too High",
+  "uk": "Занадто висока внутрішня температура блока керування"
+ },
+ {
+  "code": "P0635",
+  "en": "Power Steering Control Circuit",
+  "uk": "Ланцюг керування підсилювачем керма"
+ },
+ {
+  "code": "P0640",
+  "en": "Intake Air Heater Control Circuit",
+  "uk": "Ланцюг керування підігрівачем впускного повітря"
+ },
+ {
+  "code": "P0641",
+  "en": "Sensor Reference Voltage A Circuit/Open",
+  "uk": "Опорна напруга датчиків A - обрив"
+ },
+ {
+  "code": "P0642",
+  "en": "Sensor Reference Voltage A Circuit Low",
+  "uk": "Занизька опорна напруга датчиків A"
+ },
+ {
+  "code": "P0643",
+  "en": "Sensor Reference Voltage A Circuit High",
+  "uk": "Зависока опорна напруга датчиків A"
+ },
+ {
+  "code": "P0645",
+  "en": "A/C Clutch Relay Control Circuit",
+  "uk": "Ланцюг керування реле муфти компресора кондиціонера"
+ },
+ {
+  "code": "P0646",
+  "en": "A/C Clutch Relay Control Circuit Low",
+  "uk": "Низький рівень сигналу реле муфти компресора кондиціонера"
+ },
+ {
+  "code": "P0647",
+  "en": "A/C Clutch Relay Control Circuit High",
+  "uk": "Високий рівень сигналу реле муфти компресора кондиціонера"
+ },
+ {
+  "code": "P0650",
+  "en": "Malfunction Indicator Lamp (MIL) Control Circuit",
+  "uk": "Ланцюг керування контрольною лампою несправності (MIL)"
+ },
+ {
+  "code": "P0651",
+  "en": "Sensor Reference Voltage B Circuit/Open",
+  "uk": "Опорна напруга датчиків B - обрив"
+ },
+ {
+  "code": "P0652",
+  "en": "Sensor Reference Voltage B Circuit Low",
+  "uk": "Занизька опорна напруга датчиків B"
+ },
+ {
+  "code": "P0653",
+  "en": "Sensor Reference Voltage B Circuit High",
+  "uk": "Зависока опорна напруга датчиків B"
+ },
+ {
+  "code": "P0654",
+  "en": "Engine RPM Output Circuit",
+  "uk": "Ланцюг вихідного сигналу частоти обертання двигуна"
+ },
+ {
+  "code": "P0655",
+  "en": "Engine Hot Lamp Output Control Circuit",
+  "uk": "Ланцюг керування лампою перегріву двигуна"
+ },
+ {
+  "code": "P0656",
+  "en": "Fuel Level Output Circuit",
+  "uk": "Ланцюг вихідного сигналу рівня палива"
+ },
+ {
+  "code": "P0660",
+  "en": "Intake Manifold Tuning Valve Control Circuit (Bank 1)",
+  "uk": "Ланцюг керування клапаном змінної геометрії впускного колектора (банк 1)"
+ },
+ {
+  "code": "P0661",
+  "en": "Intake Manifold Tuning Valve Control Circuit Low (Bank 1)",
+  "uk": "Низький рівень сигналу клапана змінної геометрії впускного колектора (банк 1)"
+ },
+ {
+  "code": "P0662",
+  "en": "Intake Manifold Tuning Valve Control Circuit High (Bank 1)",
+  "uk": "Високий рівень сигналу клапана змінної геометрії впускного колектора (банк 1)"
+ },
+ {
+  "code": "P0670",
+  "en": "Glow Plug Control Module Control Circuit",
+  "uk": "Ланцюг керування блоком свічок розжарювання"
+ },
+ {
+  "code": "P0671",
+  "en": "Glow Plug Cylinder 1 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 1"
+ },
+ {
+  "code": "P0672",
+  "en": "Glow Plug Cylinder 2 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 2"
+ },
+ {
+  "code": "P0673",
+  "en": "Glow Plug Cylinder 3 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 3"
+ },
+ {
+  "code": "P0674",
+  "en": "Glow Plug Cylinder 4 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 4"
+ },
+ {
+  "code": "P0675",
+  "en": "Glow Plug Cylinder 5 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 5"
+ },
+ {
+  "code": "P0676",
+  "en": "Glow Plug Cylinder 6 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 6"
+ },
+ {
+  "code": "P0677",
+  "en": "Glow Plug Cylinder 7 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 7"
+ },
+ {
+  "code": "P0678",
+  "en": "Glow Plug Cylinder 8 Circuit",
+  "uk": "Ланцюг свічки розжарювання циліндра 8"
+ },
+ {
+  "code": "P0683",
+  "en": "Glow Plug Control Module to PCM Communication Circuit",
+  "uk": "Ланцюг обміну даними між блоком свічок розжарювання та блоком керування двигуном"
+ },
+ {
+  "code": "P0685",
+  "en": "ECM/PCM Power Relay Control Circuit/Open",
+  "uk": "Ланцюг керування головним реле блока керування - обрив"
+ },
+ {
+  "code": "P0686",
+  "en": "ECM/PCM Power Relay Control Circuit Low",
+  "uk": "Низький рівень сигналу керування головним реле блока керування"
+ },
+ {
+  "code": "P0687",
+  "en": "ECM/PCM Power Relay Control Circuit High",
+  "uk": "Високий рівень сигналу керування головним реле блока керування"
+ },
+ {
+  "code": "P0690",
+  "en": "ECM/PCM Power Relay Sense Circuit High",
+  "uk": "Високий рівень контрольного сигналу головного реле блока керування"
+ },
+ {
+  "code": "P0691",
+  "en": "Fan 1 Control Circuit Low",
+  "uk": "Низький рівень сигналу керування вентилятором 1"
+ },
+ {
+  "code": "P0692",
+  "en": "Fan 1 Control Circuit High",
+  "uk": "Високий рівень сигналу керування вентилятором 1"
+ },
+ {
+  "code": "P0693",
+  "en": "Fan 2 Control Circuit Low",
+  "uk": "Низький рівень сигналу керування вентилятором 2"
+ },
+ {
+  "code": "P0694",
+  "en": "Fan 2 Control Circuit High",
+  "uk": "Високий рівень сигналу керування вентилятором 2"
+ },
+ {
+  "code": "P0700",
+  "en": "Transmission Control System (MIL Request)",
+  "uk": "Система керування трансмісією - запит на увімкнення лампи несправності"
+ },
+ {
+  "code": "P0701",
+  "en": "Transmission Control System Range/Performance",
+  "uk": "Невідповідність характеристик системи керування трансмісією"
+ },
+ {
+  "code": "P0702",
+  "en": "Transmission Control System Electrical",
+  "uk": "Електрична несправність системи керування трансмісією"
+ },
+ {
+  "code": "P0703",
+  "en": "Brake Switch B Circuit",
+  "uk": "Ланцюг вимикача стоп-сигналу B"
+ },
+ {
+  "code": "P0704",
+  "en": "Clutch Switch Input Circuit",
+  "uk": "Ланцюг вимикача педалі зчеплення"
+ },
+ {
+  "code": "P0705",
+  "en": "Transmission Range Sensor Circuit (PRNDL Input)",
+  "uk": "Ланцюг датчика положення селектора коробки передач"
+ },
+ {
+  "code": "P0706",
+  "en": "Transmission Range Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика положення селектора"
+ },
+ {
+  "code": "P0707",
+  "en": "Transmission Range Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення селектора"
+ },
+ {
+  "code": "P0708",
+  "en": "Transmission Range Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика положення селектора"
+ },
+ {
+  "code": "P0709",
+  "en": "Transmission Range Sensor Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика положення селектора"
+ },
+ {
+  "code": "P0710",
+  "en": "Transmission Fluid Temperature Sensor A Circuit",
+  "uk": "Ланцюг датчика температури трансмісійної рідини"
+ },
+ {
+  "code": "P0711",
+  "en": "Transmission Fluid Temperature Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика температури трансмісійної рідини"
+ },
+ {
+  "code": "P0712",
+  "en": "Transmission Fluid Temperature Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика температури трансмісійної рідини"
+ },
+ {
+  "code": "P0713",
+  "en": "Transmission Fluid Temperature Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика температури трансмісійної рідини"
+ },
+ {
+  "code": "P0714",
+  "en": "Transmission Fluid Temperature Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика температури трансмісійної рідини"
+ },
+ {
+  "code": "P0715",
+  "en": "Input/Turbine Speed Sensor A Circuit",
+  "uk": "Ланцюг датчика частоти обертання вхідного вала"
+ },
+ {
+  "code": "P0716",
+  "en": "Input/Turbine Speed Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика частоти обертання вхідного вала"
+ },
+ {
+  "code": "P0717",
+  "en": "Input/Turbine Speed Sensor A Circuit No Signal",
+  "uk": "Відсутній сигнал датчика частоти обертання вхідного вала"
+ },
+ {
+  "code": "P0718",
+  "en": "Input/Turbine Speed Sensor A Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика частоти обертання вхідного вала"
+ },
+ {
+  "code": "P0719",
+  "en": "Torque Converter/Brake Switch B Circuit Low",
+  "uk": "Низький рівень сигналу вимикача стоп-сигналу B"
+ },
+ {
+  "code": "P0720",
+  "en": "Output Speed Sensor Circuit",
+  "uk": "Ланцюг датчика частоти обертання вихідного вала"
+ },
+ {
+  "code": "P0721",
+  "en": "Output Speed Sensor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика частоти обертання вихідного вала"
+ },
+ {
+  "code": "P0722",
+  "en": "Output Speed Sensor Circuit No Signal",
+  "uk": "Відсутній сигнал датчика частоти обертання вихідного вала"
+ },
+ {
+  "code": "P0723",
+  "en": "Output Speed Sensor Circuit Intermittent",
+  "uk": "Переривчастий сигнал датчика частоти обертання вихідного вала"
+ },
+ {
+  "code": "P0724",
+  "en": "Torque Converter/Brake Switch B Circuit High",
+  "uk": "Високий рівень сигналу вимикача стоп-сигналу B"
+ },
+ {
+  "code": "P0725",
+  "en": "Engine Speed Input Circuit",
+  "uk": "Ланцюг вхідного сигналу частоти обертання двигуна для трансмісії"
+ },
+ {
+  "code": "P0726",
+  "en": "Engine Speed Input Circuit Range/Performance",
+  "uk": "Невідповідність характеристик вхідного сигналу частоти обертання двигуна для трансмісії"
+ },
+ {
+  "code": "P0727",
+  "en": "Engine Speed Input Circuit No Signal",
+  "uk": "Відсутній вхідний сигнал частоти обертання двигуна для трансмісії"
+ },
+ {
+  "code": "P0728",
+  "en": "Engine Speed Input Circuit Intermittent",
+  "uk": "Переривчастий вхідний сигнал частоти обертання двигуна для трансмісії"
+ },
+ {
+  "code": "P0729",
+  "en": "Gear 6 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 6-ї передачі"
+ },
+ {
+  "code": "P0730",
+  "en": "Incorrect Gear Ratio",
+  "uk": "Невідповідне передатне число"
+ },
+ {
+  "code": "P0731",
+  "en": "Gear 1 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 1-ї передачі"
+ },
+ {
+  "code": "P0732",
+  "en": "Gear 2 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 2-ї передачі"
+ },
+ {
+  "code": "P0733",
+  "en": "Gear 3 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 3-ї передачі"
+ },
+ {
+  "code": "P0734",
+  "en": "Gear 4 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 4-ї передачі"
+ },
+ {
+  "code": "P0735",
+  "en": "Gear 5 Incorrect Ratio",
+  "uk": "Невідповідне передатне число 5-ї передачі"
+ },
+ {
+  "code": "P0736",
+  "en": "Reverse Incorrect Ratio",
+  "uk": "Невідповідне передатне число заднього ходу"
+ },
+ {
+  "code": "P0740",
+  "en": "Torque Converter Clutch Circuit/Solenoid",
+  "uk": "Ланцюг соленоїда блокування гідротрансформатора"
+ },
+ {
+  "code": "P0741",
+  "en": "Torque Converter Clutch Circuit Performance or Stuck Off",
+  "uk": "Блокування гідротрансформатора не вмикається"
+ },
+ {
+  "code": "P0742",
+  "en": "Torque Converter Clutch Circuit Stuck On",
+  "uk": "Блокування гідротрансформатора не вимикається"
+ },
+ {
+  "code": "P0743",
+  "en": "Torque Converter Clutch Circuit Electrical",
+  "uk": "Електрична несправність ланцюга блокування гідротрансформатора"
+ },
+ {
+  "code": "P0744",
+  "en": "Torque Converter Clutch Circuit Intermittent",
+  "uk": "Переривчастий сигнал ланцюга блокування гідротрансформатора"
+ },
+ {
+  "code": "P0745",
+  "en": "Pressure Control Solenoid A",
+  "uk": "Соленоїд регулювання тиску A"
+ },
+ {
+  "code": "P0746",
+  "en": "Pressure Control Solenoid A Performance or Stuck Off",
+  "uk": "Соленоїд регулювання тиску A не спрацьовує"
+ },
+ {
+  "code": "P0747",
+  "en": "Pressure Control Solenoid A Stuck On",
+  "uk": "Соленоїд регулювання тиску A залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0748",
+  "en": "Pressure Control Solenoid A Electrical",
+  "uk": "Електрична несправність соленоїда регулювання тиску A"
+ },
+ {
+  "code": "P0749",
+  "en": "Pressure Control Solenoid A Intermittent",
+  "uk": "Переривчастий сигнал соленоїда регулювання тиску A"
+ },
+ {
+  "code": "P0750",
+  "en": "Shift Solenoid A",
+  "uk": "Соленоїд перемикання передач A"
+ },
+ {
+  "code": "P0751",
+  "en": "Shift Solenoid A Performance or Stuck Off",
+  "uk": "Соленоїд перемикання передач A не спрацьовує"
+ },
+ {
+  "code": "P0752",
+  "en": "Shift Solenoid A Stuck On",
+  "uk": "Соленоїд перемикання передач A залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0753",
+  "en": "Shift Solenoid A Electrical",
+  "uk": "Електрична несправність соленоїда перемикання передач A"
+ },
+ {
+  "code": "P0754",
+  "en": "Shift Solenoid A Intermittent",
+  "uk": "Переривчастий сигнал соленоїда перемикання передач A"
+ },
+ {
+  "code": "P0755",
+  "en": "Shift Solenoid B",
+  "uk": "Соленоїд перемикання передач B"
+ },
+ {
+  "code": "P0756",
+  "en": "Shift Solenoid B Performance or Stuck Off",
+  "uk": "Соленоїд перемикання передач B не спрацьовує"
+ },
+ {
+  "code": "P0757",
+  "en": "Shift Solenoid B Stuck On",
+  "uk": "Соленоїд перемикання передач B залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0758",
+  "en": "Shift Solenoid B Electrical",
+  "uk": "Електрична несправність соленоїда перемикання передач B"
+ },
+ {
+  "code": "P0759",
+  "en": "Shift Solenoid B Intermittent",
+  "uk": "Переривчастий сигнал соленоїда перемикання передач B"
+ },
+ {
+  "code": "P0760",
+  "en": "Shift Solenoid C",
+  "uk": "Соленоїд перемикання передач C"
+ },
+ {
+  "code": "P0761",
+  "en": "Shift Solenoid C Performance or Stuck Off",
+  "uk": "Соленоїд перемикання передач C не спрацьовує"
+ },
+ {
+  "code": "P0762",
+  "en": "Shift Solenoid C Stuck On",
+  "uk": "Соленоїд перемикання передач C залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0763",
+  "en": "Shift Solenoid C Electrical",
+  "uk": "Електрична несправність соленоїда перемикання передач C"
+ },
+ {
+  "code": "P0764",
+  "en": "Shift Solenoid C Intermittent",
+  "uk": "Переривчастий сигнал соленоїда перемикання передач C"
+ },
+ {
+  "code": "P0765",
+  "en": "Shift Solenoid D",
+  "uk": "Соленоїд перемикання передач D"
+ },
+ {
+  "code": "P0766",
+  "en": "Shift Solenoid D Performance or Stuck Off",
+  "uk": "Соленоїд перемикання передач D не спрацьовує"
+ },
+ {
+  "code": "P0767",
+  "en": "Shift Solenoid D Stuck On",
+  "uk": "Соленоїд перемикання передач D залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0768",
+  "en": "Shift Solenoid D Electrical",
+  "uk": "Електрична несправність соленоїда перемикання передач D"
+ },
+ {
+  "code": "P0769",
+  "en": "Shift Solenoid D Intermittent",
+  "uk": "Переривчастий сигнал соленоїда перемикання передач D"
+ },
+ {
+  "code": "P0770",
+  "en": "Shift Solenoid E",
+  "uk": "Соленоїд перемикання передач E"
+ },
+ {
+  "code": "P0771",
+  "en": "Shift Solenoid E Performance or Stuck Off",
+  "uk": "Соленоїд перемикання передач E не спрацьовує"
+ },
+ {
+  "code": "P0772",
+  "en": "Shift Solenoid E Stuck On",
+  "uk": "Соленоїд перемикання передач E залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0773",
+  "en": "Shift Solenoid E Electrical",
+  "uk": "Електрична несправність соленоїда перемикання передач E"
+ },
+ {
+  "code": "P0774",
+  "en": "Shift Solenoid E Intermittent",
+  "uk": "Переривчастий сигнал соленоїда перемикання передач E"
+ },
+ {
+  "code": "P0775",
+  "en": "Pressure Control Solenoid B",
+  "uk": "Соленоїд регулювання тиску B"
+ },
+ {
+  "code": "P0776",
+  "en": "Pressure Control Solenoid B Performance or Stuck Off",
+  "uk": "Соленоїд регулювання тиску B не спрацьовує"
+ },
+ {
+  "code": "P0777",
+  "en": "Pressure Control Solenoid B Stuck On",
+  "uk": "Соленоїд регулювання тиску B залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0778",
+  "en": "Pressure Control Solenoid B Electrical",
+  "uk": "Електрична несправність соленоїда регулювання тиску B"
+ },
+ {
+  "code": "P0779",
+  "en": "Pressure Control Solenoid B Intermittent",
+  "uk": "Переривчастий сигнал соленоїда регулювання тиску B"
+ },
+ {
+  "code": "P0780",
+  "en": "Shift Error",
+  "uk": "Помилка перемикання передач"
+ },
+ {
+  "code": "P0781",
+  "en": "1-2 Shift",
+  "uk": "Помилка перемикання з 1-ї на 2-гу передачу"
+ },
+ {
+  "code": "P0782",
+  "en": "2-3 Shift",
+  "uk": "Помилка перемикання з 2-ї на 3-тю передачу"
+ },
+ {
+  "code": "P0783",
+  "en": "3-4 Shift",
+  "uk": "Помилка перемикання з 3-ї на 4-ту передачу"
+ },
+ {
+  "code": "P0784",
+  "en": "4-5 Shift",
+  "uk": "Помилка перемикання з 4-ї на 5-ту передачу"
+ },
+ {
+  "code": "P0785",
+  "en": "Shift/Timing Solenoid",
+  "uk": "Соленоїд перемикання або моменту перемикання"
+ },
+ {
+  "code": "P0790",
+  "en": "Normal/Performance Switch Circuit",
+  "uk": "Ланцюг перемикача режимів роботи трансмісії"
+ },
+ {
+  "code": "P0795",
+  "en": "Pressure Control Solenoid C",
+  "uk": "Соленоїд регулювання тиску C"
+ },
+ {
+  "code": "P0796",
+  "en": "Pressure Control Solenoid C Performance or Stuck Off",
+  "uk": "Соленоїд регулювання тиску C не спрацьовує"
+ },
+ {
+  "code": "P0797",
+  "en": "Pressure Control Solenoid C Stuck On",
+  "uk": "Соленоїд регулювання тиску C залипнув у ввімкненому стані"
+ },
+ {
+  "code": "P0798",
+  "en": "Pressure Control Solenoid C Electrical",
+  "uk": "Електрична несправність соленоїда регулювання тиску C"
+ },
+ {
+  "code": "P0799",
+  "en": "Pressure Control Solenoid C Intermittent",
+  "uk": "Переривчастий сигнал соленоїда регулювання тиску C"
+ },
+ {
+  "code": "P2002",
+  "en": "Diesel Particulate Filter Efficiency Below Threshold (Bank 1)",
+  "uk": "Ефективність сажового фільтра (DPF) нижча за поріг (банк 1)"
+ },
+ {
+  "code": "P2003",
+  "en": "Diesel Particulate Filter Efficiency Below Threshold (Bank 2)",
+  "uk": "Ефективність сажового фільтра (DPF) нижча за поріг (банк 2)"
+ },
+ {
+  "code": "P2031",
+  "en": "Exhaust Gas Temperature Sensor Circuit (Bank 1 Sensor 2)",
+  "uk": "Ланцюг датчика температури відпрацьованих газів (банк 1, датчик 2)"
+ },
+ {
+  "code": "P2080",
+  "en": "Exhaust Gas Temperature Sensor Circuit Range/Performance (Bank 1 Sensor 1)",
+  "uk": "Невідповідність характеристик датчика температури відпрацьованих газів (банк 1, датчик 1)"
+ },
+ {
+  "code": "P2084",
+  "en": "Exhaust Gas Temperature Sensor Circuit Range/Performance (Bank 1 Sensor 2)",
+  "uk": "Невідповідність характеристик датчика температури відпрацьованих газів (банк 1, датчик 2)"
+ },
+ {
+  "code": "P2096",
+  "en": "Post Catalyst Fuel Trim System Too Lean (Bank 1)",
+  "uk": "Занадто бідна суміш за каталізатором (банк 1)"
+ },
+ {
+  "code": "P2097",
+  "en": "Post Catalyst Fuel Trim System Too Rich (Bank 1)",
+  "uk": "Занадто багата суміш за каталізатором (банк 1)"
+ },
+ {
+  "code": "P2100",
+  "en": "Throttle Actuator Control Motor Circuit/Open",
+  "uk": "Ланцюг двигуна приводу дросельної заслінки - обрив"
+ },
+ {
+  "code": "P2101",
+  "en": "Throttle Actuator Control Motor Circuit Range/Performance",
+  "uk": "Невідповідність характеристик двигуна приводу дросельної заслінки"
+ },
+ {
+  "code": "P2119",
+  "en": "Throttle Actuator Control Throttle Body Range/Performance",
+  "uk": "Невідповідність характеристик дросельного вузла"
+ },
+ {
+  "code": "P2135",
+  "en": "Throttle/Pedal Position Sensor A/B Voltage Correlation",
+  "uk": "Неузгодженість напруг датчиків положення дросельної заслінки A та B"
+ },
+ {
+  "code": "P2138",
+  "en": "Throttle/Pedal Position Sensor D/E Voltage Correlation",
+  "uk": "Неузгодженість напруг датчиків положення педалі D та E"
+ },
+ {
+  "code": "P2187",
+  "en": "System Too Lean at Idle (Bank 1)",
+  "uk": "Занадто бідна суміш на холостому ходу (банк 1)"
+ },
+ {
+  "code": "P2188",
+  "en": "System Too Rich at Idle (Bank 1)",
+  "uk": "Занадто багата суміш на холостому ходу (банк 1)"
+ },
+ {
+  "code": "P2195",
+  "en": "O2 Sensor Signal Stuck Lean (Bank 1 Sensor 1)",
+  "uk": "Сигнал датчика кисню застряг у бідній зоні (банк 1, датчик 1)"
+ },
+ {
+  "code": "P2196",
+  "en": "O2 Sensor Signal Stuck Rich (Bank 1 Sensor 1)",
+  "uk": "Сигнал датчика кисню застряг у багатій зоні (банк 1, датчик 1)"
+ },
+ {
+  "code": "P2279",
+  "en": "Intake Air System Leak",
+  "uk": "Негерметичність впускної системи"
+ },
+ {
+  "code": "P2299",
+  "en": "Brake Pedal Position / Accelerator Pedal Position Incompatible",
+  "uk": "Несумісні положення педалі гальма та педалі акселератора"
+ },
+ {
+  "code": "P242F",
+  "en": "Diesel Particulate Filter Restriction - Ash Accumulation",
+  "uk": "Засмічення сажового фільтра (DPF) золою"
+ },
+ {
+  "code": "P2453",
+  "en": "Diesel Particulate Filter Pressure Sensor A Circuit Range/Performance",
+  "uk": "Невідповідність характеристик датчика тиску сажового фільтра (DPF)"
+ },
+ {
+  "code": "P2454",
+  "en": "Diesel Particulate Filter Pressure Sensor A Circuit Low",
+  "uk": "Низький рівень сигналу датчика тиску сажового фільтра (DPF)"
+ },
+ {
+  "code": "P2455",
+  "en": "Diesel Particulate Filter Pressure Sensor A Circuit High",
+  "uk": "Високий рівень сигналу датчика тиску сажового фільтра (DPF)"
+ },
+ {
+  "code": "P2463",
+  "en": "Diesel Particulate Filter Restriction - Soot Accumulation",
+  "uk": "Засмічення сажового фільтра (DPF) сажею"
+ },
+ {
+  "code": "P2564",
+  "en": "Turbocharger Boost Control Position Sensor Circuit Low",
+  "uk": "Низький рівень сигналу датчика положення приводу турбокомпресора"
+ },
+ {
+  "code": "P2565",
+  "en": "Turbocharger Boost Control Position Sensor Circuit High",
+  "uk": "Високий рівень сигналу датчика положення приводу турбокомпресора"
+ },
+ {
+  "code": "U0001",
+  "en": "High Speed CAN Communication Bus",
+  "uk": "Високошвидкісна шина CAN"
+ },
+ {
+  "code": "U0002",
+  "en": "High Speed CAN Communication Bus Performance",
+  "uk": "Невідповідність характеристик високошвидкісної шини CAN"
+ },
+ {
+  "code": "U0003",
+  "en": "High Speed CAN Communication Bus (+) Open",
+  "uk": "Обрив лінії (+) високошвидкісної шини CAN"
+ },
+ {
+  "code": "U0010",
+  "en": "Medium Speed CAN Communication Bus",
+  "uk": "Шина CAN середньої швидкості"
+ },
+ {
+  "code": "U0073",
+  "en": "Control Module Communication Bus A Off",
+  "uk": "Шина обміну даними A вимкнена"
+ },
+ {
+  "code": "U0100",
+  "en": "Lost Communication With ECM/PCM A",
+  "uk": "Втрачено зв'язок із блоком керування двигуном"
+ },
+ {
+  "code": "U0101",
+  "en": "Lost Communication With TCM",
+  "uk": "Втрачено зв'язок із блоком керування трансмісією"
+ },
+ {
+  "code": "U0102",
+  "en": "Lost Communication With Transfer Case Control Module",
+  "uk": "Втрачено зв'язок із блоком керування роздавальною коробкою"
+ },
+ {
+  "code": "U0103",
+  "en": "Lost Communication With Gear Shift Module",
+  "uk": "Втрачено зв'язок із блоком селектора передач"
+ },
+ {
+  "code": "U0104",
+  "en": "Lost Communication With Cruise Control Module",
+  "uk": "Втрачено зв'язок із блоком круїз-контролю"
+ },
+ {
+  "code": "U0121",
+  "en": "Lost Communication With Anti-Lock Brake System (ABS) Control Module",
+  "uk": "Втрачено зв'язок із блоком керування ABS"
+ },
+ {
+  "code": "U0122",
+  "en": "Lost Communication With Vehicle Dynamics Control Module",
+  "uk": "Втрачено зв'язок із блоком керування динамікою автомобіля (ESP)"
+ },
+ {
+  "code": "U0123",
+  "en": "Lost Communication With Yaw Rate Sensor Module",
+  "uk": "Втрачено зв'язок із датчиком кутової швидкості"
+ },
+ {
+  "code": "U0124",
+  "en": "Lost Communication With Lateral Acceleration Sensor Module",
+  "uk": "Втрачено зв'язок із датчиком бічного прискорення"
+ },
+ {
+  "code": "U0126",
+  "en": "Lost Communication With Steering Angle Sensor Module",
+  "uk": "Втрачено зв'язок із датчиком кута повороту керма"
+ },
+ {
+  "code": "U0128",
+  "en": "Lost Communication With Park Brake Control Module",
+  "uk": "Втрачено зв'язок із блоком керування стоянковим гальмом"
+ },
+ {
+  "code": "U0131",
+  "en": "Lost Communication With Power Steering Control Module",
+  "uk": "Втрачено зв'язок із блоком керування підсилювачем керма"
+ },
+ {
+  "code": "U0140",
+  "en": "Lost Communication With Body Control Module",
+  "uk": "Втрачено зв'язок із блоком керування кузовною електронікою"
+ },
+ {
+  "code": "U0151",
+  "en": "Lost Communication With Restraints Control Module",
+  "uk": "Втрачено зв'язок із блоком керування системами пасивної безпеки"
+ },
+ {
+  "code": "U0155",
+  "en": "Lost Communication With Instrument Panel Cluster Control Module",
+  "uk": "Втрачено зв'язок із щитком приладів"
+ },
+ {
+  "code": "U0164",
+  "en": "Lost Communication With HVAC Control Module",
+  "uk": "Втрачено зв'язок із блоком керування кліматом"
+ },
+ {
+  "code": "U0167",
+  "en": "Lost Communication With Vehicle Immobilizer Control Module",
+  "uk": "Втрачено зв'язок із блоком імобілайзера"
+ },
+ {
+  "code": "U0184",
+  "en": "Lost Communication With Radio",
+  "uk": "Втрачено зв'язок з аудіосистемою"
+ },
+ {
+  "code": "U0300",
+  "en": "Internal Control Module Software Incompatibility",
+  "uk": "Несумісність програмного забезпечення блоків керування"
+ },
+ {
+  "code": "U0401",
+  "en": "Invalid Data Received From ECM/PCM A",
+  "uk": "Отримано хибні дані від блока керування двигуном"
+ },
+ {
+  "code": "U0402",
+  "en": "Invalid Data Received From TCM",
+  "uk": "Отримано хибні дані від блока керування трансмісією"
+ },
+ {
+  "code": "U0415",
+  "en": "Invalid Data Received From Anti-Lock Brake System Control Module",
+  "uk": "Отримано хибні дані від блока керування ABS"
+ },
+ {
+  "code": "U0416",
+  "en": "Invalid Data Received From Vehicle Dynamics Control Module",
+  "uk": "Отримано хибні дані від блока керування динамікою автомобіля"
+ },
+ {
+  "code": "U0422",
+  "en": "Invalid Data Received From Body Control Module",
+  "uk": "Отримано хибні дані від блока керування кузовною електронікою"
+ },
+ {
+  "code": "U0428",
+  "en": "Invalid Data Received From Steering Angle Sensor Module",
+  "uk": "Отримано хибні дані від датчика кута повороту керма"
+ }
+]

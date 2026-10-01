@@ -111,8 +111,10 @@ bench against a real car.
 
 ```
 ATZ    → ELM327 v1.5
-ATDPN  → A8                         ISO 15765-4, CAN 11 bit, 250 kbps
+ATSP0  → OK                         arms auto detection; it does NOT search yet
+ATDPN  → A0                         nothing determined — the search has not run
 0100   → 41 00 98 3B 80 11          PIDs 01,04,05,0B,0C,0D,0F,10,11,1C,1F
+ATDPN  → A8                         ISO 15765-4, CAN 11 bit, 250 kbps
 0120   → 41 20 A0 01 80 00          PIDs 21,23,30,31 — no further ranges
 0105   → 41 05 6A                   0x6A = 106 → 106-40 = 66 °C
 ```
@@ -120,7 +122,13 @@ ATDPN  → A8                         ISO 15765-4, CAN 11 bit, 250 kbps
 These responses are used verbatim as fixtures in the unit tests. If parsing against a real
 car ever breaks, the tests fail on the actual bytes rather than on invented examples.
 
-**One trap worth calling out:** forcing `ATSP6` (CAN 500 kbps) returned `NO DATA` — this
+**The trap that cost the most:** `ATSP0` only *arms* automatic detection — the search itself
+happens on the **first OBD request**. `ATDPN` asked before `0100` therefore answers `A0`
+("automatic, nothing determined"), not `A8`, and the detected protocol is never learned. On an
+auto-detecting handshake `ATDPN` must come **after** `0100`; on a forced one (`ATSPn`) it may come
+before, because the digit needs no search.
+
+**One more trap worth calling out:** forcing `ATSP6` (CAN 500 kbps) returned `NO DATA` — this
 vehicle's bus runs at 250 kbps, protocol 8. The protocol is a property of the car, not a
 constant of the app, so it's detected once and cached in a vehicle profile.
 

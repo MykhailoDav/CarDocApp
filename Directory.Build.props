@@ -1,0 +1,19 @@
+<Project>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+
+    <!--
+      The .editorconfig raises the IDE#### style rules (file-scoped namespaces, camelCase fields
+      with no underscore, required braces, omitted default accessibility) to `error`. Without this
+      property those rules are IDE-only decoration: they never run during `dotnet build`, so a
+      green build says nothing about them. Turning it on is what makes the declared contract real.
+    -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+</Project>

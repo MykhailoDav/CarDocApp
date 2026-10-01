@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Console utility used to hunt for OEM parameters on a live car.
+    It exists partly as a guard rail: if CarDoc.Core ever picks up a MAUI dependency,
+    this project stops building.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CarDoc.PidScanner</RootNamespace>
+    <AssemblyName>CarDoc.PidScanner</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CarDoc.Core\CarDoc.Core.csproj" />
+  </ItemGroup>
+
+</Project>
