@@ -48,6 +48,15 @@ public sealed class ObdForegroundService : Service
 
 	static readonly object wakeLockGate = new();
 
+	/// <summary>Guards the start/stop handshake between the session and this service.</summary>
+	static readonly object hostGate = new();
+
+	/// <summary>True once startForeground has actually succeeded on a live instance.</summary>
+	static bool foregroundActive;
+
+	/// <summary>Set when a stop arrives while a start is still in flight and unacknowledged.</summary>
+	static bool stopRequested;
+
 	/// <summary>Static so a recreated Service instance cannot orphan a held lock.</summary>
 	static PowerManager.WakeLock? wakeLock;
 
@@ -67,6 +76,13 @@ public sealed class ObdForegroundService : Service
 	{
 		try
 		{
+			lock (hostGate)
+			{
+				// A stop that arrived before the previous start was acknowledged must not cancel
+				// this one.
+				stopRequested = false;
+			}
+
 			var context = AndroidApplication.Context;
 			var intent = new Intent(context, typeof(ObdForegroundService));
 			context.StartForegroundService(intent);
@@ -86,6 +102,21 @@ public sealed class ObdForegroundService : Service
 	{
 		try
 		{
+			lock (hostGate)
+			{
+				stopRequested = true;
+
+				if (!foregroundActive)
+				{
+					// The service was started but has not called startForeground yet. Calling
+					// StopService now breaks the promise Context.startForegroundService() made on
+					// our behalf, and Android answers that by killing the process - which is
+					// exactly the crash this guard exists to prevent. The flag is enough: as soon
+					// as OnStartCommand has posted its notification it reads it and stops itself.
+					return;
+				}
+			}
+
 			var context = AndroidApplication.Context;
 			var intent = new Intent(context, typeof(ObdForegroundService));
 			context.StopService(intent);
@@ -135,6 +166,24 @@ public sealed class ObdForegroundService : Service
 			return StartCommandResult.NotSticky;
 		}
 
+		lock (hostGate)
+		{
+			foregroundActive = true;
+		}
+
+		bool stopNow;
+		lock (hostGate)
+		{
+			stopNow = stopRequested;
+		}
+
+		if (stopNow)
+		{
+			// A stop arrived while we were starting. The promise is kept now, so stopping is safe.
+			StopHost(startId);
+			return StartCommandResult.NotSticky;
+		}
+
 		AcquireWakeLock();
 
 		if (session is null || session.State is ObdSessionState.Disconnected or ObdSessionState.Failed)
@@ -154,6 +203,11 @@ public sealed class ObdForegroundService : Service
 
 	public override void OnDestroy()
 	{
+		lock (hostGate)
+		{
+			foregroundActive = false;
+		}
+
 		ReleaseWakeLock();
 
 		var current = session;
@@ -511,6 +565,11 @@ public sealed class ObdForegroundService : Service
 	/// <summary>Takes the notification down and ends this service instance.</summary>
 	void StopHost(int startId)
 	{
+		lock (hostGate)
+		{
+			foregroundActive = false;
+		}
+
 		// First, before anything can throw: a leaked PARTIAL_WAKE_LOCK drains the battery of a
 		// phone the user has left on the windscreen and gives no sign that it is doing so.
 		ReleaseWakeLock();

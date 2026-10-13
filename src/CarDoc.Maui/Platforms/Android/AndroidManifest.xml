@@ -14,11 +14,17 @@
 	<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 
 	<!--
-		API 31+ runtime permission. Only CONNECT: this app reads the BONDED device list and opens an
-		RFCOMM socket, it never starts a discovery scan, so BLUETOOTH_SCAN would widen the declared
-		surface for no functional gain.
+		API 31+ runtime permissions, and BLUETOOTH_SCAN really is required despite this app never
+		starting a scan: BluetoothAdapter.cancelDiscovery() is itself guarded by SCAN, and the
+		transport calls it before every connect because an in-flight discovery makes an RFCOMM
+		connect fail on many phones. Dropping SCAN made every real connect die with
+		"Need android.permission.BLUETOOTH_SCAN ... cancelDiscovery()".
+		neverForLocation is the honest declaration: CarDoc derives no location from Bluetooth, it
+		talks to one bonded adapter over SPP.
 	-->
 	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+	<uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+	                 android:usesPermissionFlags="neverForLocation" />
 
 	<!--
 		Before API 31 the OS refused to return bonded devices without a location permission.

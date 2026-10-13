@@ -144,15 +144,14 @@ public sealed class AndroidPermissionService : IPermissionService
 	{
 		public override (string androidPermission, bool isRuntime)[] RequiredPermissions =>
 		[
-			// CONNECT ONLY, and the omission of BLUETOOTH_SCAN is the whole point.
-			// Android auto-denies a runtime request for a permission the manifest does not declare,
-			// without ever showing a dialog. This class used to ask for SCAN as well while the
-			// manifest declared only CONNECT, so every request came back denied instantly and the
-			// user was left to grant it by hand in system settings - which is exactly the bug this
-			// comment exists to stop someone reintroducing.
-			// SCAN is not merely undeclared, it is unnecessary: CarDoc reads the BONDED device list
-			// and opens an RFCOMM socket. It never calls startDiscovery and never scans for BLE.
+			// Both, and they must stay in step with the manifest in BOTH directions.
+			// Asking for a permission the manifest does not declare is auto-denied with no dialog -
+			// that is how this class once blocked every connect. But dropping SCAN is equally wrong:
+			// cancelDiscovery(), which the transport calls before each connect, is guarded by SCAN,
+			// so without it the adapter never opens. They belong to one NEARBY_DEVICES dialog, so
+			// the user still makes a single decision.
 			("android.permission.BLUETOOTH_CONNECT", true),
+			("android.permission.BLUETOOTH_SCAN", true),
 		];
 	}
 }

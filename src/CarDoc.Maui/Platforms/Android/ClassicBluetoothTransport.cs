@@ -421,6 +421,29 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 	/// re-check), so a failure there is retried insecurely before giving up; that fallback is what
 	/// makes the difference between "works" and "pairs but never connects" on those devices.
 	/// </remarks>
+	/// <summary>
+	/// Stops any inquiry in flight, tolerating a refusal.
+	/// </summary>
+	/// <remarks>
+	/// cancelDiscovery() is guarded by BLUETOOTH_SCAN on API 31+ even though it only STOPS a scan.
+	/// The manifest declares SCAN and the permission service asks for it, but a user can revoke a
+	/// single permission from the Nearby devices group at any time, and losing a best-effort
+	/// optimisation must not cost the connection: a discovery in flight makes RFCOMM slower and
+	/// flakier, it does not make it impossible.
+	/// </remarks>
+	static void TryCancelDiscovery(BluetoothAdapter adapter)
+	{
+		try
+		{
+			adapter.CancelDiscovery();
+		}
+		catch (Java.Lang.SecurityException ex)
+		{
+			Debug.WriteLine(
+				$"ClassicBluetoothTransport: cancelDiscovery refused ({ex.Message}); connecting anyway.");
+		}
+	}
+
 	async Task<BluetoothSocket> OpenSocketAsync(
 		BluetoothAdapter adapter,
 		BluetoothDevice device,
@@ -429,7 +452,7 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 		var serviceId = UUID.FromString(SerialPortServiceUuid)
 			?? throw new InvalidOperationException("The SPP service UUID could not be parsed.");
 
-		adapter.CancelDiscovery();
+		TryCancelDiscovery(adapter);
 		try
 		{
 			return await Task
@@ -446,7 +469,7 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 				$"ClassicBluetoothTransport: secure RFCOMM to {device.Address} failed ({secureFailure.Message}); trying the insecure record.");
 			await Task.Delay(insecureRetryDelay, cancellationToken).ConfigureAwait(false);
 
-			adapter.CancelDiscovery();
+			TryCancelDiscovery(adapter);
 			try
 			{
 				return await Task

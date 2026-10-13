@@ -288,16 +288,19 @@ public sealed class ObdSession : IObdSession, IDisposable
 			// claiming Disconnected at that moment looks to it like an orphaned restart.
 			SetState(ObdSessionState.Connecting, "Connecting to the adapter...");
 
-			// The Android host goes up early: from this moment the process may keep a socket open
-			// with the screen off, which is the entire reason this class exists.
-			StartPlatformHost();
-
+			// The host goes up only AFTER the link is open, and the order matters more than it looks.
+			// Starting it first and stopping it on failure is what crashed the app on a real phone:
+			// Context.startForegroundService() starts a promise to call startForeground(), and a
+			// connect that fails fast - Bluetooth off, no adapter chosen, device out of range -
+			// stopped the service about 15 ms later, long before OnStartCommand could run. Android
+			// reports that as "Bringing down service while still waiting for start foreground" and
+			// kills the process with ForegroundServiceDidNotStartInTimeException.
+			// Nothing is lost by waiting: there is no socket to protect until OpenLinkAsync returns,
+			// and the screen is still on while the user watches the handshake.
 			var opened = await OpenLinkAsync(ObdSessionState.Connecting, cancellationToken).ConfigureAwait(false);
-			if (!opened)
+			if (opened)
 			{
-				// Nothing to keep alive: a foreground notification with no link behind it is exactly
-				// the kind of thing users (and Android 34's service audit) punish an app for.
-				StopPlatformHost();
+				StartPlatformHost();
 			}
 
 			return opened;
