@@ -100,8 +100,17 @@ public partial class ConnectionViewModel : ObservableObject
 
 	bool subscribed;
 
-	/// <summary>Guards the one-shot permission prompt raised when the real adapter is chosen.</summary>
-	bool permissionPromptShown;
+	/// <summary>
+	/// Stops two permission dialogs being requested at once.
+	/// </summary>
+	/// <remarks>
+	/// Deliberately NOT a "prompt only once" flag. This view model is a container singleton, so a
+	/// once-per-lifetime flag means once per app RUN: if the prompt was missed or dismissed the
+	/// first time, the user could never get it back and had to grant the permission by hand in
+	/// system settings. Android itself already stops asking after a permanent refusal, which is the
+	/// correct place for that decision to live.
+	/// </remarks>
+	bool permissionRequestInFlight;
 
 	/// <param name="session">The one owner of the link. The only way this screen reaches hardware.</param>
 	/// <param name="permissions">
@@ -294,10 +303,33 @@ public partial class ConnectionViewModel : ObservableObject
 		ApplyState(session.State);
 		CheckForCrashReport();
 
-		// Fire and forget on purpose: OnAppearing must not block on a binder round trip to the
-		// system Bluetooth service. The discard is explicit because CS4014 is an error here, and
-		// RefreshDevicesAsync swallows its own failures into DeviceListMessage.
-		_ = RefreshDevicesCommand.ExecuteAsync(null);
+		// Ask BEFORE reading the device list, so the list is populated on the first appearance
+		// rather than showing "no permission" until the user finds the prompt themselves.
+		// Fire and forget: OnAppearing must not block on a system dialog. The discard is explicit
+		// because CS4014 is an error here, and the continuation refreshes the list itself.
+		_ = AskThenRefreshAsync();
+
+	}
+
+	/// <summary>Requests the permission if needed, then reads the paired devices either way.</summary>
+	/// <remarks>
+	/// Sequential on purpose: refreshing first would read an empty list and paint "no permission"
+	/// one frame before the dialog the user is about to answer.
+	/// </remarks>
+	async Task AskThenRefreshAsync()
+	{
+		try
+		{
+			await EnsureBluetoothPermissionAsync().ConfigureAwait(true);
+		}
+		catch (Exception exception)
+		{
+			// A permission dialog that fails is not worth losing the screen over; the device list
+			// below will state the problem in its own words.
+			PermissionHint = $"Не вдалося запитати дозвіл: {exception.Message}";
+		}
+
+		await RefreshDevicesCommand.ExecuteAsync(null).ConfigureAwait(true);
 	}
 
 	/// <summary>Detaches every session handler. Called from the page's OnDisappearing.</summary>
@@ -326,22 +358,62 @@ public partial class ConnectionViewModel : ObservableObject
 	async Task SelectTransportAsync(ObdTransportKind kind)
 	{
 		TransportKind = kind;
+		await EnsureBluetoothPermissionAsync().ConfigureAwait(true);
+	}
 
-		if (kind != ObdTransportKind.Bluetooth || permissionPromptShown)
+	/// <summary>
+	/// Asks for the Nearby devices permission if the real adapter is selected and it is missing.
+	/// </summary>
+	/// <remarks>
+	/// Called when the connection screen appears AND when the adapter segment is tapped, and the
+	/// first of those is what actually matters: Bluetooth is the default selection, so a user who
+	/// opens this screen and goes straight to the device list never taps the segment at all. With
+	/// the prompt hanging off the tap alone, the dialog simply never appeared and the only way to
+	/// grant the permission was by hand in system settings.
+	/// Asking here is not an unprompted dialog: this screen exists for one purpose, which is to
+	/// open a Bluetooth adapter, so the request is as contextual as it can be.
+	/// Demo mode never asks - the replay has no radio behind it, and on a device without a
+	/// Bluetooth stack a prompt the user cannot satisfy would block the one path that does work.
+	/// </remarks>
+	async Task<bool> EnsureBluetoothPermissionAsync()
+	{
+		if (TransportKind != ObdTransportKind.Bluetooth || permissionRequestInFlight)
 		{
-			return;
+			return false;
 		}
 
-		permissionPromptShown = true;
-
-		// Check silently first: when the permission is already granted there is nothing to show,
-		// and RequestAsync on an granted permission still costs a round trip to the activity.
+		// Check silently first: a request against an already granted permission still costs a
+		// round trip to the activity, and this runs on every appearance of the screen.
 		if (await permissions.HasBluetoothPermissionsAsync().ConfigureAwait(true))
 		{
-			return;
+			PermissionHint = string.Empty;
+			CanOpenSettings = false;
+			return true;
 		}
 
-		await GrantPermissionAsync().ConfigureAwait(true);
+		permissionRequestInFlight = true;
+		try
+		{
+			var granted = await permissions.EnsureBluetoothPermissionsAsync().ConfigureAwait(true);
+			if (granted)
+			{
+				PermissionHint = string.Empty;
+				CanOpenSettings = false;
+				return true;
+			}
+
+			// Either refused just now or refused permanently earlier, in which case Android
+			// returned without showing anything. Both end at the same place for the user.
+			PermissionHint =
+				"Потрібен дозвіл «Пристрої поруч», щоб побачити спарений адаптер. Якщо діалог не "
+				+ "зʼявився, Android уже запамʼятав відмову — увімкніть дозвіл у налаштуваннях додатка.";
+			CanOpenSettings = true;
+			return false;
+		}
+		finally
+		{
+			permissionRequestInFlight = false;
+		}
 	}
 
 	/// <summary>Empties the live log without touching the link.</summary>
@@ -470,18 +542,10 @@ public partial class ConnectionViewModel : ObservableObject
 			return;
 		}
 
-		var granted = await permissions.EnsureBluetoothPermissionsAsync().ConfigureAwait(true);
-		if (!granted)
+		if (!await EnsureBluetoothPermissionAsync().ConfigureAwait(true))
 		{
-			PermissionHint =
-				"Дозвіл не надано. Якщо діалог більше не зʼявляється, Android запамʼятав відмову — "
-				+ "увімкніть «Пристрої поруч» у налаштуваннях додатка.";
-			CanOpenSettings = true;
 			return;
 		}
-
-		PermissionHint = string.Empty;
-		CanOpenSettings = false;
 
 		// The session stays in PermissionDenied until the next connect, but the screen must move on
 		// straight away: this mirror is view state, and the session overwrites it on its next event.
