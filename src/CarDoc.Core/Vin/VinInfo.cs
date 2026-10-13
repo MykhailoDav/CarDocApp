@@ -27,7 +27,8 @@ public sealed record VinInfo(
 	int? ModelYear,
 	char? PlantCode,
 	string? SerialNumber,
-	bool CheckDigitValid)
+	bool CheckDigitValid,
+	bool ModelYearIsInferred = false)
 {
 	public static VinInfo Invalid(string vin, string validationError) =>
 		new(vin, false, validationError, null, null, null, null, null, null, false);

@@ -438,12 +438,30 @@ public partial class VehicleViewModel : ObservableObject
 			(details?.Model, detailsSource),
 			(profile?.Model, sourceProfile));
 
+		// The model year is the one fact on this screen that is routinely an INFERENCE rather than
+		// something the car said. The rule that position 10 of a VIN carries the model year comes
+		// from the US regulation 49 CFR 565; ISO 3779, which applies everywhere else, leaves
+		// positions 10-17 to the manufacturer. A European VIN may follow the convention or may use
+		// that character as an internal series code, and nothing in the VIN distinguishes the two.
+		// On top of that the code repeats every 30 years. Presenting the result as a plain fact is
+		// how the bench Renault ended up labelled with a year its owner disagreed with, so the
+		// label carries the caveat and the raw character the reading came from.
 		AddFirstFact(
-			"Рік випуску",
+			vinInfo?.ModelYearIsInferred == true ? "Рік випуску (ймовірно)" : "Рік випуску",
 			isMono: true,
 			(FormatNumber(details?.ModelYear), detailsSource),
 			(FormatNumber(profile?.ModelYear), sourceProfile),
 			(FormatNumber(vinInfo?.ModelYear), sourceOffline));
+
+		if (vinInfo is { ModelYearIsInferred: true, Vin.Length: 17 })
+		{
+			AddFirstFact(
+				"Звідки рік",
+				isMono: false,
+				($"позиція 10 = «{vinInfo.Vin[9]}». Поза Північною Америкою виробник не зобовʼязаний "
+					+ "кодувати тут рік, і код повторюється кожні 30 років — звіряйте з техпаспортом",
+					sourceOffline));
+		}
 
 		AddFirstFact("Об'єм двигуна", isMono: true, (FormatDisplacement(details?.DisplacementL), detailsSource));
 		AddFirstFact("Циліндри", isMono: true, (details?.EngineCylinders, detailsSource));

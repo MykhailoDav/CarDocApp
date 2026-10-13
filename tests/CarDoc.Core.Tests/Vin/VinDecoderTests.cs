@@ -88,8 +88,9 @@ public sealed class VinDecoderTests
 		info.Manufacturer.Should().Be("Renault");
 		info.Country.Should().Be("Франція");
 
-		// Position 10 is '4'. In the current 30 year cycle the digits mean 2031-2039, so '4' is 2034.
-		info.ModelYear.Should().Be(2034);
+		// Position 10 is '4', which is 2004 or 2034. 2034 has not happened, so a car being decoded
+		// now cannot be from it - see VinModelYearCycleTests for the full resolution rule.
+		info.ModelYear.Should().Be(2004);
 		info.PlantCode.Should().Be('1');
 		info.SerialNumber.Should().Be("234567");
 
@@ -220,11 +221,11 @@ public sealed class VinDecoderTests
 	[InlineData('K', 2019)]
 	[InlineData('R', 2024)]
 	[InlineData('S', 2025)]
-	[InlineData('X', 2029)]
-	[InlineData('Y', 2030)]
-	[InlineData('1', 2031)]
-	[InlineData('4', 2034)]
-	[InlineData('9', 2039)]
+	[InlineData('X', 1999)]
+	[InlineData('Y', 2000)]
+	[InlineData('1', 2001)]
+	[InlineData('4', 2004)]
+	[InlineData('9', 2009)]
 	public void DecodeModelYear_KnownCode_ReturnsTheYearOfTheCurrentCycle(char code, int expectedYear)
 	{
 		VinDecoder.DecodeModelYear(code).Should().Be(expectedYear);
@@ -280,13 +281,13 @@ public sealed class VinDecoderTests
 
 	[Theory]
 	[InlineData("VF1JZ8901K4123456", "Renault", "Франція", 2019)]
-	[InlineData("TMBZZZ6Y62U123456", "Skoda", "Чехія", 2032)]
-	[InlineData("WVWZZZ1J93W000010", "Volkswagen", "Німеччина", 2033)]
+	[InlineData("TMBZZZ6Y62U123456", "Skoda", "Чехія", 2002)]
+	[InlineData("WVWZZZ1J93W000010", "Volkswagen", "Німеччина", 2003)]
 	[InlineData("W0L000055T2123456", "Opel", "Німеччина", 2026)]
 	[InlineData("KMHCT41D6FU123456", "Hyundai", "Південна Корея", 2015)]
-	[InlineData("YV1MS382872261307", "Volvo", "Швеція", 2037)]
+	[InlineData("YV1MS382872261307", "Volvo", "Швеція", 2007)]
 	[InlineData("XTA210748A1234567", "LADA (АвтоВАЗ)", "Росія", 2010)]
-	[InlineData("Y6DTF698580123456", "ЗАЗ", "Україна", 2038)]
+	[InlineData("Y6DTF698580123456", "ЗАЗ", "Україна", 2008)]
 	public void Decode_KnownVin_ResolvesManufacturerCountryAndYear(
 		string vin,
 		string manufacturer,

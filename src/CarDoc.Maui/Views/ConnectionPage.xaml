@@ -233,6 +233,7 @@
                                         <VisualState x:Name="Normal" />
                                         <VisualState x:Name="Selected">
                                             <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
                                                 <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>

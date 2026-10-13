@@ -116,40 +116,76 @@ public sealed class VinDecoder : IVinDecoder
 	/// The letters I, O, Q, U and Z and the digit 0 are never issued, so they come back as null
 	/// rather than as a guess.
 	/// </remarks>
-	public static int? DecodeModelYear(char code) => char.ToUpperInvariant(code) switch
+	/// <summary>
+	/// Position 10 of the issuing cycle, i.e. how many years after 2010 this code stands for.
+	/// </summary>
+	/// <remarks>
+	/// The alphabet skips I, O, Q, U and Z (too easily misread) and the digit 0, so this is a
+	/// lookup rather than arithmetic. Anything not on the list was never issued.
+	/// </remarks>
+	static int? CycleOffset(char code) => char.ToUpperInvariant(code) switch
 	{
-		'A' => 2010,
-		'B' => 2011,
-		'C' => 2012,
-		'D' => 2013,
-		'E' => 2014,
-		'F' => 2015,
-		'G' => 2016,
-		'H' => 2017,
-		'J' => 2018,
-		'K' => 2019,
-		'L' => 2020,
-		'M' => 2021,
-		'N' => 2022,
-		'P' => 2023,
-		'R' => 2024,
-		'S' => 2025,
-		'T' => 2026,
-		'V' => 2027,
-		'W' => 2028,
-		'X' => 2029,
-		'Y' => 2030,
-		'1' => 2031,
-		'2' => 2032,
-		'3' => 2033,
-		'4' => 2034,
-		'5' => 2035,
-		'6' => 2036,
-		'7' => 2037,
-		'8' => 2038,
-		'9' => 2039,
+		'A' => 0, 'B' => 1, 'C' => 2, 'D' => 3, 'E' => 4, 'F' => 5, 'G' => 6, 'H' => 7,
+		'J' => 8, 'K' => 9, 'L' => 10, 'M' => 11, 'N' => 12, 'P' => 13, 'R' => 14, 'S' => 15,
+		'T' => 16, 'V' => 17, 'W' => 18, 'X' => 19, 'Y' => 20,
+		'1' => 21, '2' => 22, '3' => 23, '4' => 24, '5' => 25, '6' => 26, '7' => 27,
+		'8' => 28, '9' => 29,
 		_ => null,
 	};
+
+	/// <summary>
+	/// Decodes the model-year code against the calendar, resolving its 30 year ambiguity.
+	/// </summary>
+	/// <remarks>
+	/// The code repeats every 30 years: 'A' meant 1980 and again 2010, and the digits 1-9 meant
+	/// 2001-2009 before they will mean 2031-2039. Choosing the newer cycle unconditionally - which
+	/// this decoder used to do - puts cars in the FUTURE, and that is never the right answer about a
+	/// vehicle somebody is standing next to. The bench Renault made the bug obvious: its position 10
+	/// is '4', which was being reported as 2034.
+	/// So the newer cycle is used only when it has actually happened. One model year of headroom is
+	/// allowed, because model years run ahead of the calendar - a 2027 car is on sale during 2026.
+	/// <para>
+	/// This resolves the CODE. Whether the code is a model year at all is a different question:
+	/// see <see cref="UsesRegulatedModelYear"/>.
+	/// </para>
+	/// </remarks>
+	/// <param name="code">The character at position 10.</param>
+	/// <param name="referenceYear">The current year; injected so the suite does not drift with time.</param>
+	public static int? DecodeModelYear(char code, int referenceYear)
+	{
+		if (CycleOffset(code) is not { } offset)
+		{
+			return null;
+		}
+
+		const int cycleLength = 30;
+		const int cycleStart = 2010;
+
+		var candidate = cycleStart + offset;
+
+		// Model years run ahead of the calendar, so allow exactly one year of headroom before
+		// deciding a code must belong to the previous cycle.
+		return candidate > referenceYear + 1 ? candidate - cycleLength : candidate;
+	}
+
+	/// <summary>Decodes against the current calendar year.</summary>
+	public static int? DecodeModelYear(char code) => DecodeModelYear(code, DateTime.UtcNow.Year);
+
+	/// <summary>
+	/// Whether position 10 of this VIN is a REGULATED model-year field rather than an inference.
+	/// </summary>
+	/// <remarks>
+	/// The model-year-in-position-10 rule comes from the US regulation 49 CFR Part 565, which binds
+	/// vehicles built for the North American market. ISO 3779, which governs everywhere else, fixes
+	/// only the WMI and the descriptor section and leaves positions 10-17 to the manufacturer.
+	/// A European VIN may therefore follow the convention, or may use that character for an internal
+	/// series code - and nothing in the VIN says which. The first character encodes the region, and
+	/// 1 to 5 are North America, so that is the one case where the reading is guaranteed.
+	/// Everywhere else the year is reported as an INFERENCE, so the screen can say so instead of
+	/// presenting a guess as a fact read from the car.
+	/// </remarks>
+	public static bool UsesRegulatedModelYear(string vin) =>
+		!string.IsNullOrEmpty(vin) && vin[0] is >= '1' and <= '5';
 
 	/// <inheritdoc />
 	public VinInfo Decode(string vin)
@@ -173,7 +209,8 @@ public sealed class VinDecoder : IVinDecoder
 			DecodeModelYear(normalized[ModelYearIndex]),
 			normalized[PlantCodeIndex],
 			normalized[SerialNumberIndex..],
-			IsCheckDigitValid(normalized));
+			IsCheckDigitValid(normalized),
+			!UsesRegulatedModelYear(normalized));
 	}
 
 	/// <inheritdoc />
