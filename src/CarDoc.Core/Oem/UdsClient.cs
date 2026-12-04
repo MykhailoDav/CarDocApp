@@ -409,6 +409,9 @@ public sealed class UdsClient : IUdsClient
 		return true;
 	}
 
+	static bool IsObdRange(string header) =>
+		header.Length == 3 && header.StartsWith("7E", StringComparison.Ordinal) && header[2] is >= '0' and <= '7';
+
 	static bool IsNoise(string line) =>
 		line.StartsWith("SEARCHING", StringComparison.Ordinal)
 		|| line.StartsWith("BUS INIT", StringComparison.Ordinal)
@@ -447,7 +450,15 @@ public sealed class UdsClient : IUdsClient
 
 	List<string> BuildCommands(string header, string request)
 	{
-		var commands = new List<string>(4);
+		var commands = new List<string>(5);
+
+		// The adapter only hears 7E8..7EF by default; any other module's answer needs a filter.
+		// The finally in RunSequenceAsync clears it again with a bare ATCRA.
+		if (!IsObdRange(header) && TryGetResponseHeader(header, out var answering))
+		{
+			commands.Add($"ATCRA {answering}");
+		}
+
 		if (UseFlowControl)
 		{
 			// Anything longer than seven bytes - a VIN, a calibration id - comes back as a
@@ -574,12 +585,20 @@ public sealed class UdsClient : IUdsClient
 			// are expected: a module that does not implement 0x19 answers 7F 19 11, and an address
 			// with nothing behind it stays silent. Neither is worth failing the whole sweep over -
 			// one unlucky address must not hide the codes the next one is holding.
-			if (!result.IsSuccess || result.Data.Length == 0)
+			var decoded = result.IsSuccess ? DtcDecoder.DecodeUds(result.Data, header) : [];
+
+			// A refusal proves a module is there; pre-UDS ones (Mitsubishi SRS, ABS) speak KWP2000.
+			if (result.Kind == UdsResultKind.NegativeResponse)
 			{
-				continue;
+				var kwp = await ReadByIdentifierAsync(header, kwpReadDtcByStatusService, kwpAllDtcs, cancellationToken)
+					.ConfigureAwait(false);
+				if (kwp.IsSuccess)
+				{
+					decoded = DtcDecoder.DecodeKwp(kwp.Data, header);
+				}
 			}
 
-			foreach (var dtc in DtcDecoder.DecodeUds(result.Data, header))
+			foreach (var dtc in decoded)
 			{
 				// The same fault often appears at several addresses on a CAN bus, because a module
 				// mirrors a bus-off reported by its neighbour. Key on code AND address so a genuine
@@ -600,5 +619,11 @@ public sealed class UdsClient : IUdsClient
 
 	/// <summary>Subfunction 0x02, reportDTCByStatusMask.</summary>
 	const byte reportDtcByStatusMask = 0x02;
+
+	/// <summary>ISO 14230 readDiagnosticTroubleCodesByStatus.</summary>
+	const byte kwpReadDtcByStatusService = 0x18;
+
+	/// <summary>02 FF 00: every identified code, in every group.</summary>
+	static readonly byte[] kwpAllDtcs = [0x02, 0xFF, 0x00];
 
 }

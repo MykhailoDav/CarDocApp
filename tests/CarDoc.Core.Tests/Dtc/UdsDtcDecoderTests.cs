@@ -97,4 +97,25 @@ public class UdsDtcDecoderTests
 		DtcDecoder.DecodeUds(payload, "7E0").Should().ContainSingle()
 			.Which.Code.Should().Be("P0133");
 	}
+
+	// KWP2000 0x18 answer with the 58 echo already stripped: a count, then 2 DTC bytes + 1 status each.
+	[Fact]
+	public void DecodeKwp_MitsubishiSrsAnswer_ReturnsTheBodyCode()
+	{
+		byte[] payload = [0x02, 0xA2, 0x3D, 0x60, 0x00, 0x00, 0x00];
+
+		var codes = DtcDecoder.DecodeKwp(payload, "7B0");
+
+		codes.Should().ContainSingle();
+		codes[0].Code.Should().Be("B223D");
+		codes[0].FullCode.Should().Be("B223D");
+		codes[0].Status.Should().Be(0x60);
+		codes[0].EcuHeader.Should().Be("7B0");
+	}
+
+	[Fact]
+	public void DecodeKwp_NoCodes_ReturnsEmpty()
+	{
+		DtcDecoder.DecodeKwp([0x00], "7B0").Should().BeEmpty();
+	}
 }

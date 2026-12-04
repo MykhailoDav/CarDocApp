@@ -443,7 +443,10 @@ public partial class DtcViewModel : ObservableObject
 		}
 
 		IsExtendedScanning = true;
-		ExtendedMessage = "Опитую блоки 7E0…7E7 через UDS 19 02…";
+		// The OBD range plus every module the OEM tab's scan found on this car (e.g. the SRS).
+		string[] headers =
+			[.. extendedScanHeaders.Union(session.Profile?.RespondingEcus ?? [], StringComparer.OrdinalIgnoreCase)];
+		ExtendedMessage = $"Опитую {headers.Length} блоків через UDS 19 / KWP 18…";
 		try
 		{
 			ExtendedCodes.Clear();
@@ -451,7 +454,7 @@ public partial class DtcViewModel : ObservableObject
 			// 0xFF: every code the module holds, confirmed or not. A narrower mask would hide
 			// exactly the intermittent faults a driver is usually chasing.
 			var codes = await uds
-				.ReadExtendedDtcsAsync(extendedScanHeaders, 0xFF, cancellationToken)
+				.ReadExtendedDtcsAsync(headers, 0xFF, cancellationToken)
 				.ConfigureAwait(true);
 
 			foreach (var dtc in codes)
@@ -467,8 +470,8 @@ public partial class DtcViewModel : ObservableObject
 			HasExtended = ExtendedCodes.Count > 0;
 			ExtendedMessage = HasExtended
 				? $"Знайдено {ExtendedCodes.Count} код(ів) поза стандартним OBD-II."
-				: "Жоден блок не повернув додаткових кодів. Якщо на панелі горить лампа, її блок "
-					+ "може використовувати власний протокол виробника, а не UDS 19.";
+				: "Жоден блок не повернув додаткових кодів. Якщо на панелі горить лампа, запустіть "
+					+ "сканування блоків на вкладці OEM - її блок може жити поза 7E0…7E7.";
 		}
 		catch (OperationCanceledException)
 		{

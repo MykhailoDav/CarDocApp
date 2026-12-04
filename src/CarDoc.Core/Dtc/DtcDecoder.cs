@@ -131,6 +131,35 @@ public static class DtcDecoder
 		return codes;
 	}
 
+	/// <summary>
+	/// Decodes a KWP2000 0x18 (readDTCByStatus) answer with the 0x58 echo stripped: a count byte,
+	/// then two DTC bytes and one status byte per code.
+	/// </summary>
+	/// <remarks>
+	/// Pre-UDS Mitsubishi modules (SRS, ABS, the CVT) refuse 0x19 and answer this instead. The
+	/// status byte is KWP's, not ISO 14229's, so it is kept raw and FailureType is always 0.
+	/// </remarks>
+	public static IReadOnlyList<UdsDtc> DecodeKwp(byte[] payload, string ecuHeader)
+	{
+		if (payload is null || payload.Length < 4)
+		{
+			return [];
+		}
+
+		var codes = new List<UdsDtc>();
+		for (var i = 1; i + 2 < payload.Length && codes.Count < payload[0]; i += 3)
+		{
+			if (payload[i] == 0 && payload[i + 1] == 0)
+			{
+				continue;
+			}
+
+			codes.Add(new UdsDtc(Decode(payload[i], payload[i + 1]), 0, payload[i + 2], ecuHeader));
+		}
+
+		return codes;
+	}
+
 	public static DtcSystem SystemOf(string code) => LetterOf(code) switch
 	{
 		'C' => DtcSystem.Chassis,

@@ -8,11 +8,10 @@ namespace CarDoc.Core.Oem;
 /// <c>oem-parameters.json</c> catalog.
 /// </summary>
 /// <remarks>
-/// NOT ONE OEM PID IS HARDCODED IN C#, and none are known yet. The pipeline is deliberately:
-/// CarDoc.PidScanner finds something that answers on a live car, a human writes it into
-/// oem-parameters.json, and the app offers it with no code change at all. That is why the shipped
-/// catalog is empty and why <see cref="HasParametersForAsync"/> answering false for every car today
-/// is the CORRECT behaviour - the OEM screen hides itself on exactly that answer.
+/// NOT ONE OEM PID IS HARDCODED IN C#. The pipeline is deliberately: CarDoc.PidScanner finds
+/// something that answers on a live car, a human writes it into oem-parameters.json, and the app
+/// offers it with no code change at all. A car with no matching entry gets false from
+/// <see cref="HasParametersForAsync"/>, and the OEM screen hides itself on exactly that answer.
 /// <para>
 /// The catalog file looks like this (the file itself carries no comments, JSON has none):
 /// <code>

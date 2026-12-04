@@ -55,12 +55,22 @@ public class OemParameterProviderTests
 		""";
 
 	[Fact]
-	public void EmbeddedCatalog_ShipsEmpty()
+	public async Task EmbeddedCatalog_DecodesMitsubishiCvtFluid()
 	{
-		// Zero OEM PIDs are known yet and none may be hardcoded in C#, so this is the whole file.
 		var provider = new OemParameterProvider();
 
-		provider.All.Should().BeEmpty();
+		var parameters = await provider.GetForVehicleAsync("JMBSNCY4AFU000000", "MITSUBISHI", CancellationToken.None);
+		var temperature = parameters.Single(p => p.Id == "mitsubishi.7e1.2103");
+		var degradation = parameters.Single(p => p.Id == "mitsubishi.7e1.2110");
+
+		// 61 03 82 ... → 0x82 = 130 → 130 - 50 = 80 °C
+		temperature.Decoder!([0x82, 0x00]).Should().Be(80);
+
+		// Bytes AC/AD of the 21 10 payload (offsets 28/29): 0x01F4 = 500
+		var payload = new byte[30];
+		payload[28] = 0x01;
+		payload[29] = 0xF4;
+		degradation.Decoder!(payload).Should().Be(500);
 	}
 
 	[Fact]

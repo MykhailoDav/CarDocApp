@@ -1,4 +1,36 @@
 {
   "schemaVersion": 1,
-  "parameters": []
+  "parameters": [
+    {
+      "id": "mitsubishi.7e1.2103",
+      "manufacturer": "Mitsubishi",
+      "ecuHeader": "7E1",
+      "service": 33,
+      "pidHex": "03",
+      "byteOffset": 0,
+      "byteCount": 1,
+      "formula": "A",
+      "offset": -50.0,
+      "name": "Температура оливи CVT",
+      "unit": "°C",
+      "min": -50.0,
+      "max": 150.0,
+      "category": "Transmission"
+    },
+    {
+      "id": "mitsubishi.7e1.2110",
+      "manufacturer": "Mitsubishi",
+      "ecuHeader": "7E1",
+      "service": 33,
+      "pidHex": "10",
+      "byteOffset": 28,
+      "byteCount": 2,
+      "formula": "256*A+B",
+      "name": "Деградація оливи CVT",
+      "unit": "",
+      "min": 0.0,
+      "max": 220000.0,
+      "category": "Transmission"
+    }
+  ]
 }

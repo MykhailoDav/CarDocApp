@@ -119,6 +119,15 @@ public sealed partial class OemViewModel : ObservableObject
 	/// </summary>
 	static readonly byte[] vinIdentifier = [0xF1, 0x90];
 
+	/// <summary>
+	/// 700..7F7 without 7E8..7EF: makers put body modules (Mitsubishi SRS, ABS) outside the OBD
+	/// range, and the engine's own answer address is never used as a request.
+	/// </summary>
+	static readonly IReadOnlyList<string> wideScanHeaders =
+		[.. Enumerable.Range(0x700, 0xF8)
+			.Where(static address => address is < 0x7E8 or > 0x7EF)
+			.Select(static address => address.ToString("X3", CultureInfo.InvariantCulture))];
+
 	readonly IObdSession session;
 	readonly IOemParameterProvider oemParameters;
 	readonly IUdsClient uds;
@@ -272,7 +281,7 @@ public sealed partial class OemViewModel : ObservableObject
 	}
 
 	/// <summary>
-	/// Walks 7E0..7E7, asks each address for 22 F1 90 and reports what came back.
+	/// Walks 700..7F7, asks each address for 22 F1 90 and reports the ones that answered.
 	/// </summary>
 	/// <remarks>
 	/// One address at a time, because the adapter is half-duplex. This loop calls
@@ -291,7 +300,7 @@ public sealed partial class OemViewModel : ObservableObject
 		HasScanResults = false;
 
 		var responding = new List<string>();
-		var headers = UdsClient.DefaultEcuHeaders;
+		var headers = wideScanHeaders;
 		var completed = false;
 
 		try
@@ -303,8 +312,12 @@ public sealed partial class OemViewModel : ObservableObject
 
 				var result = await uds.ReadByIdentifierAsync(header, readDataByIdentifierService, vinIdentifier, cancellationToken);
 
-				ScanResults.Add(Describe(header, result));
-				HasScanResults = true;
+				// 240 addresses: a row per silent one would bury the few modules that exist.
+				if (result.Kind != UdsResultKind.NoData)
+				{
+					ScanResults.Add(Describe(header, result));
+					HasScanResults = true;
+				}
 
 				if (result.EcuResponded)
 				{

@@ -249,9 +249,8 @@ public partial class AppShell : Shell
 	/// Asks the catalog whether this car has any OEM parameters at all, and shows or hides the tab.
 	/// </summary>
 	/// <remarks>
-	/// Today the answer is false for every car, because no OEM parameter has been discovered yet -
-	/// and that is the CORRECT answer, not a gap to paper over. An always-visible OEM tab that
-	/// always opened on an empty list would be the app claiming a capability it does not have.
+	/// A car with no catalog entry gets no tab - the CORRECT answer, not a gap to paper over. An
+	/// always-visible OEM tab that opened on an empty list would claim a capability we do not have.
 	/// </remarks>
 	async Task RefreshOemTabAsync()
 	{

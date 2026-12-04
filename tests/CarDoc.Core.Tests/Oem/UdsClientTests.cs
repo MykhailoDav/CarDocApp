@@ -437,6 +437,59 @@ public class UdsClientTests
 		act.Should().Throw<ArgumentNullException>();
 	}
 
+	[Fact]
+	public async Task FallsBackToKwpWhenAModuleRefusesUdsReadDtc()
+	{
+		// Mitsubishi modules of this era speak KWP2000: 19 02 is refused, 18 02 FF 00 answers.
+		var connection = new FakeConnection()
+			.Script("1902FF", "7F 19 11")
+			.Script("1802FF00", "58 01 A2 3D 60");
+		var client = new UdsClient(connection);
+
+		var codes = await client.ReadExtendedDtcsAsync(["7B0"], 0xFF, CancellationToken.None);
+
+		codes.Should().ContainSingle();
+		codes[0].Code.Should().Be("B223D");
+		codes[0].EcuHeader.Should().Be("7B0");
+	}
+
+	[Fact]
+	public async Task DoesNotAskKwpWhenNothingLivesAtTheAddress()
+	{
+		var connection = new FakeConnection();
+		var client = new UdsClient(connection);
+
+		await client.ReadExtendedDtcsAsync(["7B0"], 0xFF, CancellationToken.None);
+
+		connection.Sent.Select(Normalize).Should().NotContain("1802FF00");
+	}
+
+	[Fact]
+	public async Task FiltersForTheAnswerOfAModuleOutsideTheObdRange()
+	{
+		// The adapter only listens to 7E8..7EF by default, so 7B0's answer on 7B8 needs ATCRA.
+		var connection = new FakeConnection().Script("22F190", "7F 22 11");
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("7B0", 0x22, vinIdentifier, CancellationToken.None);
+
+		var commands = connection.Sent.Select(Normalize).ToList();
+		commands.Should().Contain("ATCRA7B8");
+		commands.IndexOf("ATCRA7B8").Should().BeLessThan(commands.IndexOf("22F190"));
+		commands[^1].Should().Be("ATCRA");
+	}
+
+	[Fact]
+	public async Task LeavesTheDefaultFilterAloneInsideTheObdRange()
+	{
+		var connection = new FakeConnection().Script("22F190", singleFrameAnswer);
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("7E1", 0x22, vinIdentifier, CancellationToken.None);
+
+		connection.Sent.Select(Normalize).Should().NotContain("ATCRA7E9");
+	}
+
 	static string Normalize(string command) =>
 		string.Concat(command.Where(static character => !char.IsWhiteSpace(character))).ToUpperInvariant();
 

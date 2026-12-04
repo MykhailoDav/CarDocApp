@@ -6,6 +6,7 @@ using CarDoc.Core.Obd;
 using CarDoc.Core.Pids;
 using CarDoc.Core.Services;
 using CarDoc.Core.Vehicles;
+using CarDoc.Core.Vin;
 
 namespace CarDoc.Services;
 
@@ -89,6 +90,7 @@ public sealed class ObdSession : IObdSession, IDisposable
 	readonly IObdTransportFactory transportFactory;
 	readonly IPermissionService permissions;
 	readonly IVehicleProfileStore profileStore;
+	readonly IVinDecoder? vinDecoder;
 
 	/// <summary>
 	/// The one polling loop in the process. Injected, never constructed here.
@@ -178,6 +180,7 @@ public sealed class ObdSession : IObdSession, IDisposable
 	/// <param name="poller">The process-wide polling loop, which reads through this session's connection.</param>
 	/// <param name="pidCatalog">Optional: lets the connection resolve supported PIDs to definitions.</param>
 	/// <param name="dtcCatalog">Optional: turns a raw trouble code into text.</param>
+	/// <param name="vinDecoder">Optional: fills in the make from the VIN, which the OEM tab matches on.</param>
 	/// <param name="permissions">Gate for the Bluetooth path; never consulted in demo mode.</param>
 	public ObdSession(
 		IObdTransportFactory transportFactory,
@@ -185,7 +188,8 @@ public sealed class ObdSession : IObdSession, IDisposable
 		ILiveDataPoller poller,
 		IPermissionService permissions,
 		IPidCatalog? pidCatalog = null,
-		IDtcCatalog? dtcCatalog = null)
+		IDtcCatalog? dtcCatalog = null,
+		IVinDecoder? vinDecoder = null)
 	{
 		ArgumentNullException.ThrowIfNull(transportFactory);
 		ArgumentNullException.ThrowIfNull(profileStore);
@@ -198,6 +202,7 @@ public sealed class ObdSession : IObdSession, IDisposable
 		this.permissions = permissions;
 		this.pidCatalog = pidCatalog;
 		this.dtcCatalog = dtcCatalog;
+		this.vinDecoder = vinDecoder;
 	}
 
 	/// <inheritdoc />
@@ -820,6 +825,13 @@ public sealed class ObdSession : IObdSession, IDisposable
 			}
 
 			known.LastSeen = DateTimeOffset.Now;
+
+			// The OEM tab matches on make, and only the Vehicle screen used to fill it in - so a car
+			// whose screen was never opened got no OEM parameters at all. The offline WMI decode is free.
+			if (vin is not null)
+			{
+				known.Make ??= vinDecoder?.Decode(vin).Manufacturer;
+			}
 
 			// Published before the write: the UI should show the car even if the store is broken.
 			profile = known;

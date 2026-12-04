@@ -163,14 +163,14 @@
                         lamp can be lit while the lists above are empty. This section addresses
                         those modules directly with UDS service 0x19.
                     -->
-                    <Label Style="{StaticResource LabelSectionHeader}" Text="РОЗШИРЕНЕ · UDS 19 02" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Text="РОЗШИРЕНЕ · UDS 19 / KWP 18" />
 
                     <Border Style="{StaticResource Card}">
                         <VerticalStackLayout Spacing="8">
                             <Label Style="{StaticResource LabelCaption}"
                                    Text="Стандартні режими 03/07/0A показують лише помилки, повʼязані з викидами. Помилки ABS, подушок, ESP чи панелі приладів живуть в інших блоках — їх треба питати окремо." />
 
-                            <Button Text="Сканувати блоки 7E0…7E7"
+                            <Button Text="Сканувати всі блоки"
                                     Command="{Binding ScanExtendedCommand}"
                                     IsEnabled="{Binding CanScanExtended}" />
 
