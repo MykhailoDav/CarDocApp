@@ -1,3 +1,4 @@
+using System.Globalization;
 using CarDoc.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,20 +17,42 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 {
 	readonly DtcExplainApiClient api;
 	readonly BackendSettings backendSettings;
+	readonly IObdSession session;
 
-	public ExplainViewModel(DtcExplainApiClient api, BackendSettings backendSettings)
+	public ExplainViewModel(DtcExplainApiClient api, BackendSettings backendSettings, IObdSession session)
 	{
 		ArgumentNullException.ThrowIfNull(api);
 		ArgumentNullException.ThrowIfNull(backendSettings);
+		ArgumentNullException.ThrowIfNull(session);
 
 		this.api = api;
 		this.backendSettings = backendSettings;
+		this.session = session;
 
 		Code = string.Empty;
 		ErrorMessage = string.Empty;
 		BackendUrl = backendSettings.BaseUrl;
 		BackendUrlMessage = string.Empty;
+		VehicleText = string.Empty;
+		UseVehicle = true;
+		RefreshVehicle();
 	}
+
+	/// <summary>"Renault Grand Espace 2010" when the session knows the car, empty otherwise.</summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasVehicle))]
+	public partial string VehicleText { get; set; }
+
+	public bool HasVehicle => VehicleText.Length > 0;
+
+	/// <summary>Whether the car is sent along with the code. On by default when it is known.</summary>
+	[ObservableProperty]
+	public partial bool UseVehicle { get; set; }
+
+	/// <summary>The car the explanation was given for, as the backend echoed it back.</summary>
+	public string ResultVehicleText => Result?.VehicleLabel is { Length: > 0 } label ? $"Для: {label}" : string.Empty;
+
+	public bool HasResultVehicle => ResultVehicleText.Length > 0;
 
 	/// <summary>The code being explained, as typed or as handed over from the fault list.</summary>
 	[ObservableProperty]
@@ -54,6 +77,8 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	[NotifyPropertyChangedFor(nameof(SeverityText))]
 	[NotifyPropertyChangedFor(nameof(DriveAdviceText))]
 	[NotifyPropertyChangedFor(nameof(MetaText))]
+	[NotifyPropertyChangedFor(nameof(ResultVehicleText))]
+	[NotifyPropertyChangedFor(nameof(HasResultVehicle))]
 	public partial DtcExplanationDto? Result { get; set; }
 
 	public bool HasResult => Result is not null;
@@ -116,7 +141,7 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		IsLoading = true;
 		try
 		{
-			Result = await api.ExplainAsync(code, cancellationToken);
+			Result = await api.ExplainAsync(code, BuildVehicleContext(), cancellationToken);
 		}
 		catch (OperationCanceledException)
 		{
@@ -137,6 +162,28 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	}
 
 	bool CanExplain() => !IsLoading && !string.IsNullOrWhiteSpace(Code);
+
+	/// <summary>Called from the page's OnAppearing: the car may have been identified meanwhile.</summary>
+	public void OnAppearing() => RefreshVehicle();
+
+	void RefreshVehicle()
+	{
+		var profile = session.Profile;
+		var parts = new[] { profile?.Make, profile?.Model, profile?.ModelYear?.ToString(CultureInfo.InvariantCulture) };
+		VehicleText = string.Join(' ', parts.Where(static part => !string.IsNullOrWhiteSpace(part)));
+	}
+
+	/// <summary>The car for the request, or null when it is unknown or the user switched it off.</summary>
+	VehicleContextDto? BuildVehicleContext()
+	{
+		var profile = session.Profile;
+		if (!UseVehicle || !HasVehicle || profile is null)
+		{
+			return null;
+		}
+
+		return new VehicleContextDto(profile.Make, profile.Model, profile.ModelYear);
+	}
 
 	[RelayCommand]
 	void SaveBackendUrl()

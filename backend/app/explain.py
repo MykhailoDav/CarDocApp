@@ -45,12 +45,41 @@ class InvalidModelOutputError(ValueError):
     """The model answered, but not with something we can show to a driver."""
 
 
-def build_user_prompt(code: str) -> str:
+def _clean_field(value: str | None, max_len: int) -> str | None:
+    """Single line, no control characters, bounded length: these values end up inside a prompt."""
+    if value is None:
+        return None
+    text = "".join(ch if ch.isprintable() else " " for ch in value)
+    text = " ".join(text.split())[:max_len]
+    return text or None
+
+
+def vehicle_label(vehicle: dict[str, Any] | None) -> str | None:
+    """'Renault Grand Espace 2010', or None when nothing useful is known."""
+    if not vehicle:
+        return None
+    parts = [
+        _clean_field(vehicle.get("make"), 40),
+        _clean_field(vehicle.get("model"), 60),
+        str(vehicle["year"]) if vehicle.get("year") else None,
+    ]
+    label = " ".join(part for part in parts if part)
+    return label or None
+
+
+def build_user_prompt(code: str, vehicle: dict[str, Any] | None = None) -> str:
     system = SYSTEM_NAMES_UK[system_of(code)]
     lines = [
         f"Код несправності: {code}",
         f"Система за першою літерою: {system}",
     ]
+    label = vehicle_label(vehicle)
+    if label:
+        lines.append(f"Автомобіль: {label}")
+        lines.append(
+            "Якщо для цієї марки чи двигуна є типові причини цього коду, назви їх першими. "
+            "Якщо особливостей не знаєш, не вигадуй їх."
+        )
     if is_manufacturer_specific(code):
         lines.append("Це код виробника: загальні словники для нього ненадійні.")
     lines.append(

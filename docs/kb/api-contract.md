@@ -18,9 +18,16 @@
 | Поле | Тип | Обов'язкове | Правила |
 |---|---|---|---|
 | `code` | string | так | до 16 символів; після прибирання пробілів і дефісів — `^[PCBU][0-3][0-9A-F]{3}$`, регістр не важливий |
+| `vehicle` | object \| null | ні | авто, з якого зчитано код (з ЛР3) |
+| `vehicle.make` | string \| null | ні | до 40 символів |
+| `vehicle.model` | string \| null | ні | до 60 символів |
+| `vehicle.year` | int \| null | ні | 1980–2035 |
 
-Коректний: `{"code": "p0401"}` → нормалізується до `P0401`.
-Некоректний: `{"code": "HELLO"}` → 422.
+Коректний: `{"code": "p0401", "vehicle": {"make": "Renault", "model": "Grand Espace", "year": 2010}}`.
+Некоректні: `{"code": "HELLO"}` → 422, `{"code": "P0401", "vehicle": {"year": 1800}}` → 422.
+
+Поле `vehicle` додано в ЛР3 зворотно сумісно: запит без нього працює як раніше.
+Перед вставкою в промпт значення очищуються від керуючих символів і переносів рядка.
 
 ### Відповідь 200
 
@@ -31,6 +38,7 @@
 | `system` | `powertrain` \| `chassis` \| `body` \| `network` | за першою літерою |
 | `manufacturer_specific` | bool | друга цифра 1 або 3 |
 | `title` | string | до 120 символів |
+| `vehicle_label` | string \| null | «Renault Grand Espace 2010», якщо в запиті було авто |
 | `severity` | `low` \| `medium` \| `high` \| `critical` | |
 | `drive_advice` | `ok` \| `caution` \| `stop` | |
 | `summary` | string | до 1200 символів |

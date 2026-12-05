@@ -33,7 +33,13 @@ public sealed class DtcExplainApiClient
 	}
 
 	/// <summary>Asks the backend to explain one trouble code.</summary>
-	public async Task<DtcExplanationDto> ExplainAsync(string code, CancellationToken cancellationToken)
+	/// <param name="code">The trouble code, e.g. "P0401".</param>
+	/// <param name="vehicle">The car the code was read from, or null when unknown or not wanted.</param>
+	/// <param name="cancellationToken">Cancels the request; the screen passes its own.</param>
+	public async Task<DtcExplanationDto> ExplainAsync(
+		string code,
+		VehicleContextDto? vehicle,
+		CancellationToken cancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(code);
 
@@ -45,7 +51,7 @@ public sealed class DtcExplainApiClient
 
 		try
 		{
-			using var content = JsonContent.Create(new ExplainRequestDto(code.Trim()), BackendJson.Default.ExplainRequestDto);
+			using var content = JsonContent.Create(new ExplainRequestDto(code.Trim(), vehicle), BackendJson.Default.ExplainRequestDto);
 			using var response = await client.PostAsync(endpoint, content, attempt.Token).ConfigureAwait(false);
 			var json = await response.Content.ReadAsStringAsync(attempt.Token).ConfigureAwait(false);
 
@@ -105,8 +111,11 @@ public sealed class BackendException : Exception
 	}
 }
 
-/// <summary>Body of POST /api/v1/dtc/explain.</summary>
-public sealed record ExplainRequestDto(string Code);
+/// <summary>Body of POST /api/v1/dtc/explain. A null vehicle is left out of the JSON entirely.</summary>
+public sealed record ExplainRequestDto(string Code, VehicleContextDto? Vehicle);
+
+/// <summary>What the app knows about the car; any field may be null.</summary>
+public sealed record VehicleContextDto(string? Make, string? Model, int? Year);
 
 /// <summary>Successful answer of POST /api/v1/dtc/explain, exactly as the backend sends it.</summary>
 public sealed record DtcExplanationDto
@@ -128,6 +137,9 @@ public sealed record DtcExplanationDto
 
 	/// <summary>ok, caution or stop.</summary>
 	public string DriveAdvice { get; init; } = string.Empty;
+
+	/// <summary>"Renault Grand Espace 2010" when the request carried a vehicle, otherwise null.</summary>
+	public string? VehicleLabel { get; init; }
 
 	public string Summary { get; init; } = string.Empty;
 
@@ -158,7 +170,9 @@ public sealed record BackendErrorDto
 }
 
 /// <summary>Source-generated JSON metadata, snake_case to match FastAPI.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
+[JsonSourceGenerationOptions(
+	PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+	DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ExplainRequestDto))]
 [JsonSerializable(typeof(DtcExplanationDto))]
 [JsonSerializable(typeof(BackendErrorEnvelope))]

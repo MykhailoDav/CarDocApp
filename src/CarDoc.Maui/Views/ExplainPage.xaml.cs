@@ -16,6 +16,12 @@ public partial class ExplainPage : ContentPage
 		BindingContext = viewModel;
 	}
 
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+		viewModel.OnAppearing();
+	}
+
 	protected override void OnDisappearing()
 	{
 		viewModel.OnDisappearing();

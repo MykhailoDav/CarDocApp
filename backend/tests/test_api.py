@@ -77,3 +77,33 @@ def test_explain_rejects_nonsense_from_the_model(client, monkeypatch):
     response = client.post("/api/v1/dtc/explain", json={"code": "P0401"})
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "ai_bad_response"
+
+
+def test_explain_passes_vehicle_context_to_the_prompt(client, monkeypatch):
+    seen = {}
+
+    async def capture(settings, system_prompt, user_prompt, schema):
+        seen["prompt"] = user_prompt
+        return GOOD_OUTPUT
+
+    monkeypatch.setattr(main, "generate_json", capture)
+    response = client.post(
+        "/api/v1/dtc/explain",
+        json={"code": "P0401", "vehicle": {"make": "Renault", "model": "Grand Espace", "year": 2010}},
+    )
+    assert response.status_code == 200
+    assert response.json()["vehicle_label"] == "Renault Grand Espace 2010"
+    assert "Renault Grand Espace 2010" in seen["prompt"]
+
+
+def test_explain_without_vehicle_stays_compatible(client, monkeypatch):
+    monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
+    response = client.post("/api/v1/dtc/explain", json={"code": "P0401"})
+    assert response.status_code == 200
+    assert response.json()["vehicle_label"] is None
+
+
+def test_explain_rejects_impossible_year(client):
+    response = client.post("/api/v1/dtc/explain", json={"code": "P0401", "vehicle": {"year": 1800}})
+    assert response.status_code == 422
+    assert "1980" in response.json()["error"]["message"]

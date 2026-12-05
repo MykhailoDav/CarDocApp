@@ -39,10 +39,11 @@ flowchart TD
 1. `DtcPage`: тап по рядку → `DtcViewModel.ExplainCodeCommand(code)` → `INavigationService`
    → Shell route `explain?code=P0401`.
 2. `ExplainViewModel.ApplyQueryAttributes` заповнює поле коду; користувач тисне «Пояснити».
-3. `DtcExplainApiClient.ExplainAsync` → `POST {BaseUrl}/api/v1/dtc/explain` `{"code":"P0401"}`,
-   таймаут 30 с.
+3. `DtcExplainApiClient.ExplainAsync` → `POST {BaseUrl}/api/v1/dtc/explain`
+   `{"code":"P0401","vehicle":{...}}`, таймаут 30 с. Авто береться з `IObdSession.Profile`,
+   якщо воно відоме і перемикач «Враховувати авто» увімкнений.
 4. Backend: `ExplainRequest` (Pydantic) нормалізує код через `app/dtc.py`; некоректний код → 422.
-5. `app/explain.py` будує промпт, `app/gemini.py` викликає `generateContent` з
+5. `app/explain.py` будує промпт (код, система, авто, позначка «код виробника»), `app/gemini.py` викликає `generateContent` з
    `responseJsonSchema`; таймаут 20 с.
 6. `parse_explanation` перевіряє enum-поля і списки; непридатна відповідь → 502.
 7. Застосунок десеріалізує JSON (source-generated `BackendJson`) і показує результат або

@@ -20,6 +20,7 @@ from .explain import (
     InvalidModelOutputError,
     build_user_prompt,
     parse_explanation,
+    vehicle_label,
 )
 from .gemini import GeminiError, generate_json
 from .schemas import ErrorResponse, ExplainRequest, ExplainResponse, HealthResponse
@@ -69,6 +70,10 @@ async def on_validation_error(request: Request, exc: RequestValidationError) -> 
         message = "Тіло запиту не є коректним JSON."
     elif kind.startswith("string_too_long"):
         message = "Значення занадто довге."
+    elif kind in ("greater_than_equal", "less_than_equal"):
+        message = "Рік випуску має бути між 1980 і 2035."
+    elif kind in ("int_parsing", "int_type"):
+        message = "Рік випуску має бути цілим числом."
     elif kind in ("string_type", "model_attributes_type", "dict_type"):
         message = "Неправильний тип даних у запиті."
     return _error(422, "invalid_input", message, _request_id(request))
@@ -99,8 +104,10 @@ async def explain(body: ExplainRequest, request: Request):
     request_id = _request_id(request)
     started = time.perf_counter()
 
+    vehicle = body.vehicle.model_dump() if body.vehicle else None
+
     try:
-        raw = await generate_json(settings, SYSTEM_PROMPT, build_user_prompt(body.code), RESPONSE_SCHEMA)
+        raw = await generate_json(settings, SYSTEM_PROMPT, build_user_prompt(body.code, vehicle), RESPONSE_SCHEMA)
         explanation = parse_explanation(raw)
     except GeminiError as exc:
         status, code, message = _GEMINI_ERRORS[exc.kind]
@@ -119,6 +126,7 @@ async def explain(body: ExplainRequest, request: Request):
         code=body.code,
         system=system_of(body.code),
         manufacturer_specific=is_manufacturer_specific(body.code),
+        vehicle_label=vehicle_label(vehicle),
         model=settings.gemini_model,
         latency_ms=latency_ms,
         disclaimer=DISCLAIMER,

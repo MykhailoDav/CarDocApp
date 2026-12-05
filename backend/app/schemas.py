@@ -9,8 +9,17 @@ from pydantic import BaseModel, Field, field_validator
 from .dtc import normalize_code
 
 
+class VehicleContext(BaseModel):
+    """What the app knows about the car the code was read from. Every field is optional."""
+
+    make: str | None = Field(default=None, max_length=40, examples=["Renault"])
+    model: str | None = Field(default=None, max_length=60, examples=["Grand Espace"])
+    year: int | None = Field(default=None, ge=1980, le=2035, examples=[2010])
+
+
 class ExplainRequest(BaseModel):
     code: str = Field(..., max_length=16, examples=["P0401"])
+    vehicle: VehicleContext | None = None
 
     @field_validator("code")
     @classmethod
@@ -26,6 +35,7 @@ class ExplainResponse(BaseModel):
     title: str
     severity: Literal["low", "medium", "high", "critical"]
     drive_advice: Literal["ok", "caution", "stop"]
+    vehicle_label: str | None = None
     summary: str
     possible_causes: list[str]
     recommended_actions: list[str]

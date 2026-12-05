@@ -40,6 +40,15 @@
                                 Text="Пояснити"
                                 Command="{Binding ExplainCommand}" />
                     </Grid>
+
+                    <!--  The car the code came from. Sent along so the AI can name make-specific causes.  -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasVehicle}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Style="{StaticResource LabelCaption}" Text="Враховувати авто" />
+                            <Label Text="{Binding VehicleText}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding UseVehicle}" VerticalOptions="Center" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
@@ -98,6 +107,9 @@
                     </Grid>
 
                     <Label Style="{StaticResource LabelTitle}" Text="{Binding Result.Title}" />
+                    <Label Style="{StaticResource LabelCaption}"
+                           IsVisible="{Binding HasResultVehicle}"
+                           Text="{Binding ResultVehicleText}" />
                     <Label Text="{Binding DriveAdviceText}" TextColor="{StaticResource Warning}" />
                     <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
 
