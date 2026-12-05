@@ -428,3 +428,7 @@ SafoxMobileApp/SafoxMobileApp/SafoxMobileApp.csproj.lscache
 *.jks
 local.properties
 .DS_Store
+
+# Python backend
+.venv/
+.pytest_cache/
