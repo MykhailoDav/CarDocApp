@@ -36,7 +36,7 @@ public enum EcuScanOutcome
 }
 
 /// <summary>One line of the ECU scan report. Immutable: rows are replaced, never edited.</summary>
-/// <param name="Request">The request as it went on the wire, e.g. "7E0 · 22 F1 90".</param>
+/// <param name="Request">The request as it went on the wire, e.g. "7E0 · 10 92".</param>
 /// <param name="Outcome">See <see cref="EcuScanOutcome"/>.</param>
 /// <param name="OutcomeText">The Ukrainian label for <paramref name="Outcome"/>.</param>
 /// <param name="Detail">Answering address plus the raw adapter text - the only evidence there is.</param>
@@ -110,23 +110,34 @@ public sealed partial class OemViewModel : ObservableObject
 	/// <summary>What a reading shows before anything has been read. An em dash, never "0".</summary>
 	internal const string NoValue = "—";
 
-	/// <summary>UDS ReadDataByIdentifier; the only service the probe uses.</summary>
-	const byte readDataByIdentifierService = 0x22;
+	/// <summary>startDiagnosticSession; the only service the probe uses.</summary>
+	/// <remarks>
+	/// 10 92 is the Mitsubishi extended session, which every module of theirs opens before it is
+	/// read (github.com/edgarsenrarocha/MPS-Android). Not 22 F1 90 or 21 01: on the Lancer X a
+	/// module stays SILENT on an identifier it does not have - the CVT answers 21 03 but not 21 01.
+	/// A UDS module refuses 10 92 with 7F 10 12, and a refusal counts as "somebody is home" too.
+	/// </remarks>
+	const byte probeService = 0x10;
 
-	/// <summary>
-	/// F1 90 is the UDS identifier for the VIN. Every real module either answers it or refuses it,
-	/// and refusing counts - which is what makes it a good "is anybody home" question.
-	/// </summary>
-	static readonly byte[] vinIdentifier = [0xF1, 0x90];
+	static readonly byte[] probeIdentifier = [0x92];
+
+	/// <summary>Hands a module back to its default session after the probe.</summary>
+	static readonly byte[] defaultSession = [0x81];
 
 	/// <summary>
 	/// 700..7F7 without 7E8..7EF: makers put body modules (Mitsubishi SRS, ABS) outside the OBD
-	/// range, and the engine's own answer address is never used as a request.
+	/// range, and the engine's own answer address is never used as a request. Nor is 7DF: that is
+	/// the broadcast address, and 10 92 sent there would switch every module's session at once.
+	/// Nor is 784 (Mitsubishi ABS/ASC): on the Lancer X a single frame there, whatever it carries,
+	/// leaves the whole car deaf to diagnostics until the ignition is cycled.
+	/// The modules with a known answer address (Mitsubishi 6E0 SRS and friends) go first.
 	/// </summary>
 	static readonly IReadOnlyList<string> wideScanHeaders =
-		[.. Enumerable.Range(0x700, 0xF8)
-			.Where(static address => address is < 0x7E8 or > 0x7EF)
-			.Select(static address => address.ToString("X3", CultureInfo.InvariantCulture))];
+		[.. UdsClient.KnownResponseHeaders.Keys.Order(StringComparer.Ordinal)
+			.Concat(Enumerable.Range(0x700, 0xF8)
+				.Where(static address => address is not (0x7DF or 0x784) and (< 0x7E8 or > 0x7EF))
+				.Select(static address => address.ToString("X3", CultureInfo.InvariantCulture)))
+			.Distinct(StringComparer.OrdinalIgnoreCase)];
 
 	readonly IObdSession session;
 	readonly IOemParameterProvider oemParameters;
@@ -281,7 +292,7 @@ public sealed partial class OemViewModel : ObservableObject
 	}
 
 	/// <summary>
-	/// Walks 700..7F7, asks each address for 22 F1 90 and reports the ones that answered.
+	/// Walks 700..7F7, asks each address for 10 92 and reports the ones that answered.
 	/// </summary>
 	/// <remarks>
 	/// One address at a time, because the adapter is half-duplex. This loop calls
@@ -310,9 +321,24 @@ public sealed partial class OemViewModel : ObservableObject
 				var header = headers[index];
 				ScanProgress = $"{header} · {index + 1} / {headers.Count}";
 
-				var result = await uds.ReadByIdentifierAsync(header, readDataByIdentifierService, vinIdentifier, cancellationToken);
+				// Lancer X: every scan so far left the whole car deaf to diagnostics, engine running,
+				// until the ignition was cycled. Asking the engine before each probe stops the scan
+				// right after the address that did it, and names it.
+				if (!await EngineAnswersAsync(cancellationToken))
+				{
+					await ReportSilencedAsync(index == 0 ? null : headers[index - 1], cancellationToken);
+					return;
+				}
 
-				// 240 addresses: a row per silent one would bury the few modules that exist.
+				var result = await uds.ReadByIdentifierAsync(header, probeService, probeIdentifier, cancellationToken);
+
+				// A module left in session 92 ignores OBD-II (7E0 would fail the check above).
+				if (result.IsSuccess)
+				{
+					await uds.ReadByIdentifierAsync(header, probeService, defaultSession, cancellationToken);
+				}
+
+				// 244 addresses: a row per silent one would bury the few modules that exist.
 				if (result.Kind != UdsResultKind.NoData)
 				{
 					ScanResults.Add(Describe(header, result));
@@ -333,7 +359,7 @@ public sealed partial class OemViewModel : ObservableObject
 		}
 		catch (Exception exception)
 		{
-			Debug.WriteLine($"OemViewModel: the ECU scan failed: {exception.Message}");
+			Android.Util.Log.Warn("CarDoc", $"OEM scan failed: {exception}");
 			Status = "Сканування перервалося через помилку зв'язку.";
 		}
 		finally
@@ -352,6 +378,29 @@ public sealed partial class OemViewModel : ObservableObject
 			: $"Відповіли: {string.Join(", ", responding)}.";
 
 		await PersistRespondingEcusAsync(responding, cancellationToken);
+	}
+
+	/// <summary>01 00 straight to 7E0: every CAN engine ECU answers it.</summary>
+	async Task<bool> EngineAnswersAsync(CancellationToken cancellationToken) =>
+		(await uds.ReadByIdentifierAsync("7E0", 0x01, [0x00], cancellationToken)).IsSuccess;
+
+	/// <summary>Stops the scan once the car has gone silent and says what to do about it.</summary>
+	async Task ReportSilencedAsync(string? culprit, CancellationToken cancellationToken)
+	{
+		if (culprit is null)
+		{
+			Status = "Двигун не відповідає. Заведіть двигун і спробуйте ще раз.";
+			return;
+		}
+
+		// If 10 81 brings the car back, the culprit took session 92 on an answer id we cannot hear.
+		await uds.ReadByIdentifierAsync(culprit, probeService, defaultSession, cancellationToken);
+		var recovered = await EngineAnswersAsync(cancellationToken);
+
+		Android.Util.Log.Warn("CarDoc", $"OEM scan: the car went silent after {culprit}; 10 81 there {(recovered ? "brought it back" : "did not help")}");
+		Status = recovered
+			? $"Після запиту на {culprit} машина замовкла, але 10 81 її повернуло. Сканування зупинено."
+			: $"Після запиту на {culprit} машина перестала відповідати. Сканування зупинено — вимкніть і ввімкніть запалювання.";
 	}
 
 	/// <summary>Reads every catalog row's current value, one addressed sequence at a time.</summary>
@@ -508,7 +557,7 @@ public sealed partial class OemViewModel : ObservableObject
 	/// <summary>Builds one report row, including the address the answer came back from.</summary>
 	static EcuScanRow Describe(string header, UdsResult result)
 	{
-		var request = $"{header.ToUpperInvariant()} · {FormatRequest(readDataByIdentifierService, "F190")}";
+		var request = $"{header.ToUpperInvariant()} · {FormatRequest(probeService, "92")}";
 		var raw = Summarise(result.RawText);
 
 		return result.Kind switch
@@ -517,7 +566,7 @@ public sealed partial class OemViewModel : ObservableObject
 				request,
 				EcuScanOutcome.Answered,
 				"Відповів даними",
-				$"Відповідь з {ResponseHeader(header)}: {raw}"),
+				$"Відповідь: {raw}"),
 
 			UdsResultKind.NegativeResponse => new EcuScanRow(
 				request,
@@ -537,18 +586,6 @@ public sealed partial class OemViewModel : ObservableObject
 				"Помилка зв'язку",
 				$"Запит не дійшов до шини: {raw}"),
 		};
-	}
-
-	/// <summary>A module answers from an address eight higher than the one it was asked on.</summary>
-	static string ResponseHeader(string requestHeader)
-	{
-		var trimmed = requestHeader.Trim();
-
-		// Parsed as one hex NUMBER rather than as bytes: "7E0" is three nibbles, and a byte parser
-		// would quietly drop the trailing one and answer for 7E instead.
-		return int.TryParse(trimmed, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var address)
-			? (address + 8).ToString("X3", CultureInfo.InvariantCulture)
-			: trimmed.ToUpperInvariant();
 	}
 
 	/// <summary>Collapses the adapter's multi-line answer onto one line for a list row.</summary>

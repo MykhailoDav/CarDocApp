@@ -63,14 +63,15 @@ public class OemParameterProviderTests
 		var temperature = parameters.Single(p => p.Id == "mitsubishi.7e1.2103");
 		var degradation = parameters.Single(p => p.Id == "mitsubishi.7e1.2110");
 
-		// 61 03 82 ... → 0x82 = 130 → 130 - 50 = 80 °C
-		temperature.Decoder!([0x82, 0x00]).Should().Be(80);
+		// Byte N (offset 13) of 21 03 is the temperature count. N = 33 is a reference reading
+		// published together with Car Scanner's 11.16 °C for the same count (github.com/shlyahten/CVT).
+		var reference = Convert.FromHexString("020200B4" + "EA0000FAFAF340" + "0000210000");
+		temperature.Decoder!(reference).Should().BeApproximately(11.16, 0.01);
 
-		// Bytes AC/AD of the 21 10 payload (offsets 28/29): 0x01F4 = 500
-		var payload = new byte[30];
-		payload[28] = 0x01;
-		payload[29] = 0xF4;
-		degradation.Decoder!(payload).Should().Be(500);
+		// 2110 from the Lancer X log: bytes AC/AD (offsets 28/29) are 26 07.
+		var payload = Convert.FromHexString(
+			"0000000F" + "65010000000058" + "75000000130048" + "FF000000006A36" + "E4000026070000");
+		degradation.Decoder!(payload).Should().Be(0x2607);
 	}
 
 	[Fact]

@@ -135,6 +135,10 @@ public sealed class DtcDecoderTests
 	[InlineData("P1301", true)]
 	[InlineData("C3123", true)]
 	[InlineData("B1000", true)]
+	// SAE J2012: B2, C2 and U2 are the manufacturer's too; only P2 is generic.
+	[InlineData("B223D", true)]
+	[InlineData("C2100", true)]
+	[InlineData("U2100", true)]
 	// Garbage must answer, not throw.
 	[InlineData("", false)]
 	[InlineData("P", false)]

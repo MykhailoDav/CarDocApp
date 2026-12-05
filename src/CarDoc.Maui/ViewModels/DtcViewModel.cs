@@ -423,6 +423,11 @@ public partial class DtcViewModel : ObservableObject
 		_ => "Двигун",
 	};
 
+	static string DescribeStatus(UdsDtc dtc) =>
+		dtc.TestFailedNow ? "Активна зараз."
+		: dtc.Confirmed ? "Збережена раніше, зараз не проявляється."
+		: "Очікує підтвердження.";
+
 	static string DescribeState(ObdSessionState state) => state switch
 	{
 		ObdSessionState.Connecting => "Триває підключення до адаптера...",
@@ -489,14 +494,20 @@ public partial class DtcViewModel : ObservableObject
 				.ReadExtendedDtcsAsync(headers, 0xFF, cancellationToken)
 				.ConfigureAwait(true);
 
+			var make = session.Profile?.Make;
 			foreach (var dtc in codes)
 			{
+				var knownForMake = ManufacturerDtcs.TryDescribe(make, dtc.Code, out var makeDescription);
+
+				// Red only for what is failing right now: a stored history code (U0151 left over from
+				// a dropped bus) must not look like the fault that is lighting the lamp. The status is
+				// spelled out as well, so the colour is never the only cue.
 				ExtendedCodes.Add(new DtcRow(
 					$"{dtc.FullCode}  ·  {dtc.EcuHeader}",
-					catalog.Describe(dtc.Code),
+					$"{(knownForMake ? makeDescription : catalog.Describe(dtc.Code))}\n{DescribeStatus(dtc)}",
 					DescribeSystem(DtcDecoder.SystemOf(dtc.Code)),
-					DtcDecoder.IsManufacturerSpecific(dtc.Code),
-					dtc.Confirmed || dtc.TestFailedNow));
+					DtcDecoder.IsManufacturerSpecific(dtc.Code) && !knownForMake,
+					dtc.TestFailedNow));
 			}
 
 			HasExtended = ExtendedCodes.Count > 0;

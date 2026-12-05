@@ -259,6 +259,72 @@ public class UdsClientTests
 	}
 
 	[Fact]
+	public async Task PointsTheAdapterBackAtTheBroadcastAddressAfterAnAddressedRead()
+	{
+		var connection = new FakeConnection().Script("22F190", singleFrameAnswer);
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("7E1", 0x22, vinIdentifier, CancellationToken.None);
+
+		// ATSH outlives the exchange: left on 7E1, every later 01xx poll goes to the gearbox alone
+		// and the engine's PIDs all read NO DATA.
+		var commands = connection.Sent.Select(Normalize).ToList();
+		commands.Last(static command => command.StartsWith("ATSH", StringComparison.Ordinal)).Should().Be("ATSH7DF");
+		commands.LastIndexOf("ATSH7DF").Should().BeGreaterThan(commands.IndexOf("22F190"));
+		commands[^1].Should().Be("ATCRA");
+	}
+
+	[Fact]
+	public async Task HandsFlowControlBackToTheAdapterAfterAnAddressedRead()
+	{
+		var connection = new FakeConnection().Script("22F190", singleFrameAnswer);
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("7E1", 0x22, vinIdentifier, CancellationToken.None);
+
+		// ATFCSM 1 left behind sends the flow control of every later multi-frame answer - a VIN
+		// from the engine, say - to 7E1, and the engine never sends the rest.
+		var commands = connection.Sent.Select(Normalize).ToList();
+		commands.LastIndexOf("ATFCSM0").Should().BeGreaterThan(commands.IndexOf("22F190"));
+	}
+
+	[Fact]
+	public async Task PointsTheAdapterBackAtTheBroadcastAddressEvenWhenTheCallerCancels()
+	{
+		var connection = new FakeConnection().Script("22F190", singleFrameAnswer);
+		var client = new UdsClient(connection);
+		using var cancellation = new CancellationTokenSource();
+		connection.OnCommand = command =>
+		{
+			if (string.Equals(Normalize(command), "22F190", StringComparison.Ordinal))
+			{
+				cancellation.Cancel();
+			}
+		};
+
+		Func<Task> read = () => client.ReadByIdentifierAsync("7E1", 0x22, vinIdentifier, cancellation.Token);
+
+		await read.Should().ThrowAsync<OperationCanceledException>();
+
+		var commands = connection.Sent.Select(Normalize).ToList();
+		var request = commands.IndexOf("22F190");
+		commands.Skip(request).Should().Contain("ATSH7DF").And.Contain("ATFCSM0");
+		commands[^1].Should().Be("ATCRA");
+	}
+
+	[Fact]
+	public async Task PointsA29BitReadBackAtThe29BitBroadcastAddress()
+	{
+		var connection = new FakeConnection().Script("22F190", singleFrameAnswerWithoutHeaders);
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("DA10F1", 0x22, vinIdentifier, CancellationToken.None);
+
+		var commands = connection.Sent.Select(Normalize).ToList();
+		commands.Last(static command => command.StartsWith("ATSH", StringComparison.Ordinal)).Should().Be("ATSHDB33F1");
+	}
+
+	[Fact]
 	public async Task FlowControlCanBeTurnedOffToSaveThreeRoundTrips()
 	{
 		var connection = new FakeConnection().Script("22F190", singleFrameAnswer);
@@ -280,6 +346,22 @@ public class UdsClientTests
 		result.Kind.Should().Be(UdsResultKind.Data);
 		result.Data.Should().HaveCount(17);
 		Encoding.ASCII.GetString(result.Data).Should().Be("VF1CRJL0H56000000");
+	}
+
+	[Fact]
+	public async Task ReadsFramesPrintedWithHeadersButNoSpaces()
+	{
+		// Verbatim from the Lancer X CVT through the FNIRSI adapter (ATH1 + ATS0): the header is
+		// glued to the bytes, and "10 12" declares 18 bytes, two of them the "61 03" echo.
+		var connection = new FakeConnection().Script(
+			"2103",
+			"7E91012610302021D7F\r7E921EA00000000F973\r7E9224D002C00000048");
+		var client = new UdsClient(connection);
+
+		var result = await client.ReadByIdentifierAsync("7E1", 0x21, [0x03], CancellationToken.None);
+
+		result.Kind.Should().Be(UdsResultKind.Data);
+		result.Data.Should().Equal(0x02, 0x02, 0x1D, 0x7F, 0xEA, 0x00, 0x00, 0x00, 0x00, 0xF9, 0x73, 0x4D, 0x00, 0x2C, 0x00, 0x00);
 	}
 
 	[Fact]
@@ -440,10 +522,10 @@ public class UdsClientTests
 	[Fact]
 	public async Task FallsBackToKwpWhenAModuleRefusesUdsReadDtc()
 	{
-		// Mitsubishi modules of this era speak KWP2000: 19 02 is refused, 18 02 FF 00 answers.
+		// Mitsubishi modules of this era speak KWP2000: 19 02 is refused, 18 00 FF 00 answers.
 		var connection = new FakeConnection()
 			.Script("1902FF", "7F 19 11")
-			.Script("1802FF00", "58 01 A2 3D 60");
+			.Script("1800FF00", "58 01 A2 3D 60");
 		var client = new UdsClient(connection);
 
 		var codes = await client.ReadExtendedDtcsAsync(["7B0"], 0xFF, CancellationToken.None);
@@ -454,29 +536,63 @@ public class UdsClientTests
 	}
 
 	[Fact]
-	public async Task DoesNotAskKwpWhenNothingLivesAtTheAddress()
+	public async Task AsksKwpWhenAModuleIgnoresUdsReadDtc()
 	{
-		var connection = new FakeConnection();
+		// Silence on 19 02 is not proof of an empty address: a filter left behind once hid 7E0 and
+		// 7E1 on the Lancer X that way, so KWP is asked as well.
+		var connection = new FakeConnection().Script("1800FF00", "58 01 A2 3D 60");
 		var client = new UdsClient(connection);
 
-		await client.ReadExtendedDtcsAsync(["7B0"], 0xFF, CancellationToken.None);
+		var codes = await client.ReadExtendedDtcsAsync(["7B0"], 0xFF, CancellationToken.None);
 
-		connection.Sent.Select(Normalize).Should().NotContain("1802FF00");
+		codes.Should().ContainSingle().Which.Code.Should().Be("B223D");
 	}
 
 	[Fact]
-	public async Task FiltersForTheAnswerOfAModuleOutsideTheObdRange()
+	public async Task ReadsKwpDtcsInsideTheMitsubishiDiagnosticSession()
 	{
-		// The adapter only listens to 7E8..7EF by default, so 7B0's answer on 7B8 needs ATCRA.
-		var connection = new FakeConnection().Script("22F190", "7F 22 11");
+		// The Lancer X log: 7E0 refuses 19 02 with 7F 19 80 and 18 02 FF 00 with 7F 18 12 (bad
+		// format). Mitsubishi tools open session 10 92, ask 18 00 FF 00 and hand back with 10 81.
+		var connection = new FakeConnection()
+			.Script("1902FF", "7E8037F1980")
+			.Script("1802FF00", "7E8037F1812")
+			.Script("1800FF00", "7E80558010443E0");
 		var client = new UdsClient(connection);
 
-		await client.ReadByIdentifierAsync("7B0", 0x22, vinIdentifier, CancellationToken.None);
+		var codes = await client.ReadExtendedDtcsAsync(["7E0"], 0xFF, CancellationToken.None);
+
+		codes.Should().ContainSingle().Which.Code.Should().Be("P0443");
+		connection.Sent.Select(Normalize).Should().ContainInOrder("1092", "1800FF00", "1081");
+	}
+
+	[Fact]
+	public async Task HearsEvery7xxAnswerOfAModuleOutsideTheObdRange()
+	{
+		// The adapter only listens to 7E8..7EF by default, and a Mitsubishi body module is not
+		// known to answer on request + 8, so the filter opens to the whole 7xx range.
+		var connection = new FakeConnection().Script("2101", "7F 21 11");
+		var client = new UdsClient(connection);
+
+		await client.ReadByIdentifierAsync("7B0", 0x21, [0x01], CancellationToken.None);
 
 		var commands = connection.Sent.Select(Normalize).ToList();
-		commands.Should().Contain("ATCRA7B8");
-		commands.IndexOf("ATCRA7B8").Should().BeLessThan(commands.IndexOf("22F190"));
+		commands.Should().ContainInOrder("ATCF700", "ATCM700", "2101");
 		commands[^1].Should().Be("ATCRA");
+	}
+
+	[Fact]
+	public async Task HearsAMitsubishiBodyModuleOnItsOwnAnswerAddress()
+	{
+		// Mitsubishi body modules answer far from their request id: the SRS is asked on 6E0 and
+		// answers on 51C, which neither request + 8 nor the 7xx filter would let through.
+		var connection = new FakeConnection().Script("1092", "51C025092");
+		var client = new UdsClient(connection);
+
+		var result = await client.ReadByIdentifierAsync("6E0", 0x10, [0x92], CancellationToken.None);
+
+		result.IsSuccess.Should().BeTrue();
+		connection.Sent.Select(Normalize).Should().ContainInOrder("ATSH6E0", "ATCRA51C", "1092");
+		connection.Sent.Select(Normalize).Should().NotContain("ATCF700");
 	}
 
 	[Fact]

@@ -109,8 +109,22 @@ public class UdsDtcDecoderTests
 		codes.Should().ContainSingle();
 		codes[0].Code.Should().Be("B223D");
 		codes[0].FullCode.Should().Be("B223D");
-		codes[0].Status.Should().Be(0x60);
 		codes[0].EcuHeader.Should().Be("7B0");
+	}
+
+	// The Lancer X answers: P0443 E0 (MIL on), B223D 60 (present), U0151 20 (stored, gone now).
+	// KWP's storage state lives in bits 6-5; UdsDtc speaks ISO 14229, so it is translated.
+	[Theory]
+	[InlineData(0xE0, true, true)]
+	[InlineData(0x60, true, true)]
+	[InlineData(0x20, false, true)]
+	[InlineData(0x40, false, false)]
+	public void DecodeKwp_TranslatesTheStatusToIso14229(byte kwpStatus, bool failingNow, bool confirmed)
+	{
+		var dtc = DtcDecoder.DecodeKwp([0x01, 0xC1, 0x51, kwpStatus], "620").Single();
+
+		dtc.TestFailedNow.Should().Be(failingNow);
+		dtc.Confirmed.Should().Be(confirmed);
 	}
 
 	[Fact]

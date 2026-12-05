@@ -137,7 +137,8 @@ public static class DtcDecoder
 	/// </summary>
 	/// <remarks>
 	/// Pre-UDS Mitsubishi modules (SRS, ABS, the CVT) refuse 0x19 and answer this instead. The
-	/// status byte is KWP's, not ISO 14229's, so it is kept raw and FailureType is always 0.
+	/// status byte is translated to ISO 14229, so <see cref="UdsDtc"/> reads the same for both;
+	/// FailureType is always 0.
 	/// </remarks>
 	public static IReadOnlyList<UdsDtc> DecodeKwp(byte[] payload, string ecuHeader)
 	{
@@ -154,11 +155,23 @@ public static class DtcDecoder
 				continue;
 			}
 
-			codes.Add(new UdsDtc(Decode(payload[i], payload[i + 1]), 0, payload[i + 2], ecuHeader));
+			codes.Add(new UdsDtc(Decode(payload[i], payload[i + 1]), 0, KwpToUdsStatus(payload[i + 2]), ecuHeader));
 		}
 
 		return codes;
 	}
+
+	/// <summary>
+	/// ISO 14230-3 status: bits 6-5 are the storage state (11 present now, 01 stored but not
+	/// present, 10 maturing) and bit 7 the warning lamp, which is bit 7 in ISO 14229 as well.
+	/// </summary>
+	static byte KwpToUdsStatus(byte kwp) => (byte)((kwp & 0x80) | (((kwp >> 5) & 0x03) switch
+	{
+		0b11 => 0x09, // testFailed + confirmedDTC
+		0b01 => 0x08, // confirmedDTC
+		0b10 => 0x04, // pendingDTC
+		_ => 0x00,
+	}));
 
 	public static DtcSystem SystemOf(string code) => LetterOf(code) switch
 	{
@@ -170,16 +183,18 @@ public static class DtcDecoder
 
 	/// <summary>
 	/// True when only the manufacturer knows what the code means, i.e. when the first digit is
-	/// 1 or 3 (P1234, P3123).
+	/// 1 or 3 (P1234, P3123), or 2 outside the powertrain (B223D).
 	/// </summary>
 	/// <remarks>
 	/// Digit 0 and digit 2 are the SAE/ISO generic ranges - P2xxx looks unusual but is generic, so
-	/// treating it as manufacturer specific would hide descriptions we actually have.
+	/// treating it as manufacturer specific would hide descriptions we actually have. Not so for
+	/// B, C and U: SAE J2012 gives their digit 2 to the manufacturer (B223D is Mitsubishi's).
 	/// </remarks>
 	public static bool IsManufacturerSpecific(string code)
 	{
 		var text = code?.Trim();
-		return text is { Length: >= 2 } && text[1] is '1' or '3';
+		return text is { Length: >= 2 }
+			&& (text[1] is '1' or '3' || (text[1] == '2' && char.ToUpperInvariant(text[0]) is 'B' or 'C' or 'U'));
 	}
 
 	/// <summary>

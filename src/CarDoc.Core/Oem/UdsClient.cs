@@ -105,12 +105,13 @@ public sealed class UdsClient : IUdsClient
 		var request = BuildRequestCommand(service, pid);
 
 		// The builder owns the ATSH/ATCRA framing and already appends the trailing bare ATCRA.
-		var sequence = Elm327Initializer.BuildAddressedSequence(header, BuildCommands(header, request));
+		var restore = BuildRestoreCommands(header);
+		var sequence = Elm327Initializer.BuildAddressedSequence(header, [.. BuildCommands(header, request), .. restore]);
 
 		// Not an async method: the body below is what runs inside the gate, and wrapping it in a
 		// second state machine here would only hide where the exclusive region begins and ends.
 		return connection.RunExclusiveAsync(
-			(exchange, token) => RunSequenceAsync(exchange, sequence, header, service, pid, request, token),
+			(exchange, token) => RunSequenceAsync(exchange, sequence, restore, header, service, pid, request, token),
 			cancellationToken);
 	}
 
@@ -230,6 +231,13 @@ public sealed class UdsClient : IUdsClient
 			if (tokens.Length == 1 && tokens[0].Length == 3 && IsHex(tokens[0]))
 			{
 				continue;
+			}
+
+			// ATH1 + ATS0 glue the 11 bit header to byte aligned data ("7E91012610302021D7F"): the
+			// three header nibbles are what make the digit count odd.
+			if (tokens.Length == 1 && tokens[0].Length >= 5 && tokens[0].Length % 2 == 1 && IsHex(tokens[0]))
+			{
+				tokens = [tokens[0][..3], tokens[0][3..]];
 			}
 
 			string? frameHeader = null;
@@ -448,13 +456,44 @@ public sealed class UdsClient : IUdsClient
 	static string Normalize(string command) =>
 		string.Concat(command.Where(static character => !char.IsWhiteSpace(character))).ToUpperInvariant();
 
+	/// <summary>
+	/// Request id to answer id for modules that answer neither on request + 8 nor inside 7xx.
+	/// </summary>
+	/// <remarks>
+	/// Mitsubishi body modules, from github.com/edgarsenrarocha/MPS-Android. The Lancer X answers
+	/// nothing in 700..7F7 except the engine and CVT, yet its SRS logs CAN timeouts (U0141), so it
+	/// is on CAN somewhere: these pairs are the best known guess.
+	/// </remarks>
+	public static IReadOnlyDictionary<string, string> KnownResponseHeaders { get; } =
+		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+		{
+			["610"] = "611", // electric parking brake
+			["620"] = "504", // ETACS
+			["622"] = "484", // steering angle sensor
+			["688"] = "511", // air conditioning
+			["6A0"] = "514", // instrument cluster
+			["6E0"] = "51C", // SRS airbag
+			["790"] = "532", // multimedia
+			["7A8"] = "535", // audio
+		};
+
 	List<string> BuildCommands(string header, string request)
 	{
 		var commands = new List<string>(5);
 
 		// The adapter only hears 7E8..7EF by default; any other module's answer needs a filter.
 		// The finally in RunSequenceAsync clears it again with a bare ATCRA.
-		if (!IsObdRange(header) && TryGetResponseHeader(header, out var answering))
+		if (KnownResponseHeaders.TryGetValue(header, out var known))
+		{
+			commands.Add($"ATCRA {known}");
+		}
+		else if (header.Length == 3 && !IsObdRange(header))
+		{
+			// Mitsubishi body modules are not known to answer on request + 8, so hear every 7xx id.
+			// Should the bare ATCRA not reset it, 7E8..7EF still pass and the engine stays visible.
+			commands.AddRange(["ATCF 700", "ATCM 700"]);
+		}
+		else if (!IsObdRange(header) && TryGetResponseHeader(header, out var answering))
 		{
 			commands.Add($"ATCRA {answering}");
 		}
@@ -473,6 +512,22 @@ public sealed class UdsClient : IUdsClient
 	}
 
 	/// <summary>
+	/// Undoes what the addressed exchange changed on the adapter, apart from the receive filter.
+	/// </summary>
+	/// <remarks>
+	/// ATSH and a user flow control mode outlive the exchange. Left on 7E1, every later standard
+	/// request goes to that one module (the engine's PIDs all read NO DATA), and the flow control of
+	/// every later multi-frame answer goes there too. 7DF and DB33F1 are the functional broadcast
+	/// addresses the adapter starts with after ATZ, for 11-bit and 29-bit CAN.
+	/// </remarks>
+	List<string> BuildRestoreCommands(string header)
+	{
+		List<string> commands = UseFlowControl ? ["ATFCSM 0"] : [];
+		commands.Add(header.Length <= 3 ? "ATSH 7DF" : "ATSH DB33F1");
+		return commands;
+	}
+
+	/// <summary>
 	/// The addressed exchange itself, running inside the connection's exclusive region.
 	/// </summary>
 	/// <remarks>
@@ -485,6 +540,7 @@ public sealed class UdsClient : IUdsClient
 	static async Task<UdsResult> RunSequenceAsync(
 		IObdExchange exchange,
 		IReadOnlyList<string> sequence,
+		IReadOnlyList<string> restore,
 		string header,
 		byte service,
 		byte[] pid,
@@ -523,9 +579,11 @@ public sealed class UdsClient : IUdsClient
 			// The whole point of this try/finally: a half finished exchange must not leave a
 			// receive filter behind, or every later standard PID read silently returns NO DATA.
 			// It runs on the cancellation path too, which is exactly when it matters most.
+			// The header and flow control are restored on the same path: the closing bare ATCRA
+			// is the last command of the sequence, so if it went out, so did they.
 			if (!filterCleared)
 			{
-				await ClearReceiveFilterAsync(exchange).ConfigureAwait(false);
+				await RestoreAdapterAsync(exchange, restore).ConfigureAwait(false);
 			}
 		}
 
@@ -539,12 +597,17 @@ public sealed class UdsClient : IUdsClient
 			: Interpret(reply, header, service, pid);
 	}
 
-	static async Task ClearReceiveFilterAsync(IObdExchange exchange)
+	static async Task RestoreAdapterAsync(IObdExchange exchange, IReadOnlyList<string> restore)
 	{
 		try
 		{
-			// CancellationToken.None on purpose: the filter MUST be cleared even when the caller
+			// CancellationToken.None on purpose: the adapter MUST be restored even when the caller
 			// cancelled, otherwise the next standard PID read is the one that pays for it.
+			foreach (var command in restore)
+			{
+				await exchange.SendRawAsync(command, CancellationToken.None).ConfigureAwait(false);
+			}
+
 			await exchange.SendRawAsync(clearReceiveFilterCommand, CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (Exception)
@@ -587,10 +650,18 @@ public sealed class UdsClient : IUdsClient
 			// one unlucky address must not hide the codes the next one is holding.
 			var decoded = result.IsSuccess ? DtcDecoder.DecodeUds(result.Data, header) : [];
 
-			// A refusal proves a module is there; pre-UDS ones (Mitsubishi SRS, ABS) speak KWP2000.
-			if (result.Kind == UdsResultKind.NegativeResponse)
+			// Pre-UDS modules (Mitsubishi SRS, ABS) speak KWP2000. Silence gets the KWP question too:
+			// it is not proof of an empty address.
+			if (result.Kind is UdsResultKind.NegativeResponse or UdsResultKind.NoData)
 			{
+				// Mitsubishi's own order (github.com/edgarsenrarocha/MPS-Android): extended session
+				// 10 92, then 18 00 FF 00. 10 81 hands 7E0..7E7 back to the default session, outside
+				// of which they ignore OBD-II requests.
+				await ReadByIdentifierAsync(header, startSessionService, [mitsubishiExtendedSession], cancellationToken)
+					.ConfigureAwait(false);
 				var kwp = await ReadByIdentifierAsync(header, kwpReadDtcByStatusService, kwpAllDtcs, cancellationToken)
+					.ConfigureAwait(false);
+				await ReadByIdentifierAsync(header, startSessionService, [kwpDefaultSession], cancellationToken)
 					.ConfigureAwait(false);
 				if (kwp.IsSuccess)
 				{
@@ -623,7 +694,17 @@ public sealed class UdsClient : IUdsClient
 	/// <summary>ISO 14230 readDiagnosticTroubleCodesByStatus.</summary>
 	const byte kwpReadDtcByStatusService = 0x18;
 
-	/// <summary>02 FF 00: every identified code, in every group.</summary>
-	static readonly byte[] kwpAllDtcs = [0x02, 0xFF, 0x00];
+	/// <summary>00 FF 00: status 00, every group.</summary>
+	/// <remarks>Not 02 FF 00: the Lancer X engine and CVT refuse that with 7F 18 12.</remarks>
+	static readonly byte[] kwpAllDtcs = [0x00, 0xFF, 0x00];
+
+	/// <summary>ISO 14230 / ISO 14229 startDiagnosticSession.</summary>
+	const byte startSessionService = 0x10;
+
+	/// <summary>The Mitsubishi extended diagnostic session.</summary>
+	const byte mitsubishiExtendedSession = 0x92;
+
+	/// <summary>KWP2000 default session.</summary>
+	const byte kwpDefaultSession = 0x81;
 
 }

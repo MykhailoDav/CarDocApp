@@ -59,6 +59,9 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 	/// </remarks>
 	static readonly TimeSpan insecureRetryDelay = TimeSpan.FromMilliseconds(300);
 
+	/// <summary>logcat tag of the adapter trace: <c>adb logcat -s CarDoc</c>.</summary>
+	const string traceTag = "CarDoc";
+
 	/// <summary>How long a disconnect waits for the read loop to notice the closed socket.</summary>
 	static readonly TimeSpan readerShutdownTimeout = TimeSpan.FromSeconds(2);
 
@@ -353,6 +356,9 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 			var answer = await ReadUntilPromptAsync(channel.Reader, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
+			// Release builds strip Debug.WriteLine; this is the only adapter trace a field test leaves.
+			Android.Util.Log.Info(traceTag, $"{command.Trim()} -> {answer.Trim().ReplaceLineEndings(" | ")}");
+
 			// The prompt arrived and was consumed: everything the adapter had to say is now ours and
 			// the channel is empty again. This is the ONLY place the link counts as in step.
 			linkDesynchronised = false;
@@ -369,6 +375,11 @@ public sealed class ClassicBluetoothTransport : IObdTransport, IDisposable, IAsy
 			}
 
 			return answer;
+		}
+		catch (Exception ex)
+		{
+			Android.Util.Log.Warn(traceTag, $"{command.Trim()} !! {ex.GetType().Name}: {ex.Message}");
+			throw;
 		}
 		finally
 		{

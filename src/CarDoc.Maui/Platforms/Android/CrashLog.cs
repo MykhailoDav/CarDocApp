@@ -106,6 +106,8 @@ public static class CrashLog
 			return;
 		}
 
+		Android.Util.Log.Error("CarDoc", $"{source}: {exception}");
+
 		try
 		{
 			var entry = new StringBuilder()

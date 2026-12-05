@@ -1238,6 +1238,8 @@ public sealed class ObdSession : IObdSession, IDisposable
 			return;
 		}
 
+		// The reconnect reason (dropped socket vs. silent car) only ever lives in this message.
+		Android.Util.Log.Info("CarDoc", $"session {previous} -> {next}: {message}");
 		StateChanged?.Invoke(this, next);
 	}
 }
