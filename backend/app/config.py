@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .catalog import DEFAULT_CATALOG_PATH
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 

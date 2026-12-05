@@ -10,7 +10,7 @@
 ## Де виконується
 
 На backend. Застосунок не знає ні моделі, ні ключа. Модель: Gemini (`GEMINI_MODEL`,
-за замовчуванням `gemini-3.8-flash`), REST `models/{model}:generateContent`,
+за замовчуванням `gemini-3.5-flash-lite`, див. ADR-21), REST `models/{model}:generateContent`,
 `temperature=0.2`, `maxOutputTokens=4096`, `responseMimeType=application/json`,
 `responseJsonSchema` = `RESPONSE_SCHEMA`. Залежності: `fastapi`, `uvicorn[standard]`, `httpx`
 (версії в `backend/requirements.txt`), без SDK Google.

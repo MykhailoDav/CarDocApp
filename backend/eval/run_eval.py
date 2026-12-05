@@ -3,6 +3,7 @@
     python eval/run_eval.py                               # grounded version (lab 6), all cases
     python eval/run_eval.py --baseline                    # use_catalog=false: lab 2-3 behaviour
     python eval/run_eval.py --url http://192.168.0.10:8000
+    python eval/run_eval.py --pause 7                     # stay under the free-tier requests/minute
 
 The automatic checks cover what can be checked mechanically (HTTP code, status, normalised code,
 grounding flags, structure). Whether the explanation is CORRECT is judged by a person against the
@@ -70,6 +71,12 @@ def main() -> None:
     parser.add_argument("--baseline", action="store_true", help="send use_catalog=false (lab 2-3 behaviour)")
     parser.add_argument("--only-baseline", action="store_true", help="run only the 5 lab 2 cases")
     parser.add_argument("--timeout", type=float, default=40)
+    parser.add_argument(
+        "--pause",
+        type=float,
+        default=0,
+        help="seconds between requests; the Gemini free tier answers 429 above its per-minute limit",
+    )
     args = parser.parse_args()
 
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))["cases"]
@@ -79,7 +86,9 @@ def main() -> None:
     health = json.loads(urllib.request.urlopen(f"{args.url}/health", timeout=10).read())
     variant = "baseline" if args.baseline else "grounded"
     rows = []
-    for case in cases:
+    for index, case in enumerate(cases):
+        if index and args.pause:
+            time.sleep(args.pause)
         payload = dict(case["request"])
         if args.baseline:
             payload["use_catalog"] = False

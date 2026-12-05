@@ -6,7 +6,7 @@
 ## GET /health
 
 ```json
-{ "status": "ok", "version": "0.2.0", "ai_configured": true, "model": "gemini-3.8-flash", "catalog_entries": 708 }
+{ "status": "ok", "version": "0.2.0", "ai_configured": true, "model": "gemini-3.5-flash-lite", "catalog_entries": 708 }
 ```
 
 `ai_configured: false` означає, що backend запущено без `GEMINI_API_KEY`.
