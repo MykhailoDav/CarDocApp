@@ -1,33 +1,25 @@
-using System.Text.Json;
+using CarDoc.Core.Explanations;
 using SQLite;
 
 namespace CarDoc.Services;
 
-/// <summary>One saved AI explanation as the history list and the details screen need it.</summary>
-/// <param name="Id">Local id, assigned by SQLite.</param>
-/// <param name="CreatedAt">When the answer arrived, UTC.</param>
-/// <param name="Explanation">The answer exactly as the backend sent it.</param>
-public sealed record ExplanationHistoryItem(int Id, DateTimeOffset CreatedAt, DtcExplanationDto Explanation);
-
 /// <summary>
-/// Local history of AI explanations, in the app's one SQLite file.
+/// <see cref="IExplanationHistory"/> over the app's one SQLite file.
 /// </summary>
 /// <remarks>
-/// Only SUCCESSFUL answers ever get here: the view model calls <see cref="AddAsync"/> after the
-/// backend answered 200 and the payload passed validation. Errors, timeouts and half answers are
-/// never stored, so nothing in the history can look like a result that was not one.
-/// Rows are append-only. Asking about the same code again creates a NEW row instead of replacing
-/// the old one: a stored explanation is a historical record and must not change behind the
-/// user's back.
+/// A thin mapper and nothing more: what may be stored (only successful, non-demo answers) is
+/// decided by <see cref="ExplainDtcUseCase"/>, and how an explanation becomes text by
+/// <see cref="ExplanationStorageFormat"/>. Rows are append-only; asking about the same code again
+/// creates a new row and never rewrites an old one.
 /// </remarks>
-public sealed class ExplanationHistoryStore
+public sealed class SqliteExplanationHistory : IExplanationHistory
 {
 	const string doneStatus = "done";
 
 	readonly CarDocDatabase database;
 	readonly TimeProvider timeProvider;
 
-	public ExplanationHistoryStore(CarDocDatabase database, TimeProvider timeProvider)
+	public SqliteExplanationHistory(CarDocDatabase database, TimeProvider timeProvider)
 	{
 		ArgumentNullException.ThrowIfNull(database);
 		ArgumentNullException.ThrowIfNull(timeProvider);
@@ -36,8 +28,7 @@ public sealed class ExplanationHistoryStore
 		this.timeProvider = timeProvider;
 	}
 
-	/// <summary>Stores one successful explanation and returns its local id.</summary>
-	public async Task<int> AddAsync(DtcExplanationDto explanation, CancellationToken cancellationToken)
+	public async Task<int> AddAsync(DtcExplanation explanation, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(explanation);
 
@@ -46,10 +37,10 @@ public sealed class ExplanationHistoryStore
 			CreatedAtTicks = SqliteConversions.ToTicks(timeProvider.GetUtcNow()),
 			Code = explanation.Code,
 			VehicleLabel = explanation.VehicleLabel,
-			Severity = explanation.Severity,
+			Severity = explanation.Severity.ToString().ToLowerInvariant(),
 			Title = explanation.Title,
 			Status = doneStatus,
-			PayloadJson = JsonSerializer.Serialize(explanation, BackendJson.Default.DtcExplanationDto),
+			PayloadJson = ExplanationStorageFormat.Serialize(explanation),
 		};
 
 		var connection = await database.GetConnectionAsync(cancellationToken).ConfigureAwait(false);
@@ -57,8 +48,7 @@ public sealed class ExplanationHistoryStore
 		return row.Id;
 	}
 
-	/// <summary>Every stored explanation, newest first.</summary>
-	public async Task<IReadOnlyList<ExplanationHistoryItem>> GetAllAsync(CancellationToken cancellationToken)
+	public async Task<IReadOnlyList<ExplanationHistoryEntry>> GetAllAsync(CancellationToken cancellationToken)
 	{
 		var connection = await database.GetConnectionAsync(cancellationToken).ConfigureAwait(false);
 		var rows = await connection.Table<ExplanationRow>()
@@ -67,24 +57,23 @@ public sealed class ExplanationHistoryStore
 			.ToListAsync()
 			.ConfigureAwait(false);
 
-		var items = new List<ExplanationHistoryItem>(rows.Count);
+		var entries = new List<ExplanationHistoryEntry>(rows.Count);
 		foreach (var row in rows)
 		{
-			if (ToItem(row) is { } item)
+			if (ToEntry(row) is { } entry)
 			{
-				items.Add(item);
+				entries.Add(entry);
 			}
 		}
 
-		return items;
+		return entries;
 	}
 
-	/// <summary>One explanation by id, or null when it was deleted or cannot be read.</summary>
-	public async Task<ExplanationHistoryItem?> GetAsync(int id, CancellationToken cancellationToken)
+	public async Task<ExplanationHistoryEntry?> GetAsync(int id, CancellationToken cancellationToken)
 	{
 		var connection = await database.GetConnectionAsync(cancellationToken).ConfigureAwait(false);
 		var row = await connection.FindAsync<ExplanationRow>(id).ConfigureAwait(false);
-		return row is null ? null : ToItem(row);
+		return row is null ? null : ToEntry(row);
 	}
 
 	public async Task DeleteAsync(int id, CancellationToken cancellationToken)
@@ -100,19 +89,12 @@ public sealed class ExplanationHistoryStore
 	}
 
 	/// <summary>A row whose payload no longer parses is skipped, not shown half empty.</summary>
-	static ExplanationHistoryItem? ToItem(ExplanationRow row)
+	static ExplanationHistoryEntry? ToEntry(ExplanationRow row)
 	{
-		try
-		{
-			var explanation = JsonSerializer.Deserialize(row.PayloadJson, BackendJson.Default.DtcExplanationDto);
-			return explanation is null
-				? null
-				: new ExplanationHistoryItem(row.Id, SqliteConversions.FromTicks(row.CreatedAtTicks), explanation);
-		}
-		catch (JsonException)
-		{
-			return null;
-		}
+		var explanation = ExplanationStorageFormat.Deserialize(row.PayloadJson);
+		return explanation is null
+			? null
+			: new ExplanationHistoryEntry(row.Id, SqliteConversions.FromTicks(row.CreatedAtTicks), explanation);
 	}
 }
 

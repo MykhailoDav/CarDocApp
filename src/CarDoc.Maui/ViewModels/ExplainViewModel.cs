@@ -1,4 +1,5 @@
 using System.Globalization;
+using CarDoc.Core.Explanations;
 using CarDoc.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,46 +10,101 @@ namespace CarDoc.ViewModels;
 /// The AI explanation screen: one trouble code in, a plain-language explanation out.
 /// </summary>
 /// <remarks>
-/// Four visible states, and exactly one of them at a time: idle (nothing asked yet), loading,
-/// success and error. A retry is the same command as the first attempt, so a failed request never
-/// needs the app to be restarted, and the code the user typed survives the failure.
+/// After the lab 5 refactoring this class only turns user actions into a call to
+/// <see cref="ExplainDtcUseCase"/> and the outcome into one <see cref="ExplainUiState"/>. It no
+/// longer knows about HTTP, JSON, the backend's error codes or the history store: validation and
+/// saving live in the use case, transport and error categories in the repository.
 /// </remarks>
 public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 {
-	readonly DtcExplainApiClient api;
+	readonly ExplainDtcUseCase explainUseCase;
 	readonly BackendSettings backendSettings;
 	readonly IObdSession session;
-	readonly ExplanationHistoryStore history;
 	readonly INavigationService navigation;
 
 	public ExplainViewModel(
-		DtcExplainApiClient api,
+		ExplainDtcUseCase explainUseCase,
 		BackendSettings backendSettings,
 		IObdSession session,
-		ExplanationHistoryStore history,
 		INavigationService navigation)
 	{
-		ArgumentNullException.ThrowIfNull(api);
+		ArgumentNullException.ThrowIfNull(explainUseCase);
 		ArgumentNullException.ThrowIfNull(backendSettings);
 		ArgumentNullException.ThrowIfNull(session);
-		ArgumentNullException.ThrowIfNull(history);
 		ArgumentNullException.ThrowIfNull(navigation);
 
-		this.api = api;
+		this.explainUseCase = explainUseCase;
 		this.backendSettings = backendSettings;
 		this.session = session;
-		this.history = history;
 		this.navigation = navigation;
-		SavedMessage = string.Empty;
 
 		Code = string.Empty;
 		ErrorMessage = string.Empty;
+		SavedMessage = string.Empty;
+		VehicleText = string.Empty;
 		BackendUrl = backendSettings.BaseUrl;
 		BackendUrlMessage = string.Empty;
-		VehicleText = string.Empty;
 		UseVehicle = true;
+		UseDemoAnswers = backendSettings.UseFakeExplanations;
 		RefreshVehicle();
 	}
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(IsIdle))]
+	[NotifyPropertyChangedFor(nameof(IsLoading))]
+	[NotifyPropertyChangedFor(nameof(HasResult))]
+	[NotifyPropertyChangedFor(nameof(HasError))]
+	[NotifyCanExecuteChangedFor(nameof(ExplainCommand))]
+	[NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+	public partial ExplainUiState State { get; set; }
+
+	public bool IsIdle => State == ExplainUiState.Idle;
+
+	public bool IsLoading => State == ExplainUiState.Loading;
+
+	public bool HasResult => State == ExplainUiState.Success;
+
+	public bool HasError => State == ExplainUiState.Error;
+
+	/// <summary>The code as typed or handed over from the fault list. Survives every failure.</summary>
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(ExplainCommand))]
+	public partial string Code { get; set; }
+
+	[ObservableProperty]
+	public partial string ErrorMessage { get; set; }
+
+	/// <summary>False for bad input: retrying the same code cannot help, the user has to fix it.</summary>
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+	public partial bool CanRetry { get; set; }
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(SeverityText))]
+	[NotifyPropertyChangedFor(nameof(DriveAdviceText))]
+	[NotifyPropertyChangedFor(nameof(MetaText))]
+	[NotifyPropertyChangedFor(nameof(ResultVehicleText))]
+	[NotifyPropertyChangedFor(nameof(HasResultVehicle))]
+	[NotifyPropertyChangedFor(nameof(IsDemoResult))]
+	public partial DtcExplanation? Result { get; set; }
+
+	public string SeverityText => ExplanationText.SeverityText(Result?.Severity);
+
+	public string DriveAdviceText => ExplanationText.DriveAdviceText(Result?.DriveAdvice);
+
+	public string ResultVehicleText => ExplanationText.VehicleText(Result?.VehicleLabel);
+
+	public bool HasResultVehicle => ResultVehicleText.Length > 0;
+
+	public bool IsDemoResult => Result?.IsDemo ?? false;
+
+	public string MetaText => Result is null
+		? string.Empty
+		: $"{Result.Model} · {Result.LatencyMs} мс · запит {Result.RequestId}";
+
+	/// <summary>Whether the last answer made it into the local history, and if not, why.</summary>
+	[ObservableProperty]
+	public partial string SavedMessage { get; set; }
 
 	/// <summary>"Renault Grand Espace 2010" when the session knows the car, empty otherwise.</summary>
 	[ObservableProperty]
@@ -61,60 +117,17 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	[ObservableProperty]
 	public partial bool UseVehicle { get; set; }
 
-	/// <summary>The car the explanation was given for, as the backend echoed it back.</summary>
-	public string ResultVehicleText => Result?.VehicleLabel is { Length: > 0 } label ? $"Для: {label}" : string.Empty;
-
-	public bool HasResultVehicle => ResultVehicleText.Length > 0;
-
-	/// <summary>The code being explained, as typed or as handed over from the fault list.</summary>
-	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(ExplainCommand))]
-	public partial string Code { get; set; }
-
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(IsIdle))]
-	[NotifyCanExecuteChangedFor(nameof(ExplainCommand))]
-	public partial bool IsLoading { get; set; }
-
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(HasError))]
-	[NotifyPropertyChangedFor(nameof(IsIdle))]
-	public partial string ErrorMessage { get; set; }
-
-	public bool HasError => ErrorMessage.Length > 0;
-
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(HasResult))]
-	[NotifyPropertyChangedFor(nameof(IsIdle))]
-	[NotifyPropertyChangedFor(nameof(SeverityText))]
-	[NotifyPropertyChangedFor(nameof(DriveAdviceText))]
-	[NotifyPropertyChangedFor(nameof(MetaText))]
-	[NotifyPropertyChangedFor(nameof(ResultVehicleText))]
-	[NotifyPropertyChangedFor(nameof(HasResultVehicle))]
-	public partial DtcExplanationDto? Result { get; set; }
-
-	public bool HasResult => Result is not null;
-
-	/// <summary>Nothing has been asked yet: the hint card is shown.</summary>
-	public bool IsIdle => !IsLoading && !HasResult && !HasError;
-
-	public string SeverityText => ExplanationText.Severity(Result?.Severity);
-
-	public string DriveAdviceText => ExplanationText.DriveAdvice(Result?.DriveAdvice);
-
-	/// <summary>Whether the last answer made it into the local history.</summary>
-	[ObservableProperty]
-	public partial string SavedMessage { get; set; }
-
-	public string MetaText => Result is null
-		? string.Empty
-		: $"{Result.Model} · {Result.LatencyMs} мс · запит {Result.RequestId}";
-
 	[ObservableProperty]
 	public partial string BackendUrl { get; set; }
 
 	[ObservableProperty]
 	public partial string BackendUrlMessage { get; set; }
+
+	/// <summary>Debug switch: canned answers from the fake repository instead of the backend.</summary>
+	[ObservableProperty]
+	public partial bool UseDemoAnswers { get; set; }
+
+	partial void OnUseDemoAnswersChanged(bool value) => backendSettings.UseFakeExplanations = value;
 
 	/// <summary>Shell hands over ?code=P0401 when the screen is opened from the fault list.</summary>
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -126,83 +139,31 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 			Code = code;
 			Result = null;
 			ErrorMessage = string.Empty;
+			State = ExplainUiState.Idle;
 		}
 	}
-
-	[RelayCommand(CanExecute = nameof(CanExplain))]
-	async Task ExplainAsync(CancellationToken cancellationToken)
-	{
-		var code = Code.Trim();
-		if (code.Length == 0)
-		{
-			ErrorMessage = "Введіть код помилки, наприклад P0401.";
-			return;
-		}
-
-		ErrorMessage = string.Empty;
-		SavedMessage = string.Empty;
-		Result = null;
-		IsLoading = true;
-		try
-		{
-			var answer = await api.ExplainAsync(code, BuildVehicleContext(), cancellationToken);
-			Result = answer;
-
-			// Only a successful, validated answer is stored. Every failure above skips this line.
-			try
-			{
-				await history.AddAsync(answer, cancellationToken);
-				SavedMessage = "Збережено в історію.";
-			}
-			catch (Exception exception) when (exception is not OperationCanceledException)
-			{
-				// The answer is on screen either way; a full disk must not turn it into an error.
-				SavedMessage = "Не вдалося зберегти в історію.";
-			}
-		}
-		catch (OperationCanceledException)
-		{
-			// The page was left while the request was in flight. Nothing to show.
-		}
-		catch (BackendException exception)
-		{
-			ErrorMessage = exception.Message;
-		}
-		catch (Exception)
-		{
-			ErrorMessage = "Сталася неочікувана помилка. Спробуйте ще раз.";
-		}
-		finally
-		{
-			IsLoading = false;
-		}
-	}
-
-	bool CanExplain() => !IsLoading && !string.IsNullOrWhiteSpace(Code);
 
 	/// <summary>Called from the page's OnAppearing: the car may have been identified meanwhile.</summary>
 	public void OnAppearing() => RefreshVehicle();
 
-	void RefreshVehicle()
+	/// <summary>Called from the page's OnDisappearing: a request must not outlive its screen.</summary>
+	public void OnDisappearing()
 	{
-		var profile = session.Profile;
-		var parts = new[] { profile?.Make, profile?.Model, profile?.ModelYear?.ToString(CultureInfo.InvariantCulture) };
-		VehicleText = string.Join(' ', parts.Where(static part => !string.IsNullOrWhiteSpace(part)));
+		ExplainCommand.Cancel();
+		RetryCommand.Cancel();
 	}
 
-	/// <summary>The car for the request, or null when it is unknown or the user switched it off.</summary>
-	VehicleContextDto? BuildVehicleContext()
-	{
-		var profile = session.Profile;
-		if (!UseVehicle || !HasVehicle || profile is null)
-		{
-			return null;
-		}
+	[RelayCommand(CanExecute = nameof(CanExplain))]
+	Task ExplainAsync(CancellationToken cancellationToken) => RunAsync(cancellationToken);
 
-		return new VehicleContextDto(profile.Make, profile.Model, profile.ModelYear);
-	}
+	bool CanExplain() => State != ExplainUiState.Loading && !string.IsNullOrWhiteSpace(Code);
 
-	/// <summary>Opens the list of saved explanations.</summary>
+	/// <summary>A separate action from the first attempt: only offered after a retryable failure.</summary>
+	[RelayCommand(CanExecute = nameof(CanRetryNow))]
+	Task RetryAsync(CancellationToken cancellationToken) => RunAsync(cancellationToken);
+
+	bool CanRetryNow() => State == ExplainUiState.Error && CanRetry;
+
 	[RelayCommand]
 	async Task OpenHistoryAsync()
 	{
@@ -213,6 +174,8 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		catch (Exception)
 		{
 			ErrorMessage = "Не вдалося відкрити історію.";
+			CanRetry = false;
+			State = ExplainUiState.Error;
 		}
 	}
 
@@ -230,6 +193,64 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		}
 	}
 
-	/// <summary>Called from the page's OnDisappearing: a request must not outlive its screen.</summary>
-	public void OnDisappearing() => ExplainCommand.Cancel();
+	async Task RunAsync(CancellationToken cancellationToken)
+	{
+		var previous = Result;
+		ErrorMessage = string.Empty;
+		SavedMessage = string.Empty;
+		State = ExplainUiState.Loading;
+
+		try
+		{
+			var outcome = await explainUseCase.ExecuteAsync(Code, BuildVehicle(), cancellationToken);
+			var result = outcome.Result;
+
+			if (result.IsSuccess)
+			{
+				Result = result.Value;
+				SavedMessage = outcome.SavedToHistory
+					? "Збережено в історію."
+					: result.Value.IsDemo
+						? "Демо-відповідь в історію не зберігається."
+						: "Не вдалося зберегти в історію.";
+				State = ExplainUiState.Success;
+			}
+			else
+			{
+				Result = null;
+				ErrorMessage = result.Failure.Message;
+				CanRetry = result.Failure.CanRetry;
+				State = ExplainUiState.Error;
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			// The page was left mid-request. Put the screen back to what it showed before.
+			Result = previous;
+			State = previous is null ? ExplainUiState.Idle : ExplainUiState.Success;
+		}
+		catch (Exception)
+		{
+			Result = null;
+			ErrorMessage = "Сталася неочікувана помилка. Спробуйте ще раз.";
+			CanRetry = true;
+			State = ExplainUiState.Error;
+		}
+	}
+
+	void RefreshVehicle()
+	{
+		var profile = session.Profile;
+		var parts = new[] { profile?.Make, profile?.Model, profile?.ModelYear?.ToString(CultureInfo.InvariantCulture) };
+		VehicleText = string.Join(' ', parts.Where(static part => !string.IsNullOrWhiteSpace(part)));
+	}
+
+	/// <summary>The car for the request, or null when it is unknown or the user switched it off.</summary>
+	ExplanationVehicle? BuildVehicle()
+	{
+		var profile = session.Profile;
+		return UseVehicle && HasVehicle && profile is not null
+			? new ExplanationVehicle(profile.Make, profile.Model, profile.ModelYear)
+			: null;
+	}
 }

@@ -245,6 +245,13 @@ curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d
 кнопка «Історія пояснень» на екрані AI-пояснення, деталі запису, видалення з підтвердженням.
 Помилки в історію не потрапляють.
 
+**Архітектура мобільного сценарію (ЛР5, варіант А — Mobile Architecture).** Сценарій
+«код → пояснення» винесено в `CarDoc.Core/Explanations`: `ExplainViewModel` → `ExplainDtcUseCase`
+→ `IDtcExplanationRepository` (`RemoteDtcExplanationRepository` або `FakeDtcExplanationRepository`)
+і `IExplanationHistory`. Контрольне розширення: перемикач «Демо-відповіді без сервера» на екрані
+AI-пояснення. Тести: `dotnet test tests/CarDoc.Core.Tests --filter Explanations`.
+Деталі: [docs/kb/architecture.md](docs/kb/architecture.md).
+
 Помилки приходять в одному форматі: `{"error": {"code": "invalid_input", "message": "…", "request_id": "…"}}`
 з кодами 422 (некоректний код), 502 (AI повернув непридатну відповідь), 503 (AI недоступний
 або не налаштований), 504 (AI не відповів вчасно).

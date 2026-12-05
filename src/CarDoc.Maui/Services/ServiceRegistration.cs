@@ -1,4 +1,6 @@
 using CarDoc.Core.Dtc;
+using CarDoc.Core.Explanations;
+using CarDoc.Core.Explanations.Remote;
 using CarDoc.Core.Models;
 using CarDoc.Core.Obd;
 using CarDoc.Core.Oem;
@@ -30,6 +32,9 @@ public static class ServiceRegistration
 {
 	/// <summary>Name of the pooled HttpClient used for NHTSA vPIC VIN lookups.</summary>
 	const string nhtsaClientName = "nhtsa-vpic";
+
+	/// <summary>Name of the pooled HttpClient used for the CarDoc AI backend.</summary>
+	const string backendClientName = "cardoc-backend";
 
 	/// <summary>Registers every non-UI service the app needs.</summary>
 	public static IServiceCollection AddCarDocServices(this IServiceCollection services)
@@ -117,14 +122,35 @@ public static class ServiceRegistration
 
 		// ---- CarDoc AI backend: trouble code explanations -----------------------------------
 		// The address lives in Preferences because it is a property of today's network (emulator
-		// or a phone on the laptop's Wi-Fi), not of the build.
+		// or a phone on the laptop's Wi-Fi), not of the build. BackendSettings is also the Core
+		// IBackendEndpoint, so the repository reads the CURRENT address on every request.
 		services.AddSingleton<BackendSettings>();
-		services.AddHttpClient(DtcExplainApiClient.HttpClientName);
-		services.AddSingleton<DtcExplainApiClient>();
-		services.AddSingleton<INavigationService, ShellNavigationService>();
+		services.AddSingleton<IBackendEndpoint>(static provider => provider.GetRequiredService<BackendSettings>());
+
+		// Registered through a factory for the same reason as NhtsaVehicleInfoProvider above: two
+		// public constructors, and the second takes a TimeSpan the container cannot supply.
+		services.AddHttpClient(backendClientName);
+		services.AddSingleton(static provider => new RemoteDtcExplanationRepository(
+			provider.GetRequiredService<IHttpClientFactory>().CreateClient(backendClientName),
+			provider.GetRequiredService<IBackendEndpoint>()));
+		services.AddSingleton<FakeDtcExplanationRepository>();
+
+		// What the use case sees: the real repository, or the fake one while the debug switch on
+		// the explain screen is on. The flag is read per request, so flipping it needs no restart.
+		services.AddSingleton<IDtcExplanationRepository>(static provider =>
+		{
+			var settings = provider.GetRequiredService<BackendSettings>();
+			return new SwitchableDtcExplanationRepository(
+				real: provider.GetRequiredService<RemoteDtcExplanationRepository>(),
+				fake: provider.GetRequiredService<FakeDtcExplanationRepository>(),
+				useFake: () => settings.UseFakeExplanations);
+		});
 
 		// Saved explanations share the app's one SQLite connection (see CarDocDatabase).
-		services.AddSingleton<ExplanationHistoryStore>();
+		services.AddSingleton<IExplanationHistory, SqliteExplanationHistory>();
+		services.AddSingleton<ExplainDtcUseCase>();
+
+		services.AddSingleton<INavigationService, ShellNavigationService>();
 
 		return services;
 	}

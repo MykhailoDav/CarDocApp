@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using CarDoc.Core.Explanations;
 using CarDoc.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +11,7 @@ public sealed record ExplainHistoryRow(
 	int Id,
 	string Code,
 	string Title,
-	string Severity,
+	ExplanationSeverity Severity,
 	string SeverityText,
 	string CreatedText,
 	string VehicleLabel)
@@ -27,10 +28,10 @@ public sealed record ExplainHistoryRow(
 /// </remarks>
 public partial class ExplainHistoryViewModel : ObservableObject
 {
-	readonly ExplanationHistoryStore history;
+	readonly IExplanationHistory history;
 	readonly INavigationService navigation;
 
-	public ExplainHistoryViewModel(ExplanationHistoryStore history, INavigationService navigation)
+	public ExplainHistoryViewModel(IExplanationHistory history, INavigationService navigation)
 	{
 		ArgumentNullException.ThrowIfNull(history);
 		ArgumentNullException.ThrowIfNull(navigation);
@@ -94,7 +95,7 @@ public partial class ExplainHistoryViewModel : ObservableObject
 					answer.Code,
 					answer.Title,
 					answer.Severity,
-					ExplanationText.Severity(answer.Severity),
+					ExplanationText.SeverityText(answer.Severity),
 					ExplanationText.Timestamp(item.CreatedAt),
 					answer.VehicleLabel ?? string.Empty));
 			}

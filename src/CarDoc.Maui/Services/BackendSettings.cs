@@ -1,3 +1,5 @@
+using CarDoc.Core.Explanations;
+
 namespace CarDoc.Services;
 
 /// <summary>
@@ -8,15 +10,29 @@ namespace CarDoc.Services;
 /// phone is on today, not of the build. The emulator reaches the host as 10.0.2.2; a physical phone
 /// on the same Wi-Fi needs the laptop's LAN address, typed in on the explain screen.
 /// </remarks>
-public sealed class BackendSettings
+public sealed class BackendSettings : IBackendEndpoint
 {
 	/// <summary>The host machine as seen from the Android emulator, on uvicorn's default port.</summary>
 	public const string DefaultBaseUrl = "http://10.0.2.2:8000";
 
 	const string preferenceKey = "backend_base_url";
+	const string fakePreferenceKey = "explain_use_fake";
 
 	/// <summary>The stored address, or <see cref="DefaultBaseUrl"/> on first launch.</summary>
 	public string BaseUrl => Preferences.Default.Get(preferenceKey, DefaultBaseUrl);
+
+	/// <inheritdoc />
+	public Uri BaseUri => new(BaseUrl);
+
+	/// <summary>
+	/// Debug switch: canned demo answers instead of the backend. Off by default, and demo answers
+	/// never reach the history.
+	/// </summary>
+	public bool UseFakeExplanations
+	{
+		get => Preferences.Default.Get(fakePreferenceKey, false);
+		set => Preferences.Default.Set(fakePreferenceKey, value);
+	}
 
 	/// <summary>Stores <paramref name="value"/> when it is an absolute http(s) address.</summary>
 	/// <returns>False, and nothing stored, for anything else.</returns>

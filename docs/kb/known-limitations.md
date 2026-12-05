@@ -25,12 +25,14 @@
 
 | # | Борг | Де |
 |---|---|---|
-| D1 | `ExplainViewModel` напряму викликає `DtcExplainApiClient` і показує транспортний DTO | `ViewModels/ExplainViewModel.cs` |
-| D2 | Помилки клієнта — довільні рядки в `BackendException`, без категорій | `Services/DtcExplainApiClient.cs` |
-| D3 | HTTP-клієнт живе в MAUI-проєкті, тому його не покривають юніт-тести ядра | `CarDoc.Maui/Services` |
+| D1 | ~~`ExplainViewModel` напряму викликає HTTP-клієнт і показує транспортний DTO~~ | усунуто в ЛР5 |
+| D2 | ~~Помилки клієнта — довільні рядки без категорій~~ | усунуто в ЛР5 (`ExplanationErrorKind`) |
+| D3 | ~~HTTP-клієнт у MAUI-проєкті без тестів~~ | усунуто в ЛР5 (перенесено в Core) |
 | D4 | Backend створює `httpx.AsyncClient` на кожен запит | `backend/app/gemini.py` |
-| D5 | `ExplainViewModel` ще й зберігає результат в історію: третя відповідальність у ViewModel | `ViewModels/ExplainViewModel.cs` |
-| D6 | Історія зберігає транспортний DTO як JSON, тобто формат API протікає в сховище | `Services/ExplanationHistoryStore.cs` |
+| D5 | ~~ViewModel зберігає результат в історію~~ | усунуто в ЛР5 (`ExplainDtcUseCase`) |
+| D6 | Сховище тримає JSON у форматі API. Свідомий компроміс ЛР5: так читаються записи ЛР4; доступ тільки через `ExplanationStorageFormat` | `CarDoc.Core/Explanations` |
+| D7 | Історія й деталі ще звертаються до `IExplanationHistory` напряму з ViewModel, без окремого use case | `ExplainHistoryViewModel` |
+| D8 | Екрани MAUI не покриті UI-тестами; ViewModels перевіряються вручну | `CarDoc.Maui` |
 
 ## Ризики
 

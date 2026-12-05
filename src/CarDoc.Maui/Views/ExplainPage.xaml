@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             xmlns:ex="clr-namespace:CarDoc.Core.Explanations;assembly=CarDoc.Core"
              x:Class="CarDoc.Views.ExplainPage"
              x:DataType="vm:ExplainViewModel"
              Title="AI-пояснення">
@@ -73,7 +74,7 @@
                 <VerticalStackLayout Spacing="8">
                     <Label Style="{StaticResource LabelSectionHeader}" Margin="0" Text="НЕ ВДАЛОСЯ ОТРИМАТИ ПОЯСНЕННЯ" TextColor="{StaticResource Critical}" />
                     <Label Text="{Binding ErrorMessage}" LineBreakMode="WordWrap" />
-                    <Button Text="Повторити" Command="{Binding ExplainCommand}" />
+                    <Button Text="Повторити" IsVisible="{Binding CanRetry}" Command="{Binding RetryCommand}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -89,16 +90,16 @@
                                 VerticalOptions="Center">
                             <Label Style="{StaticResource LabelCaption}" Text="{Binding SeverityText}">
                                 <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="low">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="{x:Static ex:ExplanationSeverity.Low}">
                                         <Setter Property="TextColor" Value="{StaticResource Accent}" />
                                     </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="medium">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="{x:Static ex:ExplanationSeverity.Medium}">
                                         <Setter Property="TextColor" Value="{StaticResource Warning}" />
                                     </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="high">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="{x:Static ex:ExplanationSeverity.High}">
                                         <Setter Property="TextColor" Value="{StaticResource Critical}" />
                                     </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="critical">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="{x:Static ex:ExplanationSeverity.Critical}">
                                         <Setter Property="TextColor" Value="{StaticResource Critical}" />
                                     </DataTrigger>
                                 </Label.Triggers>
@@ -106,6 +107,10 @@
                         </Border>
                     </Grid>
 
+                    <Label Style="{StaticResource LabelCaption}"
+                           IsVisible="{Binding IsDemoResult}"
+                           TextColor="{StaticResource Warning}"
+                           Text="ДЕМО-ВІДПОВІДЬ БЕЗ AI · увімкнено в налаштуваннях нижче" />
                     <Label Style="{StaticResource LabelTitle}" Text="{Binding Result.Title}" />
                     <Label Style="{StaticResource LabelCaption}"
                            IsVisible="{Binding HasResultVehicle}"
@@ -145,6 +150,16 @@
                     <Label Style="{StaticResource LabelCaption}" Text="{Binding BackendUrlMessage}" />
                     <Label Style="{StaticResource LabelCaption}"
                            Text="Емулятор: http://10.0.2.2:8000. Телефон у тій самій Wi-Fi: IP ноутбука, наприклад http://192.168.0.10:8000." />
+
+                    <!--  Debug switch (lab 5 extension): the fake repository instead of the backend.  -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Демо-відповіді без сервера" />
+                            <Label Style="{StaticResource LabelCaption}"
+                                   Text="Для налагодження інтерфейсу. Відповіді заготовлені, не від AI, і в історію не зберігаються." />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding UseDemoAnswers}" VerticalOptions="Center" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 

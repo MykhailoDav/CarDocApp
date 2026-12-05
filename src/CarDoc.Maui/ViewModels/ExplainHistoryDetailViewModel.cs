@@ -1,3 +1,4 @@
+using CarDoc.Core.Explanations;
 using CarDoc.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,12 +15,12 @@ namespace CarDoc.ViewModels;
 /// </remarks>
 public partial class ExplainHistoryDetailViewModel : ObservableObject, IQueryAttributable
 {
-	readonly ExplanationHistoryStore history;
+	readonly IExplanationHistory history;
 	readonly INavigationService navigation;
 
 	int id;
 
-	public ExplainHistoryDetailViewModel(ExplanationHistoryStore history, INavigationService navigation)
+	public ExplainHistoryDetailViewModel(IExplanationHistory history, INavigationService navigation)
 	{
 		ArgumentNullException.ThrowIfNull(history);
 		ArgumentNullException.ThrowIfNull(navigation);
@@ -37,15 +38,15 @@ public partial class ExplainHistoryDetailViewModel : ObservableObject, IQueryAtt
 	[NotifyPropertyChangedFor(nameof(DriveAdviceText))]
 	[NotifyPropertyChangedFor(nameof(VehicleText))]
 	[NotifyPropertyChangedFor(nameof(HasVehicle))]
-	public partial DtcExplanationDto? Item { get; set; }
+	public partial DtcExplanation? Item { get; set; }
 
 	public bool HasItem => Item is not null;
 
-	public string SeverityText => ExplanationText.Severity(Item?.Severity);
+	public string SeverityText => ExplanationText.SeverityText(Item?.Severity);
 
-	public string DriveAdviceText => ExplanationText.DriveAdvice(Item?.DriveAdvice);
+	public string DriveAdviceText => ExplanationText.DriveAdviceText(Item?.DriveAdvice);
 
-	public string VehicleText => Item?.VehicleLabel is { Length: > 0 } label ? $"Для: {label}" : string.Empty;
+	public string VehicleText => ExplanationText.VehicleText(Item?.VehicleLabel);
 
 	public bool HasVehicle => VehicleText.Length > 0;
 
