@@ -32,6 +32,7 @@ public sealed class CarDocDatabase : IDisposable
 		typeof(VehicleDetailsRow),
 		typeof(SessionRow),
 		typeof(SessionSampleRow),
+		typeof(ExplanationRow),
 	];
 
 	/// <summary>

@@ -52,12 +52,16 @@ public static class ViewRegistration
 		services.AddTransient<DtcViewModel>();
 		services.AddTransient<OemViewModel>();
 		services.AddTransient<ExplainViewModel>();
+		services.AddTransient<ExplainHistoryViewModel>();
+		services.AddTransient<ExplainHistoryDetailViewModel>();
 
 		services.AddTransient<AllParametersPage>();
 		services.AddTransient<VehiclePage>();
 		services.AddTransient<DtcPage>();
 		services.AddTransient<OemPage>();
 		services.AddTransient<ExplainPage>();
+		services.AddTransient<ExplainHistoryPage>();
+		services.AddTransient<ExplainHistoryDetailPage>();
 
 		return services;
 	}

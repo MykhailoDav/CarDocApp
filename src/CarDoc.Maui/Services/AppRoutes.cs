@@ -11,4 +11,10 @@ public static class AppRoutes
 	/// page, so every push gets its own instance and two tabs can never share one.
 	/// </summary>
 	public const string Explain = "explain";
+
+	/// <summary>The saved AI explanations, newest first.</summary>
+	public const string ExplainHistory = "explain-history";
+
+	/// <summary>One saved explanation; takes ?id=.</summary>
+	public const string ExplainHistoryDetail = "explain-history-detail";
 }

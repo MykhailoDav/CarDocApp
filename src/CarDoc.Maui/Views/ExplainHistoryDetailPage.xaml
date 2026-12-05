@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.ExplainHistoryDetailPage"
+             x:DataType="vm:ExplainHistoryDetailViewModel"
+             Title="Збережене пояснення">
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="BulletTemplate" x:DataType="x:String">
+            <Grid ColumnDefinitions="16,*" Margin="0,2">
+                <Label Grid.Column="0" Text="•" TextColor="{StaticResource TextMuted}" />
+                <Label Grid.Column="1" Text="{Binding .}" LineBreakMode="WordWrap" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
+
+                <Label IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
+
+                <Border Style="{StaticResource CardRaised}" IsVisible="{Binding HasItem}">
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="Це збережений результат. Він не оновлюється сам: щоб отримати свіже пояснення, натисніть «Запитати ще раз»." />
+                </Border>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasItem}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Label Grid.Column="0" Style="{StaticResource ValueMono}" Text="{Binding Item.Code}" />
+                            <Label Grid.Column="1"
+                                   Style="{StaticResource LabelCaption}"
+                                   HorizontalOptions="End"
+                                   VerticalOptions="Center"
+                                   Text="{Binding SeverityText}" />
+                        </Grid>
+                        <Label Style="{StaticResource LabelTitle}" Text="{Binding Item.Title}" />
+                        <Label Style="{StaticResource LabelCaption}" IsVisible="{Binding HasVehicle}" Text="{Binding VehicleText}" />
+                        <Label Text="{Binding DriveAdviceText}" TextColor="{StaticResource Warning}" />
+                        <Label Text="{Binding Item.Summary}" LineBreakMode="WordWrap" />
+
+                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Item.PossibleCauses}"
+                                             BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
+
+                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО ЗРОБИТИ" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Item.RecommendedActions}"
+                                             BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
+
+                        <BoxView Style="{StaticResource Divider}" />
+                        <Label Style="{StaticResource LabelCaption}" Text="{Binding Item.Disclaimer}" />
+                        <Label Style="{StaticResource ValueMonoSmall}" FontSize="11" Text="{Binding SavedText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Style="{StaticResource ButtonPrimary}"
+                        Text="Запитати ще раз"
+                        IsVisible="{Binding HasItem}"
+                        Command="{Binding AskAgainCommand}" />
+                <Button Style="{StaticResource ButtonDanger}"
+                        Text="Видалити запис"
+                        IsVisible="{Binding HasItem}"
+                        Command="{Binding RequestDeleteCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid IsVisible="{Binding IsConfirmVisible}">
+            <BoxView Color="{StaticResource Ground}" Opacity="0.94">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CancelDeleteCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border Margin="16" Style="{StaticResource CardRaised}" Stroke="{StaticResource CriticalBrush}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource LabelTitle}" Text="Видалити запис?" />
+                    <Label Text="Запис зникне з телефону назавжди. Код завжди можна пояснити ще раз." />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                        <Button Grid.Column="0" Text="Скасувати" Command="{Binding CancelDeleteCommand}" />
+                        <Button Grid.Column="1" Style="{StaticResource ButtonDanger}" Text="Видалити" Command="{Binding ConfirmDeleteCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+
+</ContentPage>

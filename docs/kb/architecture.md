@@ -5,15 +5,15 @@
 ```mermaid
 flowchart TD
     subgraph Android["Android · CarDoc.Maui"]
-        V["Views (XAML)<br/>Dashboard · Parameters · Vehicle · Dtc · Explain"]
+        V["Views (XAML)<br/>Dashboard · Parameters · Vehicle · Dtc · Explain · History"]
         VM["ViewModels<br/>CommunityToolkit.Mvvm"]
-        S["Services<br/>ObdSession · DtcExplainApiClient · BackendSettings"]
+        S["Services<br/>ObdSession · DtcExplainApiClient · BackendSettings · ExplanationHistoryStore"]
     end
     CORE["CarDoc.Core<br/>Elm327Connection · DtcDecoder · PidCatalog · VinDecoder"]
     T{"IObdTransport"}
     BT["ClassicBluetoothTransport"]
     DEMO["DemoTransport"]
-    DB[("SQLite<br/>профілі · сесії")]
+    DB[("SQLite cardoc.db3<br/>профілі · сесії · ai_explanations")]
     API["FastAPI backend<br/>backend/app"]
     GEM["Gemini API"]
 
@@ -48,6 +48,26 @@ flowchart TD
 6. `parse_explanation` перевіряє enum-поля і списки; непридатна відповідь → 502.
 7. Застосунок десеріалізує JSON (source-generated `BackendJson`) і показує результат або
    повідомлення про помилку з кнопкою «Повторити».
+8. Тільки після успішної відповіді `ExplanationHistoryStore.AddAsync` додає рядок у таблицю
+   `ai_explanations` того самого файлу `cardoc.db3`. Помилки не зберігаються.
+
+## Локальне сховище (з ЛР4)
+
+Один файл SQLite `cardoc.db3` у приватній теці застосунку, одне з'єднання на процес
+(`CarDocDatabase`). Таблиці: `vehicle_profiles`, `vehicle_details`, `sessions`,
+`session_samples` (етап 1) і `ai_explanations` (ЛР4).
+
+| Колонка `ai_explanations` | Тип | Призначення |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | локальний ідентифікатор |
+| `created_at_ticks` | INTEGER, індекс | час отримання, UTC ticks |
+| `code` | TEXT | код, наприклад `P0401` |
+| `vehicle_label` | TEXT NULL | авто, якщо його надсилали |
+| `severity`, `title` | TEXT | короткий опис для списку |
+| `status` | TEXT | завжди `done` |
+| `payload_json` | TEXT | повна відповідь backend для екрана деталей |
+
+Записи тільки додаються: повторний запит того самого коду створює новий рядок, старий не змінюється.
 
 ## Важливі межі
 

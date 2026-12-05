@@ -90,6 +90,8 @@ public partial class AppShell : Shell
 		// (a new window, a restart) does not trip the duplicate route check.
 		Routing.RegisterRoute(connectionRoute, typeof(ConnectionPage));
 		Routing.RegisterRoute(AppRoutes.Explain, typeof(ExplainPage));
+		Routing.RegisterRoute(AppRoutes.ExplainHistory, typeof(ExplainHistoryPage));
+		Routing.RegisterRoute(AppRoutes.ExplainHistoryDetail, typeof(ExplainHistoryDetailPage));
 
 		ApplyState(session.State);
 		session.StateChanged += OnSessionStateChanged;

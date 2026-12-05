@@ -18,16 +18,28 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	readonly DtcExplainApiClient api;
 	readonly BackendSettings backendSettings;
 	readonly IObdSession session;
+	readonly ExplanationHistoryStore history;
+	readonly INavigationService navigation;
 
-	public ExplainViewModel(DtcExplainApiClient api, BackendSettings backendSettings, IObdSession session)
+	public ExplainViewModel(
+		DtcExplainApiClient api,
+		BackendSettings backendSettings,
+		IObdSession session,
+		ExplanationHistoryStore history,
+		INavigationService navigation)
 	{
 		ArgumentNullException.ThrowIfNull(api);
 		ArgumentNullException.ThrowIfNull(backendSettings);
 		ArgumentNullException.ThrowIfNull(session);
+		ArgumentNullException.ThrowIfNull(history);
+		ArgumentNullException.ThrowIfNull(navigation);
 
 		this.api = api;
 		this.backendSettings = backendSettings;
 		this.session = session;
+		this.history = history;
+		this.navigation = navigation;
+		SavedMessage = string.Empty;
 
 		Code = string.Empty;
 		ErrorMessage = string.Empty;
@@ -86,22 +98,13 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	/// <summary>Nothing has been asked yet: the hint card is shown.</summary>
 	public bool IsIdle => !IsLoading && !HasResult && !HasError;
 
-	public string SeverityText => Result?.Severity switch
-	{
-		"low" => "Низька критичність",
-		"medium" => "Середня критичність",
-		"high" => "Висока критичність",
-		"critical" => "Критично",
-		_ => string.Empty,
-	};
+	public string SeverityText => ExplanationText.Severity(Result?.Severity);
 
-	public string DriveAdviceText => Result?.DriveAdvice switch
-	{
-		"ok" => "Можна їхати, але заплануйте перевірку.",
-		"caution" => "Їдьте обережно і без навантажень до СТО.",
-		"stop" => "Не продовжуйте рух, викличте допомогу.",
-		_ => string.Empty,
-	};
+	public string DriveAdviceText => ExplanationText.DriveAdvice(Result?.DriveAdvice);
+
+	/// <summary>Whether the last answer made it into the local history.</summary>
+	[ObservableProperty]
+	public partial string SavedMessage { get; set; }
 
 	public string MetaText => Result is null
 		? string.Empty
@@ -137,11 +140,25 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		}
 
 		ErrorMessage = string.Empty;
+		SavedMessage = string.Empty;
 		Result = null;
 		IsLoading = true;
 		try
 		{
-			Result = await api.ExplainAsync(code, BuildVehicleContext(), cancellationToken);
+			var answer = await api.ExplainAsync(code, BuildVehicleContext(), cancellationToken);
+			Result = answer;
+
+			// Only a successful, validated answer is stored. Every failure above skips this line.
+			try
+			{
+				await history.AddAsync(answer, cancellationToken);
+				SavedMessage = "Збережено в історію.";
+			}
+			catch (Exception exception) when (exception is not OperationCanceledException)
+			{
+				// The answer is on screen either way; a full disk must not turn it into an error.
+				SavedMessage = "Не вдалося зберегти в історію.";
+			}
 		}
 		catch (OperationCanceledException)
 		{
@@ -183,6 +200,20 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		}
 
 		return new VehicleContextDto(profile.Make, profile.Model, profile.ModelYear);
+	}
+
+	/// <summary>Opens the list of saved explanations.</summary>
+	[RelayCommand]
+	async Task OpenHistoryAsync()
+	{
+		try
+		{
+			await navigation.GoToAsync(AppRoutes.ExplainHistory, null);
+		}
+		catch (Exception)
+		{
+			ErrorMessage = "Не вдалося відкрити історію.";
+		}
 	}
 
 	[RelayCommand]

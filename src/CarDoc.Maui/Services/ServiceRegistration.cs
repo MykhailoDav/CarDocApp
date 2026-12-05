@@ -123,6 +123,9 @@ public static class ServiceRegistration
 		services.AddSingleton<DtcExplainApiClient>();
 		services.AddSingleton<INavigationService, ShellNavigationService>();
 
+		// Saved explanations share the app's one SQLite connection (see CarDocDatabase).
+		services.AddSingleton<ExplanationHistoryStore>();
+
 		return services;
 	}
 }

@@ -124,8 +124,11 @@
                     <BoxView Style="{StaticResource Divider}" />
                     <Label Style="{StaticResource LabelCaption}" Text="{Binding Result.Disclaimer}" />
                     <Label Style="{StaticResource ValueMonoSmall}" FontSize="11" Text="{Binding MetaText}" />
+                    <Label Style="{StaticResource LabelCaption}" TextColor="{StaticResource Accent}" Text="{Binding SavedMessage}" />
                 </VerticalStackLayout>
             </Border>
+
+            <Button Text="Історія пояснень" Command="{Binding OpenHistoryCommand}" />
 
             <!--  Where the backend is. 10.0.2.2 is the laptop as seen from the emulator.  -->
             <Label Style="{StaticResource LabelSectionHeader}" Text="СЕРВЕР CARDOC AI" />
