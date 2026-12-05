@@ -5,23 +5,46 @@
     <!--
         CarDoc is single-theme dark on purpose: it is used in a car, often at night, often on a
         windscreen mount. There is deliberately no AppThemeBinding anywhere in this app.
-        Depth comes from surface elevation, never from shadows.
+
+        Material 3 dark scheme, tonal palettes from the seed #38E07B. The Android side has the same
+        values in Platforms/Android/Resources/values/colors.xml (the M3 widgets read those); keep
+        the two in step. Depth comes from surface-container tones, never from shadows.
+
+        The app's own keys are M3 roles under their historical names:
+          Ground = surface              Surface = surfaceContainer   SurfaceAlt = surfaceContainerHigh
+          Stroke = outlineVariant       TextPrimary = onSurface      TextMuted = onSurfaceVariant
+          Accent = primary
+        Warning and Critical are custom status colours outside the scheme: a red that reads as an
+        alarm at a glance matters more in a car than the scheme's pastel error tone.
     -->
 
-    <Color x:Key="Ground">#0B0E11</Color>
-    <Color x:Key="Surface">#151A20</Color>
-    <Color x:Key="SurfaceAlt">#1E252D</Color>
-    <Color x:Key="Stroke">#2A333D</Color>
-    <Color x:Key="TextPrimary">#E8EDF2</Color>
-    <Color x:Key="TextMuted">#8A97A5</Color>
-    <Color x:Key="Accent">#38E07B</Color>
+    <Color x:Key="Ground">#0F1510</Color>
+    <Color x:Key="SurfaceLowest">#081009</Color>
+    <Color x:Key="SurfaceLow">#181D19</Color>
+    <Color x:Key="Surface">#1C211D</Color>
+    <Color x:Key="SurfaceAlt">#262B27</Color>
+    <Color x:Key="SurfaceHighest">#313632</Color>
+    <Color x:Key="Stroke">#3E4A40</Color>
+    <Color x:Key="Outline">#879489</Color>
+    <Color x:Key="TextPrimary">#DDE4DE</Color>
+    <Color x:Key="TextMuted">#BCCABF</Color>
+
+    <Color x:Key="Accent">#71DC90</Color>
+    <Color x:Key="OnAccent">#003918</Color>
+    <Color x:Key="AccentContainer">#005226</Color>
+    <Color x:Key="OnAccentContainer">#8DF9AB</Color>
+    <Color x:Key="SecondaryContainer">#314D38</Color>
+    <Color x:Key="OnSecondaryContainer">#CAEBD0</Color>
+
     <Color x:Key="Warning">#F5B942</Color>
-    <Color x:Key="Critical">#FF5D5D</Color>
+    <Color x:Key="Critical">#FF6B5F</Color>
+    <Color x:Key="CriticalContainer">#93000A</Color>
+    <Color x:Key="OnCriticalContainer">#FFDAD6</Color>
 
     <!-- Derived tints used by gauges and state dots. -->
-    <Color x:Key="AccentDim">#1F7A44</Color>
-    <Color x:Key="WarningDim">#7A5C1F</Color>
-    <Color x:Key="CriticalDim">#7A2D2D</Color>
+    <Color x:Key="AccentDim">#005226</Color>
+    <Color x:Key="WarningDim">#6B4F12</Color>
+    <Color x:Key="CriticalDim">#7A2620</Color>
 
     <SolidColorBrush x:Key="GroundBrush" Color="{StaticResource Ground}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
@@ -32,5 +55,11 @@
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}" />
     <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}" />
     <SolidColorBrush x:Key="CriticalBrush" Color="{StaticResource Critical}" />
+
+    <!--  The hero card's wash: surfaceContainerHigh bleeding into a hint of the primary container.  -->
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#1F3526" />
+        <GradientStop Offset="1" Color="{StaticResource SurfaceAlt}" />
+    </LinearGradientBrush>
 
 </ResourceDictionary>

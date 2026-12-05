@@ -356,23 +356,23 @@ sealed class GaugeDrawable : IDrawable
 /// </remarks>
 static class GaugePalette
 {
-	public static Color Stroke { get; } = Resolve("Stroke", "#2A333D");
+	public static Color Stroke { get; } = Resolve("Stroke", "#3E4A40");
 
-	public static Color SurfaceAlt { get; } = Resolve("SurfaceAlt", "#1E252D");
+	public static Color SurfaceAlt { get; } = Resolve("SurfaceAlt", "#262B27");
 
-	public static Color TextPrimary { get; } = Resolve("TextPrimary", "#E8EDF2");
+	public static Color TextPrimary { get; } = Resolve("TextPrimary", "#DDE4DE");
 
-	public static Color TextMuted { get; } = Resolve("TextMuted", "#8A97A5");
+	public static Color TextMuted { get; } = Resolve("TextMuted", "#BCCABF");
 
-	public static Color Accent { get; } = Resolve("Accent", "#38E07B");
+	public static Color Accent { get; } = Resolve("Accent", "#71DC90");
 
 	public static Color Warning { get; } = Resolve("Warning", "#F5B942");
 
-	public static Color Critical { get; } = Resolve("Critical", "#FF5D5D");
+	public static Color Critical { get; } = Resolve("Critical", "#FF6B5F");
 
-	public static Color WarningDim { get; } = Resolve("WarningDim", "#7A5C1F");
+	public static Color WarningDim { get; } = Resolve("WarningDim", "#6B4F12");
 
-	public static Color CriticalDim { get; } = Resolve("CriticalDim", "#7A2D2D");
+	public static Color CriticalDim { get; } = Resolve("CriticalDim", "#7A2620");
 
 	static Color Resolve(string key, string fallback)
 	{

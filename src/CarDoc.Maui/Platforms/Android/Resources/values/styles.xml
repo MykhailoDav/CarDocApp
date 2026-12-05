@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!--
+		Replaces MAUI's own Maui.Material3.Theme.Base (an app resource wins over a library one of the
+		same name). MAUI's version derives from Theme.Material3.DayNight and sets no colours, so the
+		Material 3 widgets would come out in the baseline purple and follow the phone's light mode.
+		CarDoc is dark-only, so: Theme.Material3.Dark plus the CarDoc scheme.
+		The first four items repeat MAUI 11.0.10's definition; re-check them on a MAUI update.
+	-->
+	<style name="Maui.Material3.Theme.Base" parent="Theme.Material3.Dark">
+		<item name="maui_edgetoedge_optout">true</item>
+		<item name="maui_splash">false</item>
+		<item name="bottomNavigationViewStyle">@style/Widget.Material3.BottomNavigationView</item>
+		<item name="materialButtonStyle">@style/MauiMaterialButton</item>
+
+		<item name="colorPrimary">@color/m3_primary</item>
+		<item name="colorOnPrimary">@color/m3_on_primary</item>
+		<item name="colorPrimaryContainer">@color/m3_primary_container</item>
+		<item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+		<item name="colorSecondary">@color/m3_secondary</item>
+		<item name="colorOnSecondary">@color/m3_on_secondary</item>
+		<item name="colorSecondaryContainer">@color/m3_secondary_container</item>
+		<item name="colorOnSecondaryContainer">@color/m3_on_secondary_container</item>
+		<item name="colorTertiary">@color/m3_tertiary</item>
+		<item name="colorOnTertiary">@color/m3_on_tertiary</item>
+		<item name="colorTertiaryContainer">@color/m3_tertiary_container</item>
+		<item name="colorOnTertiaryContainer">@color/m3_on_tertiary_container</item>
+		<item name="colorError">@color/m3_error</item>
+		<item name="colorOnError">@color/m3_on_error</item>
+		<item name="colorErrorContainer">@color/m3_error_container</item>
+		<item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+		<item name="android:colorBackground">@color/m3_surface</item>
+		<item name="colorOnBackground">@color/m3_on_surface</item>
+		<item name="colorSurface">@color/m3_surface</item>
+		<item name="colorSurfaceDim">@color/m3_surface</item>
+		<item name="colorSurfaceBright">@color/m3_surface_bright</item>
+		<item name="colorSurfaceContainerLowest">@color/m3_surface_container_lowest</item>
+		<item name="colorSurfaceContainerLow">@color/m3_surface_container_low</item>
+		<item name="colorSurfaceContainer">@color/m3_surface_container</item>
+		<item name="colorSurfaceContainerHigh">@color/m3_surface_container_high</item>
+		<item name="colorSurfaceContainerHighest">@color/m3_surface_container_highest</item>
+		<item name="colorOnSurface">@color/m3_on_surface</item>
+		<item name="colorSurfaceVariant">@color/m3_outline_variant</item>
+		<item name="colorOnSurfaceVariant">@color/m3_on_surface_variant</item>
+		<item name="colorOutline">@color/m3_outline</item>
+		<item name="colorOutlineVariant">@color/m3_outline_variant</item>
+		<item name="colorSurfaceInverse">@color/m3_inverse_surface</item>
+		<item name="colorOnSurfaceInverse">@color/m3_inverse_on_surface</item>
+		<item name="colorPrimaryInverse">@color/m3_inverse_primary</item>
+	</style>
+</resources>

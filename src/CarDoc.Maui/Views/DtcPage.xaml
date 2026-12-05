@@ -30,7 +30,7 @@
                              VerticalOptions="Fill" />
                     <BoxView Grid.Column="0"
                              Color="{StaticResource Warning}"
-                             IsVisible="{Binding IsWarning}"
+                             IsVisible="{!IsCritical}"
                              HorizontalOptions="Fill"
                              VerticalOptions="Fill" />
 
@@ -73,9 +73,9 @@
             <ScrollView>
                 <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
 
-                    <Border Style="{StaticResource CardRaised}">
+                    <Border Style="{StaticResource CardHero}">
                         <VerticalStackLayout Spacing="4">
-                            <Label Style="{StaticResource LabelCaption}" Text="ПАМ'ЯТЬ НЕСПРАВНОСТЕЙ" />
+                            <Label Style="{StaticResource LabelCaption}" Text="Пам'ять несправностей" />
                             <Label Style="{StaticResource LabelCaption}" Text="{Binding LinkMessage}" />
                             <Label IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
                         </VerticalStackLayout>
@@ -87,9 +87,10 @@
 
                     <!--  Mode 03: confirmed faults, the ones that light the MIL  -->
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="АКТИВНІ · РЕЖИМ 03" />
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="Активні · режим 03" />
                         <Label Grid.Column="1"
                                Style="{StaticResource ValueMonoSmall}"
+                               Margin="4,20,4,4"
                                VerticalTextAlignment="Center"
                                Text="{Binding StoredCountText}" />
                     </Grid>
@@ -114,9 +115,10 @@
 
                     <!--  Mode 07: seen once in this or the last drive cycle, not yet confirmed  -->
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="ОЧІКУВАНІ · РЕЖИМ 07" />
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="Очікувані · режим 07" />
                         <Label Grid.Column="1"
                                Style="{StaticResource ValueMonoSmall}"
+                               Margin="4,20,4,4"
                                VerticalTextAlignment="Center"
                                Text="{Binding PendingCountText}" />
                     </Grid>
@@ -141,9 +143,10 @@
 
                     <!--  Mode 0A: only the ECU itself clears these  -->
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="ПОСТІЙНІ · РЕЖИМ 0A" />
+                        <Label Grid.Column="0" Style="{StaticResource LabelSectionHeader}" Text="Постійні · режим 0A" />
                         <Label Grid.Column="1"
                                Style="{StaticResource ValueMonoSmall}"
+                               Margin="4,20,4,4"
                                VerticalTextAlignment="Center"
                                Text="{Binding PermanentCountText}" />
                     </Grid>
@@ -176,7 +179,7 @@
                         lamp can be lit while the lists above are empty. This section addresses
                         those modules directly with UDS service 0x19.
                     -->
-                    <Label Style="{StaticResource LabelSectionHeader}" Text="РОЗШИРЕНЕ · UDS 19 / KWP 18" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Text="Розширене · UDS 19 / KWP 18" />
 
                     <Border Style="{StaticResource Card}">
                         <VerticalStackLayout Spacing="8">
@@ -185,7 +188,7 @@
 
                             <Button Text="Сканувати всі блоки"
                                     Command="{Binding ScanExtendedCommand}"
-                                    IsEnabled="{Binding CanScanExtended}" />
+                                    IsEnabled="{!IsExtendedScanning}" />
 
                             <ActivityIndicator IsRunning="{Binding IsExtendedScanning}"
                                                IsVisible="{Binding IsExtendedScanning}"

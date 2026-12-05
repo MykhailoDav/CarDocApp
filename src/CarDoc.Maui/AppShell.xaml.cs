@@ -317,6 +317,7 @@ public partial class AppShell : Shell
 		var tab = new Tab
 		{
 			Title = "OEM",
+			Icon = "tab_oem.png",
 			Route = oemTabRoute,
 		};
 

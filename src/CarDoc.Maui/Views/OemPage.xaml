@@ -20,13 +20,13 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
 
-                <Label Style="{StaticResource LabelSectionHeader}" Text="ПАРАМЕТРИ ВИРОБНИКА" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Параметри виробника" />
 
                 <Label Style="{StaticResource LabelCaption}"
                        Text="{Binding Status}" />
 
                 <!--  Empty state: what is missing, and how an entry actually gets here.  -->
-                <Border IsVisible="{Binding HasNoParameters}" Style="{StaticResource Card}">
+                <Border IsVisible="{!HasParameters}" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
                         <Label Style="{StaticResource LabelTitle}"
                                Text="Для цього авто ще нічого не знайдено" />
@@ -73,7 +73,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <Label Style="{StaticResource LabelSectionHeader}" Text="СКАНУВАННЯ БЛОКІВ" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Сканування блоків" />
 
                 <!--  The scan is slow and it lies on a sleeping car, so say so before it is run.  -->
                 <Border Style="{StaticResource CardRaised}">

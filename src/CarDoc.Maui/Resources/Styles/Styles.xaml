@@ -3,14 +3,20 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!--
-        Layout rhythm: corner radius 12, padding and spacing in multiples of 4, 1px strokes.
-        Numeric readouts use JetBrains Mono so digits do not jitter as values change; labels fall
-        back to the platform face (Roboto on Android).
+        Material 3, dark only. Shape scale: chips 8, cards 16, buttons fully rounded. Spacing in
+        multiples of 4. Type follows the M3 scale on Roboto: medium weight is the system
+        "sans-serif-medium" face, since MAUI has no weight between regular and bold.
+        Numeric readouts use JetBrains Mono so digits do not jitter as values change.
+
+        Text fields, pickers and switches carry no colour setters on purpose: with UseMaterial3 the
+        native Material 3 widgets draw them from the Android theme (Platforms/Android/Resources),
+        and a MAUI BackgroundColor would replace the M3 container and its focus indicator.
     -->
 
-    <x:Double x:Key="Radius">12</x:Double>
+    <x:Double x:Key="Radius">16</x:Double>
     <Thickness x:Key="PagePadding">16,12,16,16</Thickness>
-    <Thickness x:Key="CardPadding">12</Thickness>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <x:String x:Key="FontMedium">sans-serif-medium</x:String>
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{StaticResource Ground}" />
@@ -21,29 +27,33 @@
         <Setter Property="BackgroundColor" Value="{StaticResource Ground}" />
     </Style>
 
+    <!--  Body medium.  -->
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
 
+    <!--  Body small / label medium, secondary text.  -->
     <Style x:Key="LabelCaption" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="CharacterSpacing" Value="0.6" />
+        <Setter Property="CharacterSpacing" Value="0.4" />
     </Style>
 
+    <!--  Title small in the primary colour: the M3 list/section header.  -->
     <Style x:Key="LabelSectionHeader" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="CharacterSpacing" Value="1.2" />
-        <Setter Property="Margin" Value="4,16,4,4" />
+        <Setter Property="TextColor" Value="{StaticResource Accent}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CharacterSpacing" Value="0.1" />
+        <Setter Property="Margin" Value="4,20,4,4" />
     </Style>
 
+    <!--  Title large: the top app bar and card headlines.  -->
     <Style x:Key="LabelTitle" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="20" />
     </Style>
 
     <!--  Monospaced numeric readouts: tabular digits, no reflow while values change.  -->
@@ -64,30 +74,39 @@
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
     </Style>
 
+    <!--  M3 filled card: a surface-container tone, no outline, no shadow.  -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Stroke}" />
-        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="Padding" Value="{StaticResource CardPadding}" />
         <Setter Property="StrokeShape">
             <Setter.Value>
-                <RoundRectangle CornerRadius="12" />
+                <RoundRectangle CornerRadius="16" />
             </Setter.Value>
         </Setter>
     </Style>
 
+    <!--  One step up the tonal ladder, for the card that leads a screen and for chips.  -->
     <Style x:Key="CardRaised" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
     </Style>
 
+    <!--  The status card at the top of a screen: the same tone with a primary wash.  -->
+    <Style x:Key="CardHero" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Background" Value="{StaticResource HeroBrush}" />
+    </Style>
+
+    <!--  M3 filled tonal button: the default for every secondary action.  -->
     <Style x:Key="ButtonBase" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="BorderColor" Value="{StaticResource Stroke}" />
-        <Setter Property="BorderWidth" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="BackgroundColor" Value="{StaticResource SecondaryContainer}" />
+        <Setter Property="TextColor" Value="{StaticResource OnSecondaryContainer}" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CharacterSpacing" Value="0.1" />
+        <Setter Property="Padding" Value="24,12" />
+        <!--  48 rather than M3's 40: a target a thumb can hit in a moving car.  -->
         <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -95,13 +114,12 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
-                            <Setter Property="Opacity" Value="0.5" />
+                            <Setter Property="Opacity" Value="0.38" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="Opacity" Value="0.7" />
+                            <Setter Property="Opacity" Value="0.82" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -112,37 +130,36 @@
     <!--  Implicit Button style; variants below derive from ButtonBase, which MAUI needs as a named key.  -->
     <Style TargetType="Button" BasedOn="{StaticResource ButtonBase}" />
 
+    <!--  M3 filled button: the one main action of a screen.  -->
     <Style x:Key="ButtonPrimary" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
-        <Setter Property="TextColor" Value="{StaticResource Ground}" />
-        <Setter Property="BorderColor" Value="{StaticResource Accent}" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
     </Style>
 
+    <!--  M3 outlined button in the alarm colour: destructive actions such as clearing codes.  -->
     <Style x:Key="ButtonDanger" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{StaticResource Critical}" />
         <Setter Property="BorderColor" Value="{StaticResource Critical}" />
+        <Setter Property="BorderWidth" Value="1" />
     </Style>
 
     <Style TargetType="Entry">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
 
     <Style TargetType="SearchBar">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource TextMuted}" />
         <Setter Property="CancelButtonColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
     </Style>
 
-    <Style TargetType="Switch">
-        <Setter Property="OnColor" Value="{StaticResource Accent}" />
-        <Setter Property="ThumbColor" Value="{StaticResource TextPrimary}" />
+    <Style TargetType="Picker">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TitleColor" Value="{StaticResource TextMuted}" />
     </Style>
 
     <Style TargetType="ActivityIndicator">
@@ -155,12 +172,6 @@
 
     <Style TargetType="CheckBox">
         <Setter Property="Color" Value="{StaticResource Accent}" />
-    </Style>
-
-    <Style TargetType="Picker">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="TitleColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceAlt}" />
     </Style>
 
     <Style TargetType="BoxView">
@@ -177,16 +188,21 @@
         <Setter Property="RefreshColor" Value="{StaticResource Accent}" />
     </Style>
 
+    <!--
+        Top app bar on the surface tone, navigation bar one container step up. The bottom bar itself
+        is Material 3's BottomNavigationView, which draws the pill indicator behind the selected icon
+        from the theme's secondary container.
+    -->
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Shell.BackgroundColor" Value="{StaticResource Ground}" />
         <Setter Property="Shell.ForegroundColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="Shell.TitleColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="Shell.DisabledColor" Value="{StaticResource TextMuted}" />
         <Setter Property="Shell.UnselectedColor" Value="{StaticResource TextMuted}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
         <Setter Property="Shell.TabBarBackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource Accent}" />
-        <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource Accent}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource OnSecondaryContainer}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{StaticResource TextMuted}" />
     </Style>
 

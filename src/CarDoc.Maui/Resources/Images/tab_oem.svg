@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bottom-bar icon, outlined: the navigation bar tints it. -->
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+        <path d="M9.5 3.5 V 6.5 M 14.5 3.5 V 6.5 M 9.5 17.5 V 20.5 M 14.5 17.5 V 20.5" />
+        <path d="M3.5 9.5 H 6.5 M 3.5 14.5 H 6.5 M 17.5 9.5 H 20.5 M 17.5 14.5 H 20.5" />
+    </g>
+
+</svg>

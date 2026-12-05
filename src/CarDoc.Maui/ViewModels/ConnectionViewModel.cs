@@ -427,9 +427,6 @@ public partial class ConnectionViewModel : ObservableObject
 	/// <summary>True once the log has a line; the clear button hangs off it.</summary>
 	public bool HasLog => Log.Count > 0;
 
-	/// <summary>True while the log is empty, so the placeholder can explain what will appear.</summary>
-	public bool IsLogEmpty => Log.Count == 0;
-
 	/// <summary>
 	/// Reads the paired devices, or explains why the list is empty.
 	/// </summary>
@@ -710,7 +707,6 @@ public partial class ConnectionViewModel : ObservableObject
 	void NotifyLogDerived()
 	{
 		OnPropertyChanged(nameof(HasLog));
-		OnPropertyChanged(nameof(IsLogEmpty));
 	}
 
 	/// <summary>

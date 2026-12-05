@@ -6,7 +6,7 @@
 		would be untestable dead weight. Their Platforms/ folders have been deleted.
 	-->
 	<PropertyGroup>
-		<TargetFramework>net10.0-android</TargetFramework>
+		<TargetFramework>net11.0-android</TargetFramework>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>CarDoc</RootNamespace>
@@ -16,6 +16,18 @@
 
 		<!-- Compile XAML at build time instead of inflating it at runtime. -->
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<!--
+			SourceGen is also what C# expressions in XAML need ({!IsCritical} instead of an IsWarning
+			helper). The pre-GA docs gated them behind EnablePreviewFeatures; MAUI 11.0.10 compiles them
+			into typed bindings without it, so the app does not opt into preview runtime APIs.
+		-->
+
+		<!-- Material 3 Android widgets: text fields, switches, sliders, the Shell bottom bar. -->
+		<UseMaterial3>true</UseMaterial3>
+
+		<!-- Status and navigation bars take the Shell chrome colour instead of the window default. -->
+		<MauiAndroidSystemBarsUseMauiChrome>true</MauiAndroidSystemBarsUseMauiChrome>
 
 		<!-- Display name -->
 		<ApplicationTitle>CarDoc</ApplicationTitle>
@@ -31,12 +43,17 @@
 		<SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
+	<!-- Full ReadyToRun: a faster cold start on CoreCLR for a bigger APK. Release only. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<MauiEnableFullReadyToRun>true</MauiEnableFullReadyToRun>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B0E11" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" MonochromeFile="Resources\AppIcon\appiconmono.svg" Color="#0F1510" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B0E11" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0F1510" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -50,9 +67,9 @@
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.12" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
-		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<!--
 			sqlite-net-pcl 1.11.x already brings a complete, current SQLitePCLRaw stack: provider
 			e_sqlite3 3.0.3, core 3.0.3 and the SourceGear.sqlite3 3.53 native library, and it

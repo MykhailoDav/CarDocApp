@@ -56,9 +56,9 @@
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="12">
 
                 <!--  Who we are talking to  -->
-                <Border Style="{StaticResource CardRaised}">
+                <Border Style="{StaticResource CardHero}">
                     <VerticalStackLayout Spacing="4">
-                        <Label Style="{StaticResource LabelCaption}" Text="АВТОМОБІЛЬ" />
+                        <Label Style="{StaticResource LabelCaption}" Text="Автомобіль" />
                         <Label Style="{StaticResource LabelTitle}" Text="{Binding DisplayName}" />
                         <Label Style="{StaticResource LabelCaption}" Text="{Binding LinkMessage}" />
                         <Label Style="{StaticResource LabelCaption}"
@@ -103,7 +103,7 @@
                 </Border>
 
                 <!--  What the VIN decodes to, and what a lookup added on top of it  -->
-                <Label Style="{StaticResource LabelSectionHeader}" Text="ПАСПОРТНІ ДАНІ" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Паспортні дані" />
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasFacts}">
                     <VerticalStackLayout Spacing="0"
                                          BindableLayout.ItemsSource="{Binding Facts}"
@@ -115,7 +115,7 @@
                 </Border>
 
                 <!--  The plumbing: protocol, adapter, calibration identifier  -->
-                <Label Style="{StaticResource LabelSectionHeader}" Text="ЗВ'ЯЗОК І ЕЛЕКТРОНІКА" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Зв'язок і електроніка" />
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="4">
                         <Label Style="{StaticResource LabelCaption}" Text="Протокол обміну" />
@@ -140,7 +140,7 @@
                 </Border>
 
                 <!--  Which control units have answered us before  -->
-                <Label Style="{StaticResource LabelSectionHeader}" Text="МОДУЛІ, ЩО ВІДПОВІДАЛИ" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Модулі, що відповідали" />
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasEcus}">
                     <VerticalStackLayout Spacing="0"
                                          BindableLayout.ItemsSource="{Binding Ecus}"
