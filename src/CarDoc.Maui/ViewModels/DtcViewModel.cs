@@ -33,6 +33,12 @@ public sealed record DtcRow(
 {
 	/// <summary>The inverse of <see cref="IsCritical"/>: XAML has no negation without a converter.</summary>
 	public bool IsWarning => !IsCritical;
+
+	/// <summary>
+	/// The code alone. Rows from the extended scan carry the ECU header after it ("P1234  ·  7E0"),
+	/// and the backend must only ever see the five-character code.
+	/// </summary>
+	public string BareCode => Code.Split(' ', 2)[0];
 }
 
 /// <summary>
@@ -56,6 +62,7 @@ public partial class DtcViewModel : ObservableObject
 	readonly IObdConnection connection;
 	readonly IDtcCatalog catalog;
 	readonly IUdsClient uds;
+	readonly INavigationService navigation;
 
 	/// <param name="session">The one live session; read only - this view model never opens a link.</param>
 	/// <param name="connection">The session's current connection: modes 03, 07, 0A and 04 live here.</param>
@@ -64,17 +71,20 @@ public partial class DtcViewModel : ObservableObject
 		IObdSession session,
 		IObdConnection connection,
 		IDtcCatalog catalog,
-		IUdsClient uds)
+		IUdsClient uds,
+		INavigationService navigation)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(connection);
 		ArgumentNullException.ThrowIfNull(catalog);
 		ArgumentNullException.ThrowIfNull(uds);
+		ArgumentNullException.ThrowIfNull(navigation);
 
 		this.session = session;
 		this.connection = connection;
 		this.catalog = catalog;
 		this.uds = uds;
+		this.navigation = navigation;
 
 		// Partial properties cannot carry initialisers, so the defaults live here.
 		LinkMessage = DescribeState(session.State);
@@ -295,6 +305,28 @@ public partial class DtcViewModel : ObservableObject
 	}
 
 	bool CanClear() => IsConnected;
+
+	/// <summary>
+	/// Opens the AI explanation screen, for <paramref name="code"/> when one was tapped and empty
+	/// for manual entry otherwise. Works without a car: the explanation needs the backend, not the bus.
+	/// </summary>
+	[RelayCommand]
+	async Task ExplainCodeAsync(string? code)
+	{
+		var parameters = string.IsNullOrWhiteSpace(code)
+			? null
+			: new Dictionary<string, object> { ["code"] = code };
+
+		try
+		{
+			await navigation.GoToAsync(AppRoutes.Explain, parameters);
+		}
+		catch (Exception exception)
+		{
+			// A failed push leaves the user on a working list; it is not worth taking the app down.
+			StatusMessage = $"Не вдалося відкрити AI-пояснення: {exception.Message}";
+		}
+	}
 
 	/// <summary>
 	/// Session events arrive on whatever thread caused the transition - the polling loop, a socket

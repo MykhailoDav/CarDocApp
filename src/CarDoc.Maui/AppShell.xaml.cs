@@ -89,6 +89,7 @@ public partial class AppShell : Shell
 		// Re-registering the same route with the same target type is a no-op, so a second shell
 		// (a new window, a restart) does not trip the duplicate route check.
 		Routing.RegisterRoute(connectionRoute, typeof(ConnectionPage));
+		Routing.RegisterRoute(AppRoutes.Explain, typeof(ExplainPage));
 
 		ApplyState(session.State);
 		session.StateChanged += OnSessionStateChanged;

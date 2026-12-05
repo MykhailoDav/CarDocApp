@@ -43,7 +43,7 @@ Mitsubishi 2015-го віддають різні набори, і порожня
 | ● | Коди помилок: активні, очікувані, постійні | у розробці |
 | ○ | Нестандартні параметри виробника (Mode 21/22 за адресою блока) | заплановано |
 | ○ | Експорт сесії в CSV | заплановано |
-| ○ | AI-пояснення кодів помилок через власний backend | етап 2 |
+| ● | AI-пояснення кодів помилок через власний backend (FastAPI + Gemini) | готово, ЛР2 |
 
 ---
 
@@ -152,6 +152,7 @@ ATDPN  → A8                         ISO 15765-4, CAN 11 bit, 250 kbps
 ## Структура репозиторію
 
 ```
+backend/                  FastAPI-сервіс AI-пояснень кодів помилок (Gemini)
 src/
 ├── CarDoc.Core/          доменна логіка, без MAUI — парсери, PID, DTC, VIN
 └── CarDoc.Maui/           MAUI-застосунок, тільки Android
@@ -183,6 +184,66 @@ dotnet build src/CarDoc.Maui -f net10.0-android
 миттєві.
 
 Потрібен Android SDK та MAUI workload: `dotnet workload install maui-android`.
+
+---
+
+## AI-пояснення кодів помилок
+
+Користувач торкається коду на вкладці «Помилки» (або вводить його вручну), застосунок
+надсилає код на backend, backend просить Gemini пояснити його і повертає структуровану
+відповідь: назву, критичність, чи можна їхати, причини і кроки. API-ключ живе тільки
+в `backend/.env` на ноутбуці, у застосунок і в Git він не потрапляє.
+
+```
+Android (MAUI) ──HTTP JSON──▶ FastAPI backend ──HTTPS──▶ Gemini API
+   ExplainPage    POST /api/v1/dtc/explain      generateContent (JSON schema)
+```
+
+**1. Backend** (докладно — [backend/README.md](backend/README.md)):
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env            # вписати GEMINI_API_KEY
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --env-file .env
+```
+
+**2. Застосунок.** Зберіть і запустіть як звичайно. На екрані «AI-пояснення» у полі
+«Сервер CarDoc AI» вкажіть адресу backend:
+
+| Де запущено застосунок | Адреса |
+|---|---|
+| Android-емулятор | `http://10.0.2.2:8000` (за замовчуванням) |
+| Телефон у тій самій Wi-Fi, що й ноутбук | `http://<IP ноутбука>:8000`, IP: `ipconfig getifaddr en0` |
+
+**Приклад запиту і відповіді:**
+
+```bash
+curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d '{"code":"P0401"}'
+```
+
+```json
+{
+  "request_id": "3f9c1a7b2e10",
+  "code": "P0401",
+  "system": "powertrain",
+  "manufacturer_specific": false,
+  "title": "Недостатня витрата в системі EGR",
+  "severity": "medium",
+  "drive_advice": "caution",
+  "summary": "…",
+  "possible_causes": ["…"],
+  "recommended_actions": ["…"],
+  "model": "gemini-3.8-flash",
+  "latency_ms": 2140,
+  "disclaimer": "Пояснення згенероване AI і є довідковим…"
+}
+```
+
+Помилки приходять в одному форматі: `{"error": {"code": "invalid_input", "message": "…", "request_id": "…"}}`
+з кодами 422 (некоректний код), 502 (AI повернув непридатну відповідь), 503 (AI недоступний
+або не налаштований), 504 (AI не відповів вчасно).
 
 ---
 

@@ -115,6 +115,14 @@ public static class ServiceRegistration
 
 		services.AddSingleton<IObdSession, ObdSession>();
 
+		// ---- CarDoc AI backend: trouble code explanations -----------------------------------
+		// The address lives in Preferences because it is a property of today's network (emulator
+		// or a phone on the laptop's Wi-Fi), not of the build.
+		services.AddSingleton<BackendSettings>();
+		services.AddHttpClient(DtcExplainApiClient.HttpClientName);
+		services.AddSingleton<DtcExplainApiClient>();
+		services.AddSingleton<INavigationService, ShellNavigationService>();
+
 		return services;
 	}
 }

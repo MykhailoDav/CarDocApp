@@ -32,4 +32,13 @@ public partial class DtcPage : ContentPage
 		viewModel.OnDisappearing();
 		base.OnDisappearing();
 	}
+
+	/// <summary>A tapped row opens the AI explanation of its code.</summary>
+	void OnDtcRowTapped(object? sender, TappedEventArgs e)
+	{
+		if (sender is BindableObject { BindingContext: DtcRow row })
+		{
+			viewModel.ExplainCodeCommand.Execute(row.BareCode);
+		}
+	}
 }

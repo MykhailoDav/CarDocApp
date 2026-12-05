@@ -16,6 +16,11 @@
 
         <DataTemplate x:Key="DtcRowTemplate" x:DataType="vm:DtcRow">
             <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <!--  A tap opens the AI explanation of this code. Handled in code-behind, so the row
+                      template needs no RelativeSource binding back to the page's view model.  -->
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnDtcRowTapped" />
+                </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="4,*" ColumnSpacing="12">
                     <!--  The zone stripe: confirmed and permanent are critical, pending is a warning.  -->
                     <BoxView Grid.Column="0"
@@ -51,6 +56,10 @@
                                TextColor="{StaticResource Warning}"
                                IsVisible="{Binding IsManufacturerSpecific}"
                                Text="Код виробника — значення визначає марка автомобіля, загальний словник для нього ненадійний." />
+
+                        <Label Style="{StaticResource LabelCaption}"
+                               TextColor="{StaticResource Accent}"
+                               Text="Торкніться, щоб отримати AI-пояснення ›" />
                     </VerticalStackLayout>
                 </Grid>
             </Border>
@@ -71,6 +80,10 @@
                             <Label IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
                         </VerticalStackLayout>
                     </Border>
+
+                    <!--  Manual entry: the explanation needs the backend, not a connected car.  -->
+                    <Button Text="AI-пояснення коду вручну"
+                            Command="{Binding ExplainCodeCommand}" />
 
                     <!--  Mode 03: confirmed faults, the ones that light the MIL  -->
                     <Grid ColumnDefinitions="*,Auto">

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	The CarDoc AI backend runs on the developer's laptop and is reached over plain HTTP: through
+	10.0.2.2 from the emulator, through the laptop's LAN address from a phone on the same Wi-Fi.
+	A LAN address cannot be listed in advance, so cleartext is allowed app-wide. Everything public
+	the app talks to (NHTSA vPIC) is HTTPS anyway. A build that talks to a hosted backend must
+	switch this off and use HTTPS - see docs/kb/known-limitations.md.
+-->
+<network-security-config>
+	<base-config cleartextTrafficPermitted="true" />
+</network-security-config>

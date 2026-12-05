@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CarDoc.ViewModels"
+             x:Class="CarDoc.Views.ExplainPage"
+             x:DataType="vm:ExplainViewModel"
+             Title="AI-пояснення">
+
+    <!--
+        One code in, one explanation out. Exactly one of the four state blocks below is visible:
+        idle hint, loading, error with retry, result. The code entry stays filled in through all of
+        them, so a retry after a failure is one tap and never a retype.
+    -->
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="BulletTemplate" x:DataType="x:String">
+            <Grid ColumnDefinitions="16,*" Margin="0,2">
+                <Label Grid.Column="0" Text="•" TextColor="{StaticResource TextMuted}" />
+                <Label Grid.Column="1" Text="{Binding .}" LineBreakMode="WordWrap" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
+
+            <Border Style="{StaticResource CardRaised}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource LabelCaption}" Text="КОД НЕСПРАВНОСТІ" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0"
+                               FontFamily="JetBrainsMono"
+                               Keyboard="Text"
+                               MaxLength="16"
+                               Placeholder="наприклад P0401"
+                               ReturnCommand="{Binding ExplainCommand}"
+                               Text="{Binding Code}" />
+                        <Button Grid.Column="1"
+                                Style="{StaticResource ButtonPrimary}"
+                                Text="Пояснити"
+                                Command="{Binding ExplainCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Idle: what this screen does, before anything was asked  -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsIdle}">
+                <Label Style="{StaticResource LabelCaption}"
+                       Text="Введіть код або торкніться коду на вкладці «Помилки». Сервер CarDoc попросить AI пояснити його простою мовою: що зламалось, чи можна їхати і що перевірити." />
+            </Border>
+
+            <!--  Loading  -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsLoading}">
+                <HorizontalStackLayout Spacing="12">
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" VerticalOptions="Center" />
+                    <Label Text="AI аналізує код…" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!--  Error: what went wrong, in words, and the way out  -->
+            <Border Style="{StaticResource Card}"
+                    Stroke="{StaticResource CriticalBrush}"
+                    IsVisible="{Binding HasError}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" Text="НЕ ВДАЛОСЯ ОТРИМАТИ ПОЯСНЕННЯ" TextColor="{StaticResource Critical}" />
+                    <Label Text="{Binding ErrorMessage}" LineBreakMode="WordWrap" />
+                    <Button Text="Повторити" Command="{Binding ExplainCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Success  -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasResult}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Label Grid.Column="0" Style="{StaticResource ValueMono}" Text="{Binding Result.Code}" />
+                        <Border Grid.Column="1"
+                                Style="{StaticResource CardRaised}"
+                                Padding="8,4"
+                                HorizontalOptions="End"
+                                VerticalOptions="Center">
+                            <Label Style="{StaticResource LabelCaption}" Text="{Binding SeverityText}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="low">
+                                        <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="medium">
+                                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="high">
+                                        <Setter Property="TextColor" Value="{StaticResource Critical}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Result.Severity}" Value="critical">
+                                        <Setter Property="TextColor" Value="{StaticResource Critical}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </Grid>
+
+                    <Label Style="{StaticResource LabelTitle}" Text="{Binding Result.Title}" />
+                    <Label Text="{Binding DriveAdviceText}" TextColor="{StaticResource Warning}" />
+                    <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
+
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.PossibleCauses}"
+                                         BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
+
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО ЗРОБИТИ" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.RecommendedActions}"
+                                         BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
+
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Label Style="{StaticResource LabelCaption}" Text="{Binding Result.Disclaimer}" />
+                    <Label Style="{StaticResource ValueMonoSmall}" FontSize="11" Text="{Binding MetaText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Where the backend is. 10.0.2.2 is the laptop as seen from the emulator.  -->
+            <Label Style="{StaticResource LabelSectionHeader}" Text="СЕРВЕР CARDOC AI" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0"
+                               FontFamily="JetBrainsMono"
+                               FontSize="13"
+                               Keyboard="Url"
+                               Text="{Binding BackendUrl}" />
+                        <Button Grid.Column="1" Text="Зберегти" Command="{Binding SaveBackendUrlCommand}" />
+                    </Grid>
+                    <Label Style="{StaticResource LabelCaption}" Text="{Binding BackendUrlMessage}" />
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="Емулятор: http://10.0.2.2:8000. Телефон у тій самій Wi-Fi: IP ноутбука, наприклад http://192.168.0.10:8000." />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

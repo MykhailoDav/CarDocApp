@@ -43,7 +43,7 @@ Mitsubishi expose different PID sets, and an empty "—" tile is worse than no t
 | ● | Trouble codes: active, pending, permanent | in progress |
 | ○ | Manufacturer-specific parameters (Mode 21/22 by module address) | planned |
 | ○ | CSV session export | planned |
-| ○ | Plain-language fault explanations via a dedicated backend | phase 2 |
+| ● | Plain-language fault explanations via a dedicated backend (FastAPI + Gemini) | done |
 
 ---
 
@@ -182,6 +182,24 @@ select `OBDII` in the app and connect. The first connection to an unfamiliar car
 seconds detecting the bus protocol; subsequent ones are instant.
 
 Requires the Android SDK and the MAUI workload: `dotnet workload install maui-android`.
+
+---
+
+## AI fault explanations
+
+Tap a code on the Faults tab (or type one in), the app sends it to the CarDoc backend, and the
+backend asks Gemini for a structured explanation: title, severity, whether it is safe to drive,
+likely causes and next steps. The API key stays in `backend/.env` on the laptop.
+
+```bash
+cd backend && python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt && cp .env.example .env   # set GEMINI_API_KEY
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --env-file .env
+```
+
+The app talks to `http://10.0.2.2:8000` (the host as seen from the emulator) by default; on a
+phone, enter the laptop's LAN address on the explanation screen. See
+[backend/README.md](backend/README.md) for the API.
 
 ---
 
