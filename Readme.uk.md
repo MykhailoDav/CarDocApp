@@ -264,6 +264,42 @@ AI-пояснення. Тести: `dotnet test tests/CarDoc.Core.Tests --filter
 
 ---
 
+## Збірка APK і перевірка (ЛР7)
+
+**Вимоги до середовища:** .NET SDK 10, `dotnet workload install maui-android`, Android SDK
+(API 35), JDK 17; Python 3.11+ для backend; ключ Gemini з
+[Google AI Studio](https://aistudio.google.com/apikey).
+
+```bash
+# 1. Тести
+dotnet test tests/CarDoc.Core.Tests
+cd backend && pytest -q && cd ..
+
+# 2. Навчальна debug-збірка APK (підписана debug-ключем)
+dotnet build src/CarDoc.Maui -f net10.0-android -c Debug
+#    → src/CarDoc.Maui/bin/Debug/net10.0-android/com.cardoc.diagnostics-Signed.apk
+
+# 3. Встановлення на емулятор або телефон з увімкненою USB-налагодженням
+adb install -r src/CarDoc.Maui/bin/Debug/net10.0-android/com.cardoc.diagnostics-Signed.apk
+
+# 4. Backend на ноутбуці
+cd backend && source .venv/bin/activate
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --env-file .env
+```
+
+**Адреса backend у застосунку:** вкладка «Помилки» → «AI-пояснення коду вручну» → поле «Сервер
+CarDoc AI». Емулятор — `http://10.0.2.2:8000`. Телефон — `http://<IP ноутбука>:8000`, IP
+на macOS: `ipconfig getifaddr en0`. Якщо телефон не бачить сервер, дозвольте вхідні з'єднання
+для Python у брандмауері macOS.
+
+**Швидка перевірка:** `curl http://<адреса>:8000/health` має показати `"ai_configured": true`
+і `"catalog_entries": 708`. Далі в застосунку: Підключення → Демо → «Помилки» → торкнутися
+P0401 → пояснення з рядком «Звірено з довідником CarDoc».
+
+Фінальна версія позначається тегом `lab7-final`: `git tag lab7-final && git push origin lab7-final`.
+
+---
+
 ## Дорожня карта
 
 **Етап 1 — збір даних** *(поточний)*

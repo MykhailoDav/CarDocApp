@@ -12,7 +12,7 @@ and shows it in plain language instead of hexadecimal.
 [![ELM327](https://img.shields.io/badge/ELM327-v1.5%20verified-0C8F58)](#verified-hardware)
 [![Status](https://img.shields.io/badge/status-work%20in%20progress-F5B942)](#roadmap)
 
-[Українською](README.uk.md)
+[Українською](Readme.uk.md)
 
 </div>
 

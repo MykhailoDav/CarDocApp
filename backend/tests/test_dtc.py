@@ -34,3 +34,6 @@ def test_manufacturer_specific_rule_matches_the_app():
     assert is_manufacturer_specific("P3000")
     assert not is_manufacturer_specific("P0401")
     assert not is_manufacturer_specific("P2002")
+    assert is_manufacturer_specific("B223D")
+    assert is_manufacturer_specific("U2100")
+    assert not is_manufacturer_specific("U0100")

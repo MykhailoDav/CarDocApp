@@ -149,7 +149,11 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 
 	partial void OnUseDemoAnswersChanged(bool value) => backendSettings.UseFakeExplanations = value;
 
-	/// <summary>Shell hands over ?code=P0401 when the screen is opened from the fault list.</summary>
+	/// <summary>
+	/// Shell hands over ?code=P0401 when the screen is opened from the fault list or from a saved
+	/// entry. The tap on the code IS the user's request, so the explanation starts right away
+	/// instead of waiting for a second tap on "Пояснити" (lab 7 fix).
+	/// </summary>
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -160,6 +164,12 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 			Result = null;
 			ErrorMessage = string.Empty;
 			State = ExplainUiState.Idle;
+			RefreshVehicle();
+
+			if (ExplainCommand.CanExecute(null))
+			{
+				ExplainCommand.Execute(null);
+			}
 		}
 	}
 

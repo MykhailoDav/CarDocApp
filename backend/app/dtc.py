@@ -52,5 +52,9 @@ def system_of(code: str) -> str:
 
 
 def is_manufacturer_specific(code: str) -> bool:
-    """Second character 1 or 3: only the make's own documentation knows what it means."""
-    return code[1] in ("1", "3")
+    """Only the make's own documentation knows what the code means.
+
+    Second character 1 or 3, or 2 outside the powertrain: SAE J2012 gives B2xxx, C2xxx and U2xxx
+    to the manufacturer (B223D is Mitsubishi's), while P2xxx is generic.
+    """
+    return code[1] in ("1", "3") or (code[1] == "2" and code[0] in ("B", "C", "U"))
