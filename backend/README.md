@@ -26,12 +26,22 @@ requests get a controlled `503 ai_not_configured`.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | liveness, version, whether AI is configured |
-| POST | `/api/v1/dtc/explain` | explanation of one trouble code |
+| POST | `/api/v1/dtc/explain` | explanation of one trouble code, grounded in the CarDoc DTC catalog and optional live readings |
 
 ```bash
 curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d '{"code":"P0401"}'
 curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d '{"code":"HELLO"}'   # 422
 ```
+
+## Evaluation (lab 6, lab 7)
+
+```bash
+python eval/run_eval.py              # grounded version, all 13 control cases
+python eval/run_eval.py --baseline   # same cases with use_catalog=false (lab 2-3 behaviour)
+```
+
+Results go to `eval/results/` as Markdown and CSV. The script checks what can be checked
+mechanically; whether each explanation is right is judged by hand against the `criterion` column.
 
 ## Tests
 

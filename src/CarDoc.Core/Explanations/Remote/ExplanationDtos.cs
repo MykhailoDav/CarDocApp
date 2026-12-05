@@ -5,10 +5,21 @@ namespace CarDoc.Core.Explanations.Remote;
 // The backend's JSON, and nothing else. Internal on purpose: no screen, view model or store may
 // depend on these shapes. ExplanationMapper is the only way in or out.
 
-/// <summary>Body of POST /api/v1/dtc/explain. A null vehicle is left out of the JSON.</summary>
-sealed record ExplainRequestDto(string Code, VehicleContextDto? Vehicle);
+/// <summary>Body of POST /api/v1/dtc/explain. Null vehicle and readings are left out of the JSON.</summary>
+sealed record ExplainRequestDto(string Code, VehicleContextDto? Vehicle, List<ReadingDto>? Readings);
 
 sealed record VehicleContextDto(string? Make, string? Model, int? Year);
+
+sealed record ReadingDto(string Name, double Value, string Unit);
+
+sealed record GroundingDto
+{
+	public bool CatalogMatch { get; init; }
+
+	public string? CatalogTitle { get; init; }
+
+	public int ReadingsUsed { get; init; }
+}
 
 /// <summary>Successful answer of POST /api/v1/dtc/explain.</summary>
 sealed record ExplanationDto
@@ -20,6 +31,9 @@ sealed record ExplanationDto
 	public string? System { get; init; }
 
 	public bool ManufacturerSpecific { get; init; }
+
+	/// <summary>"ok" or "insufficient_data"; absent in answers from before lab 6.</summary>
+	public string? Status { get; init; }
 
 	public string? Title { get; init; }
 
@@ -34,6 +48,8 @@ sealed record ExplanationDto
 	public List<string>? PossibleCauses { get; init; }
 
 	public List<string>? RecommendedActions { get; init; }
+
+	public GroundingDto? Grounding { get; init; }
 
 	public string? Model { get; init; }
 

@@ -15,6 +15,12 @@ public enum ExplainUiState
 	/// <summary>An explanation is shown.</summary>
 	Success,
 
+	/// <summary>
+	/// The request succeeded but the answer is "nobody knows what this code means" (lab 6). Not an
+	/// error - nothing failed - and not a result either: shown on its own card with what to do next.
+	/// </summary>
+	NoResult,
+
 	/// <summary>A categorised failure is shown, with retry when retrying can help.</summary>
 	Error,
 }

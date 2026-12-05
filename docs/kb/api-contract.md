@@ -6,7 +6,7 @@
 ## GET /health
 
 ```json
-{ "status": "ok", "version": "0.1.0", "ai_configured": true, "model": "gemini-3.8-flash" }
+{ "status": "ok", "version": "0.2.0", "ai_configured": true, "model": "gemini-3.8-flash", "catalog_entries": 708 }
 ```
 
 `ai_configured: false` означає, що backend запущено без `GEMINI_API_KEY`.
@@ -26,7 +26,14 @@
 Коректний: `{"code": "p0401", "vehicle": {"make": "Renault", "model": "Grand Espace", "year": 2010}}`.
 Некоректні: `{"code": "HELLO"}` → 422, `{"code": "P0401", "vehicle": {"year": 1800}}` → 422.
 
-Поле `vehicle` додано в ЛР3 зворотно сумісно: запит без нього працює як раніше.
+| `readings` | array \| null | ні | до 12 поточних показників (з ЛР6) |
+| `readings[].name` | string | так | 1–40 символів |
+| `readings[].value` | number | так | скінченне число (NaN, Infinity → 422) |
+| `readings[].unit` | string | ні | до 12 символів |
+| `use_catalog` | bool | ні | за замовчуванням `true`; `false` — поведінка ЛР2–3 без довідника, тільки для оцінювання |
+
+Поле `vehicle` додано в ЛР3, `readings` і `use_catalog` — у ЛР6, усі зворотно сумісно: запит
+`{"code": "P0401"}` працює як у ЛР2.
 Перед вставкою в промпт значення очищуються від керуючих символів і переносів рядка.
 
 ### Відповідь 200
@@ -37,6 +44,7 @@
 | `code` | string | нормалізований код |
 | `system` | `powertrain` \| `chassis` \| `body` \| `network` | за першою літерою |
 | `manufacturer_specific` | bool | друга цифра 1 або 3 |
+| `status` | `ok` \| `insufficient_data` | з ЛР6: чи відоме значення коду |
 | `title` | string | до 120 символів |
 | `vehicle_label` | string \| null | «Renault Grand Espace 2010», якщо в запиті було авто |
 | `severity` | `low` \| `medium` \| `high` \| `critical` | |
@@ -44,6 +52,9 @@
 | `summary` | string | до 1200 символів |
 | `possible_causes` | string[] | до 5 |
 | `recommended_actions` | string[] | до 5 |
+| `grounding.catalog_match` | bool | з ЛР6: код знайдено в довіднику CarDoc |
+| `grounding.catalog_title` | string \| null | опис з довідника |
+| `grounding.readings_used` | int | скільки показників передано моделі |
 | `model` | string | модель Gemini |
 | `latency_ms` | int | час обробки на backend |
 | `disclaimer` | string | фіксоване застереження |

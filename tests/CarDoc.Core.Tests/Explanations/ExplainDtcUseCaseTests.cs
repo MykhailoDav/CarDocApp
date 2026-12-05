@@ -116,6 +116,47 @@ public sealed class ExplainDtcUseCaseTests
 		repository.LastQuery!.Vehicle.Should().Be(new ExplanationVehicle("Renault", "Grand Espace", 2010));
 	}
 
+	[Fact]
+	public async Task InsufficientData_IsShownButNeverSaved()
+	{
+		var unknown = Sample("P1234") with { Status = ExplanationStatus.InsufficientData };
+
+		var outcome = await CreateUseCase(new AlwaysAnswers(unknown)).ExecuteAsync("P1234", null, CancellationToken.None);
+
+		outcome.Result.IsSuccess.Should().BeTrue();
+		outcome.Result.Value!.Status.Should().Be(ExplanationStatus.InsufficientData);
+		outcome.SavedToHistory.Should().BeFalse();
+		history.Entries.Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task Readings_AreCleanedAndCapped()
+	{
+		var readings = new List<LiveReadingSnapshot>
+		{
+			new("Температура ОР", 62, "°C"),
+			new("температура ор", 63, "°C"),
+			new(" ", 1, string.Empty),
+			new("NaN", double.NaN, string.Empty),
+		};
+		readings.AddRange(Enumerable.Range(0, 20).Select(static i => new LiveReadingSnapshot($"p{i}", i, string.Empty)));
+
+		await CreateUseCase().ExecuteAsync("P0128", null, readings, CancellationToken.None);
+
+		var sent = repository.LastQuery!.Readings!;
+		sent.Should().HaveCount(ExplainDtcUseCase.MaxReadings);
+		sent[0].Should().Be(new LiveReadingSnapshot("Температура ОР", 62, "°C"));
+		sent.Should().NotContain(reading => reading.Name == "NaN" || string.IsNullOrWhiteSpace(reading.Name));
+	}
+
+	[Fact]
+	public async Task NoReadings_AreSentAsNull()
+	{
+		await CreateUseCase().ExecuteAsync("P0128", null, [], CancellationToken.None);
+
+		repository.LastQuery!.Readings.Should().BeNull();
+	}
+
 	internal static DtcExplanation Sample(string code) => new(
 		RequestId: "abc123",
 		Code: code,

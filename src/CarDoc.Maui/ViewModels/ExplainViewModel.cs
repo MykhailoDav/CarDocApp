@@ -45,6 +45,8 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		BackendUrl = backendSettings.BaseUrl;
 		BackendUrlMessage = string.Empty;
 		UseVehicle = true;
+		ReadingsText = string.Empty;
+		UseReadings = true;
 		UseDemoAnswers = backendSettings.UseFakeExplanations;
 		RefreshVehicle();
 	}
@@ -54,6 +56,7 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	[NotifyPropertyChangedFor(nameof(IsLoading))]
 	[NotifyPropertyChangedFor(nameof(HasResult))]
 	[NotifyPropertyChangedFor(nameof(HasError))]
+	[NotifyPropertyChangedFor(nameof(HasNoResult))]
 	[NotifyCanExecuteChangedFor(nameof(ExplainCommand))]
 	[NotifyCanExecuteChangedFor(nameof(RetryCommand))]
 	public partial ExplainUiState State { get; set; }
@@ -65,6 +68,8 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	public bool HasResult => State == ExplainUiState.Success;
 
 	public bool HasError => State == ExplainUiState.Error;
+
+	public bool HasNoResult => State == ExplainUiState.NoResult;
 
 	/// <summary>The code as typed or handed over from the fault list. Survives every failure.</summary>
 	[ObservableProperty]
@@ -86,7 +91,11 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	[NotifyPropertyChangedFor(nameof(ResultVehicleText))]
 	[NotifyPropertyChangedFor(nameof(HasResultVehicle))]
 	[NotifyPropertyChangedFor(nameof(IsDemoResult))]
+	[NotifyPropertyChangedFor(nameof(GroundingText))]
 	public partial DtcExplanation? Result { get; set; }
+
+	/// <summary>"Звірено з довідником CarDoc · враховано 2 показники", or empty for old answers.</summary>
+	public string GroundingText => ExplanationText.GroundingText(Result?.Grounding);
 
 	public string SeverityText => ExplanationText.SeverityText(Result?.Severity);
 
@@ -116,6 +125,17 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 	/// <summary>Whether the car is sent along with the code. On by default when it is known.</summary>
 	[ObservableProperty]
 	public partial bool UseVehicle { get; set; }
+
+	/// <summary>"Буде надіслано показників: 5" while connected and polling, empty otherwise.</summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasReadings))]
+	public partial string ReadingsText { get; set; }
+
+	public bool HasReadings => ReadingsText.Length > 0;
+
+	/// <summary>Whether live values go along with the code (lab 6). On by default when there are any.</summary>
+	[ObservableProperty]
+	public partial bool UseReadings { get; set; }
 
 	[ObservableProperty]
 	public partial string BackendUrl { get; set; }
@@ -202,10 +222,17 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 
 		try
 		{
-			var outcome = await explainUseCase.ExecuteAsync(Code, BuildVehicle(), cancellationToken);
+			var outcome = await explainUseCase.ExecuteAsync(Code, BuildVehicle(), BuildReadings(), cancellationToken);
 			var result = outcome.Result;
 
-			if (result.IsSuccess)
+			if (result.IsSuccess && result.Value.Status == ExplanationStatus.InsufficientData)
+			{
+				// Processed fine, but nobody knows this code: its own card, not an error and not saved.
+				Result = result.Value;
+				SavedMessage = string.Empty;
+				State = ExplainUiState.NoResult;
+			}
+			else if (result.IsSuccess)
 			{
 				Result = result.Value;
 				SavedMessage = outcome.SavedToHistory
@@ -243,6 +270,36 @@ public partial class ExplainViewModel : ObservableObject, IQueryAttributable
 		var profile = session.Profile;
 		var parts = new[] { profile?.Make, profile?.Model, profile?.ModelYear?.ToString(CultureInfo.InvariantCulture) };
 		VehicleText = string.Join(' ', parts.Where(static part => !string.IsNullOrWhiteSpace(part)));
+
+		var count = CollectReadings().Count;
+		ReadingsText = count > 0 ? $"Буде надіслано поточних показників: {count}" : string.Empty;
+	}
+
+	/// <summary>The latest successful value of every polled parameter, while the car is connected.</summary>
+	List<LiveReadingSnapshot> CollectReadings()
+	{
+		if (session.State != ObdSessionState.Connected)
+		{
+			return [];
+		}
+
+		return session.LatestReadings.Values
+			.Where(static reading => reading.IsSuccess)
+			.Select(static reading => new LiveReadingSnapshot(reading.Definition.Name, reading.Value!.Value, reading.Definition.Unit))
+			.Take(ExplainDtcUseCase.MaxReadings)
+			.ToList();
+	}
+
+	/// <summary>Live values for the request, or null when there are none or the user switched them off.</summary>
+	List<LiveReadingSnapshot>? BuildReadings()
+	{
+		if (!UseReadings)
+		{
+			return null;
+		}
+
+		var readings = CollectReadings();
+		return readings.Count > 0 ? readings : null;
 	}
 
 	/// <summary>The car for the request, or null when it is unknown or the user switched it off.</summary>

@@ -47,6 +47,20 @@ public sealed class ExplanationExtensionTests
 	}
 
 	[Fact]
+	public void StorageFormat_KeepsLab6Grounding()
+	{
+		var original = ExplainDtcUseCaseTests.Sample("P0128") with
+		{
+			Grounding = new ExplanationGrounding(true, "Термостат: температура нижча за робочу", 2),
+		};
+
+		var restored = ExplanationStorageFormat.Deserialize(ExplanationStorageFormat.Serialize(original));
+
+		restored!.Grounding.Should().Be(original.Grounding);
+		restored.Status.Should().Be(ExplanationStatus.Ok);
+	}
+
+	[Fact]
 	public void StorageFormat_ReadsARowWrittenByTheLab4Version()
 	{
 		// Lab 4 stored the backend's raw JSON. The refactored store must still show those rows.

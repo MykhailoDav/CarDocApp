@@ -20,7 +20,8 @@ static class ExplanationMapper
 			|| string.IsNullOrWhiteSpace(dto.Summary)
 			|| ParseSeverity(dto.Severity) is not { } severity
 			|| ParseDriveAdvice(dto.DriveAdvice) is not { } driveAdvice
-			|| ParseSystem(dto.System) is not { } system)
+			|| ParseSystem(dto.System) is not { } system
+			|| ParseStatus(dto.Status) is not { } status)
 		{
 			return null;
 		}
@@ -39,7 +40,11 @@ static class ExplanationMapper
 			dto.RecommendedActions ?? [],
 			dto.Model ?? string.Empty,
 			dto.LatencyMs,
-			dto.Disclaimer ?? string.Empty);
+			dto.Disclaimer ?? string.Empty,
+			status,
+			dto.Grounding is { } grounding
+				? new ExplanationGrounding(grounding.CatalogMatch, grounding.CatalogTitle, grounding.ReadingsUsed)
+				: null);
 	}
 
 	public static ExplanationDto ToDto(DtcExplanation explanation)
@@ -62,8 +67,22 @@ static class ExplanationMapper
 			Model = explanation.Model,
 			LatencyMs = explanation.LatencyMs,
 			Disclaimer = explanation.Disclaimer,
+			Status = explanation.Status == ExplanationStatus.InsufficientData ? "insufficient_data" : "ok",
+			Grounding = explanation.Grounding is { } grounding
+				? new GroundingDto
+				{
+					CatalogMatch = grounding.CatalogMatch,
+					CatalogTitle = grounding.CatalogTitle,
+					ReadingsUsed = grounding.ReadingsUsed,
+				}
+				: null,
 		};
 	}
+
+	public static List<ReadingDto>? ToDto(IReadOnlyList<LiveReadingSnapshot>? readings) =>
+		readings is null || readings.Count == 0
+			? null
+			: readings.Select(static reading => new ReadingDto(reading.Name, reading.Value, reading.Unit)).ToList();
 
 	public static VehicleContextDto? ToDto(ExplanationVehicle? vehicle) =>
 		vehicle is null || vehicle.IsEmpty ? null : new VehicleContextDto(vehicle.Make, vehicle.Model, vehicle.Year);
@@ -74,6 +93,14 @@ static class ExplanationMapper
 		"medium" => ExplanationSeverity.Medium,
 		"high" => ExplanationSeverity.High,
 		"critical" => ExplanationSeverity.Critical,
+		_ => null,
+	};
+
+	/// <summary>Absent means an answer from before lab 6, which always carried a known meaning.</summary>
+	static ExplanationStatus? ParseStatus(string? value) => value switch
+	{
+		null or "ok" => ExplanationStatus.Ok,
+		"insufficient_data" => ExplanationStatus.InsufficientData,
 		_ => null,
 	};
 

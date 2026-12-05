@@ -30,7 +30,23 @@ public sealed class ExplainDtcUseCase
 		this.history = history;
 	}
 
-	public async Task<ExplainOutcome> ExecuteAsync(string? code, ExplanationVehicle? vehicle, CancellationToken cancellationToken)
+	/// <summary>The most live values sent with one request; the backend refuses more.</summary>
+	public const int MaxReadings = 12;
+
+	/// <summary>Code and car only: the lab 2-5 call, kept for callers that have no live values.</summary>
+	public Task<ExplainOutcome> ExecuteAsync(string? code, ExplanationVehicle? vehicle, CancellationToken cancellationToken) =>
+		ExecuteAsync(code, vehicle, null, cancellationToken);
+
+	/// <summary>Validates, asks, and keeps only a usable, real answer.</summary>
+	/// <param name="code">As typed or tapped; spaces and dashes are tolerated.</param>
+	/// <param name="vehicle">The car, or null; an all-empty car is not sent.</param>
+	/// <param name="readings">Live values when connected; non-finite and unnamed ones are dropped, at most <see cref="MaxReadings"/>.</param>
+	/// <param name="cancellationToken">The screen's token.</param>
+	public async Task<ExplainOutcome> ExecuteAsync(
+		string? code,
+		ExplanationVehicle? vehicle,
+		IReadOnlyList<LiveReadingSnapshot>? readings,
+		CancellationToken cancellationToken)
 	{
 		if (!TryNormalize(code, out var normalized))
 		{
@@ -40,10 +56,11 @@ public sealed class ExplainDtcUseCase
 			return new ExplainOutcome(ExplanationResult.Fail(ExplanationErrorKind.InvalidInput, message), false);
 		}
 
-		var query = new ExplanationQuery(normalized, vehicle is { IsEmpty: false } ? vehicle : null);
+		var query = new ExplanationQuery(normalized, vehicle is { IsEmpty: false } ? vehicle : null, CleanReadings(readings));
 		var result = await repository.ExplainAsync(query, cancellationToken).ConfigureAwait(false);
 
-		if (!result.IsSuccess || result.Value.IsDemo)
+		// Only a usable, real answer is history: not a failure, not a demo, not "nobody knows this code".
+		if (!result.IsSuccess || result.Value.IsDemo || result.Value.Status != ExplanationStatus.Ok)
 		{
 			return new ExplainOutcome(result, false);
 		}
@@ -57,6 +74,22 @@ public sealed class ExplainDtcUseCase
 		{
 			return new ExplainOutcome(result, false);
 		}
+	}
+
+	static IReadOnlyList<LiveReadingSnapshot>? CleanReadings(IReadOnlyList<LiveReadingSnapshot>? readings)
+	{
+		if (readings is null)
+		{
+			return null;
+		}
+
+		var clean = readings
+			.Where(static reading => !string.IsNullOrWhiteSpace(reading.Name) && double.IsFinite(reading.Value))
+			.DistinctBy(static reading => reading.Name, StringComparer.OrdinalIgnoreCase)
+			.Take(MaxReadings)
+			.ToList();
+
+		return clean.Count == 0 ? null : clean;
 	}
 
 	/// <summary>Same rule as the backend: spaces and dashes are dropped, then the J2012 shape is checked.</summary>

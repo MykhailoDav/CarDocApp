@@ -38,6 +38,7 @@ public partial class ExplainHistoryDetailViewModel : ObservableObject, IQueryAtt
 	[NotifyPropertyChangedFor(nameof(DriveAdviceText))]
 	[NotifyPropertyChangedFor(nameof(VehicleText))]
 	[NotifyPropertyChangedFor(nameof(HasVehicle))]
+	[NotifyPropertyChangedFor(nameof(GroundingText))]
 	public partial DtcExplanation? Item { get; set; }
 
 	public bool HasItem => Item is not null;
@@ -49,6 +50,8 @@ public partial class ExplainHistoryDetailViewModel : ObservableObject, IQueryAtt
 	public string VehicleText => ExplanationText.VehicleText(Item?.VehicleLabel);
 
 	public bool HasVehicle => VehicleText.Length > 0;
+
+	public string GroundingText => ExplanationText.GroundingText(Item?.Grounding);
 
 	/// <summary>"Збережено 05.12.2026 16:42 · gemini-3.8-flash".</summary>
 	[ObservableProperty]

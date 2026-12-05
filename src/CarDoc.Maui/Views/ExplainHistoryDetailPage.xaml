@@ -40,6 +40,7 @@
                         <Label Style="{StaticResource LabelCaption}" IsVisible="{Binding HasVehicle}" Text="{Binding VehicleText}" />
                         <Label Text="{Binding DriveAdviceText}" TextColor="{StaticResource Warning}" />
                         <Label Text="{Binding Item.Summary}" LineBreakMode="WordWrap" />
+                        <Label Style="{StaticResource LabelCaption}" TextColor="{StaticResource Accent}" Text="{Binding GroundingText}" />
 
                         <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Item.PossibleCauses}"

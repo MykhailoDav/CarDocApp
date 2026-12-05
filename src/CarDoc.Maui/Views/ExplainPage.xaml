@@ -50,6 +50,15 @@
                         </VerticalStackLayout>
                         <Switch Grid.Column="1" IsToggled="{Binding UseVehicle}" VerticalOptions="Center" />
                     </Grid>
+
+                    <!--  Live values while connected (lab 6): lets the AI say whether they back up a cause.  -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasReadings}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Style="{StaticResource LabelCaption}" Text="Враховувати поточні показники" />
+                            <Label Text="{Binding ReadingsText}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding UseReadings}" VerticalOptions="Center" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
@@ -75,6 +84,27 @@
                     <Label Style="{StaticResource LabelSectionHeader}" Margin="0" Text="НЕ ВДАЛОСЯ ОТРИМАТИ ПОЯСНЕННЯ" TextColor="{StaticResource Critical}" />
                     <Label Text="{Binding ErrorMessage}" LineBreakMode="WordWrap" />
                     <Button Text="Повторити" IsVisible="{Binding CanRetry}" Command="{Binding RetryCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--
+                No usable result (lab 6): the request worked, but the code's meaning is unknown - a
+                manufacturer code without a make, or one the model honestly could not place. Not red:
+                nothing failed. Not a result either: it is said plainly and never saved.
+            -->
+            <Border Style="{StaticResource Card}"
+                    Stroke="{StaticResource WarningBrush}"
+                    IsVisible="{Binding HasNoResult}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" TextColor="{StaticResource Warning}" Text="НЕМАЄ НАДІЙНОГО ПОЯСНЕННЯ" />
+                    <Label Style="{StaticResource ValueMono}" Text="{Binding Result.Code}" />
+                    <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО МОЖНА ЗРОБИТИ" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.RecommendedActions}"
+                                         BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
+                    <Label Style="{StaticResource LabelCaption}"
+                           Text="Коди виробника (друга цифра 1 або 3) розшифровує тільки документація марки. Підключіться до авто, щоб застосунок знав марку, або зверніться до дилерського сканера. У історію ця відповідь не зберігається." />
+                    <Label Style="{StaticResource LabelCaption}" Text="{Binding GroundingText}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -117,6 +147,7 @@
                            Text="{Binding ResultVehicleText}" />
                     <Label Text="{Binding DriveAdviceText}" TextColor="{StaticResource Warning}" />
                     <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
+                    <Label Style="{StaticResource LabelCaption}" TextColor="{StaticResource Accent}" Text="{Binding GroundingText}" />
 
                     <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.PossibleCauses}"

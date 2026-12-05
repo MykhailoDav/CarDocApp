@@ -11,6 +11,29 @@ public enum ExplanationSeverity
 	Critical,
 }
 
+/// <summary>Whether the answer can be acted on (lab 6).</summary>
+public enum ExplanationStatus
+{
+	/// <summary>The meaning of the code is known: from the catalog or from the model.</summary>
+	Ok,
+
+	/// <summary>
+	/// The backend processed the request but nobody knows what this code means (typically a
+	/// manufacturer code with no make). A successful answer, NOT a usable result: shown as such and
+	/// never stored in the history.
+	/// </summary>
+	InsufficientData,
+}
+
+/// <summary>What the answer was based on, as the backend reports it (lab 6).</summary>
+/// <param name="CatalogMatch">The code was found in the CarDoc trouble code reference and given to the model.</param>
+/// <param name="CatalogTitle">The reference description, when there was one.</param>
+/// <param name="ReadingsUsed">How many live engine values were sent along.</param>
+public sealed record ExplanationGrounding(bool CatalogMatch, string? CatalogTitle, int ReadingsUsed);
+
+/// <summary>One live engine value at the moment of the request, e.g. coolant temperature 62 °C.</summary>
+public sealed record LiveReadingSnapshot(string Name, double Value, string Unit);
+
 /// <summary>Whether the driver may carry on.</summary>
 public enum DriveAdvice
 {
@@ -42,6 +65,8 @@ public enum DriveAdvice
 /// <param name="Model">Which model answered; <see cref="FakeDtcExplanationRepository.ModelName"/> for demo answers.</param>
 /// <param name="LatencyMs">Backend processing time.</param>
 /// <param name="Disclaimer">Shown under every answer.</param>
+/// <param name="Status">Usable answer or "nobody knows this code" (lab 6). Older answers are Ok.</param>
+/// <param name="Grounding">What the answer was based on (lab 6); null for answers stored before it.</param>
 public sealed record DtcExplanation(
 	string RequestId,
 	string Code,
@@ -56,7 +81,9 @@ public sealed record DtcExplanation(
 	IReadOnlyList<string> RecommendedActions,
 	string Model,
 	int LatencyMs,
-	string Disclaimer)
+	string Disclaimer,
+	ExplanationStatus Status = ExplanationStatus.Ok,
+	ExplanationGrounding? Grounding = null)
 {
 	/// <summary>True for canned answers from the fake repository. Those never go into the history.</summary>
 	public bool IsDemo => string.Equals(Model, FakeDtcExplanationRepository.ModelName, StringComparison.Ordinal);
@@ -68,5 +95,8 @@ public sealed record ExplanationVehicle(string? Make, string? Model, int? Year)
 	public bool IsEmpty => string.IsNullOrWhiteSpace(Make) && string.IsNullOrWhiteSpace(Model) && Year is null;
 }
 
-/// <summary>One explain request: the code as typed or tapped, plus the car when it is wanted.</summary>
-public sealed record ExplanationQuery(string Code, ExplanationVehicle? Vehicle);
+/// <summary>One explain request: the code, the car when it is wanted, live values when connected.</summary>
+public sealed record ExplanationQuery(
+	string Code,
+	ExplanationVehicle? Vehicle,
+	IReadOnlyList<LiveReadingSnapshot>? Readings = null);

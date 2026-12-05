@@ -252,6 +252,12 @@ curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d
 AI-пояснення. Тести: `dotnet test tests/CarDoc.Core.Tests --filter Explanations`.
 Деталі: [docs/kb/architecture.md](docs/kb/architecture.md).
 
+**Розвиток AI (ЛР6, варіант А).** Пояснення спирається на довідник кодів CarDoc
+(`src/CarDoc.Core/Resources/dtc-codes.json`, 708 кодів) і на поточні показники двигуна, якщо
+авто підключене. Для кодів, значення яких невідоме (код виробника без марки), застосунок
+показує окрему картку «Немає надійного пояснення» замість вигадки. Оцінювання:
+`python backend/eval/run_eval.py`, див. [docs/kb/ai-component.md](docs/kb/ai-component.md).
+
 Помилки приходять в одному форматі: `{"error": {"code": "invalid_input", "message": "…", "request_id": "…"}}`
 з кодами 422 (некоректний код), 502 (AI повернув непридатну відповідь), 503 (AI недоступний
 або не налаштований), 504 (AI не відповів вчасно).

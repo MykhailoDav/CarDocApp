@@ -11,6 +11,7 @@ import app.main as main  # noqa: E402
 from app.gemini import GeminiError  # noqa: E402
 
 GOOD_OUTPUT = {
+    "meaning_known": True,
     "title": "Недостатня витрата EGR",
     "severity": "medium",
     "drive_advice": "caution",
@@ -38,6 +39,7 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert response.json()["catalog_entries"] > 600
 
 
 def test_explain_success(client, monkeypatch):
@@ -107,3 +109,57 @@ def test_explain_rejects_impossible_year(client):
     response = client.post("/api/v1/dtc/explain", json={"code": "P0401", "vehicle": {"year": 1800}})
     assert response.status_code == 422
     assert "1980" in response.json()["error"]["message"]
+
+
+# ---- lab 6: grounding, readings, honest "no usable result" -------------------------------------
+
+
+def test_explain_reports_catalog_grounding(client, monkeypatch):
+    monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
+    body = client.post("/api/v1/dtc/explain", json={"code": "P0401"}).json()
+    assert body["status"] == "ok"
+    assert body["grounding"]["catalog_match"] is True
+    assert body["grounding"]["catalog_title"].startswith("Недостатня витрата")
+
+
+def test_explain_baseline_mode_has_no_grounding(client, monkeypatch):
+    monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
+    body = client.post("/api/v1/dtc/explain", json={"code": "P0401", "use_catalog": False}).json()
+    assert body["grounding"]["catalog_match"] is False
+
+
+def test_explain_passes_readings_to_the_prompt(client, monkeypatch):
+    seen = {}
+
+    async def capture(settings, system_prompt, user_prompt, schema):
+        seen["prompt"] = user_prompt
+        return GOOD_OUTPUT
+
+    monkeypatch.setattr(main, "generate_json", capture)
+    response = client.post(
+        "/api/v1/dtc/explain",
+        json={"code": "P0128", "readings": [{"name": "Температура ОР", "value": 62, "unit": "°C"}]},
+    )
+    assert response.status_code == 200
+    assert response.json()["grounding"]["readings_used"] == 1
+    assert "Температура ОР = 62 °C" in seen["prompt"]
+
+
+def test_unknown_manufacturer_code_is_insufficient_data(client, monkeypatch):
+    monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
+    body = client.post("/api/v1/dtc/explain", json={"code": "P1234"}).json()
+    assert body["status"] == "insufficient_data"
+
+
+@pytest.mark.parametrize(
+    "readings",
+    [
+        [{"name": "x", "value": "abc"}],
+        [{"name": "", "value": 1}],
+        [{"name": f"p{i}", "value": i} for i in range(13)],
+    ],
+)
+def test_explain_rejects_bad_readings(client, readings):
+    response = client.post("/api/v1/dtc/explain", json={"code": "P0401", "readings": readings})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_input"

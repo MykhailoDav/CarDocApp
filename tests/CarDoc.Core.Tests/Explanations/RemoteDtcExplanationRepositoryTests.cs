@@ -83,6 +83,50 @@ public sealed class RemoteDtcExplanationRepositoryTests
 		seenBody.Should().Contain("\"vehicle\":{\"make\":\"Renault\",\"model\":\"Grand Espace\",\"year\":2010}");
 	}
 
+	[Fact]
+	public async Task Lab6Fields_AreMapped()
+	{
+		const string body = """
+			{"request_id":"1","code":"P1234","system":"powertrain","manufacturer_specific":true,
+			 "status":"insufficient_data","title":"Код виробника","severity":"medium","drive_advice":"caution",
+			 "summary":"Значення коду залежить від марки.","possible_causes":[],"recommended_actions":["Зверніться до дилера"],
+			 "grounding":{"catalog_match":false,"catalog_title":null,"readings_used":2},
+			 "model":"gemini-3.8-flash","latency_ms":900,"disclaimer":"Довідково."}
+			""";
+		var repository = Create((request, token) => Respond(HttpStatusCode.OK, body));
+
+		var result = await repository.ExplainAsync(new ExplanationQuery("P1234", null), CancellationToken.None);
+
+		result.Value!.Status.Should().Be(ExplanationStatus.InsufficientData);
+		result.Value.Grounding.Should().Be(new ExplanationGrounding(false, null, 2));
+	}
+
+	[Fact]
+	public async Task UnknownStatus_IsInvalidResponse()
+	{
+		var repository = Create((request, token) => Respond(HttpStatusCode.OK, okBody.Replace("\"code\"", "\"status\": \"maybe\", \"code\"", StringComparison.Ordinal)));
+
+		var result = await repository.ExplainAsync(query, CancellationToken.None);
+
+		result.Failure!.Kind.Should().Be(ExplanationErrorKind.InvalidResponse);
+	}
+
+	[Fact]
+	public async Task Request_CarriesReadings()
+	{
+		string? seenBody = null;
+		var repository = Create(async (request, token) =>
+		{
+			seenBody = await request.Content!.ReadAsStringAsync(token);
+			return await Respond(HttpStatusCode.OK, okBody);
+		});
+
+		await repository.ExplainAsync(new ExplanationQuery("P0128", null, [new("Температура ОР", 62, "°C")]), CancellationToken.None);
+
+		seenBody.Should().Contain("\"readings\":[{\"name\":");
+		seenBody.Should().Contain("\"value\":62");
+	}
+
 	[Theory]
 	[InlineData(HttpStatusCode.UnprocessableEntity, ExplanationErrorKind.InvalidInput)]
 	[InlineData(HttpStatusCode.ServiceUnavailable, ExplanationErrorKind.AiUnavailable)]

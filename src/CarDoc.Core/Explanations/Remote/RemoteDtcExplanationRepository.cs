@@ -49,7 +49,7 @@ public sealed class RemoteDtcExplanationRepository : IDtcExplanationRepository
 
 		var baseUri = endpoint.BaseUri;
 		var requestUri = new Uri($"{baseUri.AbsoluteUri.TrimEnd('/')}/api/v1/dtc/explain");
-		var body = new ExplainRequestDto(query.Code, ExplanationMapper.ToDto(query.Vehicle));
+		var body = new ExplainRequestDto(query.Code, ExplanationMapper.ToDto(query.Vehicle), ExplanationMapper.ToDto(query.Readings));
 
 		using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		attempt.CancelAfter(timeout);
