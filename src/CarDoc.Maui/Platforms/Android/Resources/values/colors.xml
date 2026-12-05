@@ -1,8 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<!-- Native chrome matches the app's Ground/Surface tokens so the status bar does not flash white. -->
-	<color name="colorPrimary">#151A20</color>
-	<color name="colorPrimaryDark">#0B0E11</color>
-	<color name="colorAccent">#38E07B</color>
-	<color name="windowBackground">#0B0E11</color>
+	<!--
+		Material 3 dark scheme, tonal palettes from the seed #38E07B (tone = CIELAB L*).
+		Resources/Styles/Colors.xaml holds the same values for the MAUI side; keep the two in step.
+	-->
+	<color name="m3_primary">#71DC90</color>
+	<color name="m3_on_primary">#003918</color>
+	<color name="m3_primary_container">#005226</color>
+	<color name="m3_on_primary_container">#8DF9AB</color>
+	<color name="m3_secondary">#AFCEB5</color>
+	<color name="m3_on_secondary">#1B3622</color>
+	<color name="m3_secondary_container">#314D38</color>
+	<color name="m3_on_secondary_container">#CAEBD0</color>
+	<color name="m3_tertiary">#69D6E3</color>
+	<color name="m3_on_tertiary">#01363B</color>
+	<color name="m3_tertiary_container">#014F56</color>
+	<color name="m3_on_tertiary_container">#87F3FF</color>
+	<color name="m3_error">#FFB4AB</color>
+	<color name="m3_on_error">#690005</color>
+	<color name="m3_error_container">#93000A</color>
+	<color name="m3_on_error_container">#FFDAD6</color>
+	<color name="m3_surface">#0F1510</color>
+	<color name="m3_surface_container_lowest">#081009</color>
+	<color name="m3_surface_container_low">#181D19</color>
+	<color name="m3_surface_container">#1C211D</color>
+	<color name="m3_surface_container_high">#262B27</color>
+	<color name="m3_surface_container_highest">#313632</color>
+	<color name="m3_surface_bright">#353B36</color>
+	<color name="m3_on_surface">#DDE4DE</color>
+	<color name="m3_on_surface_variant">#BCCABF</color>
+	<color name="m3_outline">#879489</color>
+	<color name="m3_outline_variant">#3E4A40</color>
+	<color name="m3_inverse_surface">#DDE4DE</color>
+	<color name="m3_inverse_on_surface">#2C322D</color>
+	<color name="m3_inverse_primary">#026D35</color>
+
+	<!-- The pre-M3 splash theme (Theme.MaterialComponents) still reads these. -->
+	<color name="colorPrimary">#0F1510</color>
+	<color name="colorPrimaryDark">#0F1510</color>
+	<color name="colorAccent">#71DC90</color>
+	<color name="windowBackground">#0F1510</color>
 </resources>

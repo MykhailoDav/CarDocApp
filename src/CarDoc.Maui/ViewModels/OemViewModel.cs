@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Input;
 using CarDoc.Core.Obd;
 using CarDoc.Core.Oem;
 using CarDoc.Core.Vehicles;
@@ -177,11 +178,7 @@ public sealed partial class OemViewModel : ObservableObject
 	public partial string Status { get; set; }
 
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(HasNoParameters))]
 	public partial bool HasParameters { get; set; }
-
-	/// <summary>Inverse of <see cref="HasParameters"/>, so the empty state needs no converter.</summary>
-	public bool HasNoParameters => !HasParameters;
 
 	[ObservableProperty]
 	public partial bool HasScanResults { get; set; }
@@ -291,6 +288,15 @@ public sealed partial class OemViewModel : ObservableObject
 		}
 	}
 
+	/// <summary>Stops <see cref="ScanEcusCommand"/>.</summary>
+	/// <remarks>
+	/// Spelled out instead of IncludeCancelCommand: the XAML source generator cannot see what another
+	/// generator emits, and would fall back to a reflection binding (MAUIG2045).
+	/// </remarks>
+	public ICommand ScanEcusCancelCommand => scanEcusCancelCommand ??= ScanEcusCommand.CreateCancelCommand();
+
+	ICommand? scanEcusCancelCommand;
+
 	/// <summary>
 	/// Walks 700..7F7, asks each address for 10 92 and reports the ones that answered.
 	/// </summary>
@@ -303,7 +309,7 @@ public sealed partial class OemViewModel : ObservableObject
 	/// that shows nothing. Going header by header keeps the fourth outcome and puts a row on screen
 	/// as each one lands.
 	/// </remarks>
-	[RelayCommand(CanExecute = nameof(CanScanEcus), IncludeCancelCommand = true)]
+	[RelayCommand(CanExecute = nameof(CanScanEcus))]
 	async Task ScanEcusAsync(CancellationToken cancellationToken)
 	{
 		IsScanning = true;

@@ -42,11 +42,11 @@
                         <Label Text="{Binding Item.Summary}" LineBreakMode="WordWrap" />
                         <Label Style="{StaticResource LabelCaption}" TextColor="{StaticResource Accent}" Text="{Binding GroundingText}" />
 
-                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
+                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="Можливі причини" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Item.PossibleCauses}"
                                              BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
 
-                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО ЗРОБИТИ" />
+                        <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="Що зробити" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Item.RecommendedActions}"
                                              BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
 

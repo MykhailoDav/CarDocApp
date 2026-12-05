@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bottom-bar icon, outlined: the navigation bar tints it. -->
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6.5 H 13 M 17 6.5 H 20" />
+        <path d="M4 12 H 7 M 11 12 H 20" />
+        <path d="M4 17.5 H 15 M 19 17.5 H 20" />
+        <circle cx="15" cy="6.5" r="2" />
+        <circle cx="9" cy="12" r="2" />
+        <circle cx="17" cy="17.5" r="2" />
+    </g>
+
+</svg>

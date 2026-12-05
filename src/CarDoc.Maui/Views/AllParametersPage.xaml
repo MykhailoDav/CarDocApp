@@ -33,7 +33,7 @@
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
-                            <Label Text="ЧАСТОТА ОНОВЛЕННЯ" Style="{StaticResource LabelCaption}" />
+                            <Label Text="Частота оновлення" Style="{StaticResource LabelCaption}" />
                             <HorizontalStackLayout Spacing="4">
                                 <Label Text="{Binding RefreshRateText}" Style="{StaticResource ValueMonoLarge}" />
                                 <Label Text="Гц"
@@ -44,7 +44,7 @@
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Column="1" Spacing="2">
-                            <Label Text="У ЦИКЛІ"
+                            <Label Text="У циклі"
                                    Style="{StaticResource LabelCaption}"
                                    HorizontalTextAlignment="End" />
                             <Label Text="{Binding PolledCount, StringFormat='{}{0}'}"

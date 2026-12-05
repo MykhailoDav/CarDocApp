@@ -31,9 +31,6 @@ public sealed record DtcRow(
 	bool IsManufacturerSpecific,
 	bool IsCritical)
 {
-	/// <summary>The inverse of <see cref="IsCritical"/>: XAML has no negation without a converter.</summary>
-	public bool IsWarning => !IsCritical;
-
 	/// <summary>
 	/// The code alone. Rows from the extended scan carry the ECU header after it ("P1234  ·  7E0"),
 	/// and the backend must only ever see the five-character code.
@@ -445,11 +442,7 @@ public partial class DtcViewModel : ObservableObject
 	public partial bool HasExtended { get; set; }
 
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(CanScanExtended))]
 	public partial bool IsExtendedScanning { get; set; }
-
-	/// <summary>The scan button's guard. XAML cannot negate a bool without a converter.</summary>
-	public bool CanScanExtended => !IsExtendedScanning;
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasExtendedMessage))]

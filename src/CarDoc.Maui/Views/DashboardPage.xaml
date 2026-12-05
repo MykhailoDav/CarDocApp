@@ -18,7 +18,7 @@
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="12">
 
             <!--  Link state, the MEASURED refresh rate, and the cadence control.  -->
-            <Border Style="{StaticResource CardRaised}">
+            <Border Style="{StaticResource CardHero}">
                 <VerticalStackLayout Spacing="8">
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -183,7 +183,7 @@
 
             <!--  Everything else this car actually supports.  -->
             <Label Style="{StaticResource LabelSectionHeader}"
-                   Text="ПАРАМЕТРИ"
+                   Text="Параметри"
                    IsVisible="{Binding HasTiles}" />
 
             <FlexLayout BindableLayout.ItemsSource="{Binding Tiles}"
@@ -211,7 +211,7 @@
                 and 5E - four parameters that would otherwise have been four blank tiles.
             -->
             <Label Style="{StaticResource LabelSectionHeader}"
-                   Text="НЕДОСТУПНО НА ЦЬОМУ АВТО"
+                   Text="Недоступно на цьому авто"
                    IsVisible="{Binding HasExcludedTiles}" />
 
             <Label Style="{StaticResource LabelCaption}"

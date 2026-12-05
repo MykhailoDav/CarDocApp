@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bottom-bar icon, outlined: the navigation bar tints it. -->
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 17.5 A 8.5 8.5 0 1 1 19.5 17.5" />
+        <path d="M12 15 L 15.5 9.5" />
+    </g>
+    <circle cx="12" cy="15" r="2" fill="#FFFFFF" />
+</svg>

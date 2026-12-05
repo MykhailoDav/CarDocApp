@@ -25,9 +25,9 @@
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
 
-            <Border Style="{StaticResource CardRaised}">
+            <Border Style="{StaticResource CardHero}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Style="{StaticResource LabelCaption}" Text="КОД НЕСПРАВНОСТІ" />
+                    <Label Style="{StaticResource LabelCaption}" Text="Код несправності" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Entry Grid.Column="0"
                                FontFamily="JetBrainsMono"
@@ -81,7 +81,7 @@
                     Stroke="{StaticResource CriticalBrush}"
                     IsVisible="{Binding HasError}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" Text="НЕ ВДАЛОСЯ ОТРИМАТИ ПОЯСНЕННЯ" TextColor="{StaticResource Critical}" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" Text="Не вдалося отримати пояснення" TextColor="{StaticResource Critical}" />
                     <Label Text="{Binding ErrorMessage}" LineBreakMode="WordWrap" />
                     <Button Text="Повторити" IsVisible="{Binding CanRetry}" Command="{Binding RetryCommand}" />
                 </VerticalStackLayout>
@@ -96,10 +96,10 @@
                     Stroke="{StaticResource WarningBrush}"
                     IsVisible="{Binding HasNoResult}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" TextColor="{StaticResource Warning}" Text="НЕМАЄ НАДІЙНОГО ПОЯСНЕННЯ" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0" TextColor="{StaticResource Warning}" Text="Немає надійного пояснення" />
                     <Label Style="{StaticResource ValueMono}" Text="{Binding Result.Code}" />
                     <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
-                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО МОЖНА ЗРОБИТИ" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="Що можна зробити" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.RecommendedActions}"
                                          BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
                     <Label Style="{StaticResource LabelCaption}"
@@ -149,11 +149,11 @@
                     <Label Text="{Binding Result.Summary}" LineBreakMode="WordWrap" />
                     <Label Style="{StaticResource LabelCaption}" TextColor="{StaticResource Accent}" Text="{Binding GroundingText}" />
 
-                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="МОЖЛИВІ ПРИЧИНИ" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="Можливі причини" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.PossibleCauses}"
                                          BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
 
-                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="ЩО ЗРОБИТИ" />
+                    <Label Style="{StaticResource LabelSectionHeader}" Margin="0,8,0,0" Text="Що зробити" />
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding Result.RecommendedActions}"
                                          BindableLayout.ItemTemplate="{StaticResource BulletTemplate}" />
 
@@ -167,7 +167,7 @@
             <Button Text="Історія пояснень" Command="{Binding OpenHistoryCommand}" />
 
             <!--  Where the backend is. 10.0.2.2 is the laptop as seen from the emulator.  -->
-            <Label Style="{StaticResource LabelSectionHeader}" Text="СЕРВЕР CARDOC AI" />
+            <Label Style="{StaticResource LabelSectionHeader}" Text="Сервер CarDoc AI" />
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="8">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

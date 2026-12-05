@@ -212,7 +212,7 @@
               RowSpacing="4"
               IsVisible="{Binding IsDeviceSectionVisible}">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <Label Style="{StaticResource LabelSectionHeader}" Text="СПАРЕНІ ПРИСТРОЇ" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Спарені пристрої" />
                 <Button Grid.Column="1"
                         Style="{StaticResource SmallButton}"
                         Text="Оновити"
@@ -344,7 +344,7 @@
             <VerticalStackLayout Spacing="8">
                 <Border Style="{StaticResource CardRaised}">
                     <VerticalStackLayout Spacing="4">
-                        <Label Style="{StaticResource LabelCaption}" Text="ПРОТОКОЛ" />
+                        <Label Style="{StaticResource LabelCaption}" Text="Протокол" />
 
                         <!--  Human form, never the bare ELM digit: "8" means nothing to a user.  -->
                         <Label Style="{StaticResource ProtocolValue}" Text="{Binding ProtocolName}" />
@@ -378,10 +378,10 @@
                         <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="НАПРУГА АКБ (ATRV)" />
                         <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValue}" Text="{Binding BatteryVoltageText}" />
 
-                        <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="СЕРЕДНІЙ ЧАС ВІДПОВІДІ" />
+                        <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="Середній час відповіді" />
                         <Label Grid.Row="2" Grid.Column="1" Style="{StaticResource DetailValue}" Text="{Binding AverageResponseText}" />
 
-                        <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="НАЙДОВШИЙ КРОК" IsVisible="{Binding HasSlowestStep}" />
+                        <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DetailCaption}" Text="Найдовший крок" IsVisible="{Binding HasSlowestStep}" />
                         <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource DetailValue}" FontSize="13" Text="{Binding SlowestStepText}" IsVisible="{Binding HasSlowestStep}" />
                     </Grid>
                 </Border>
@@ -394,7 +394,7 @@
         -->
         <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="4">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <Label Style="{StaticResource LabelSectionHeader}" Text="ЖУРНАЛ AT-КОМАНД" />
+                <Label Style="{StaticResource LabelSectionHeader}" Text="Журнал AT-команд" />
                 <Button Grid.Column="1"
                         Style="{StaticResource SmallButton}"
                         Text="Очистити"
@@ -407,7 +407,7 @@
                     <Label Style="{StaticResource LabelCaption}"
                            VerticalOptions="Start"
                            LineBreakMode="WordWrap"
-                           IsVisible="{Binding IsLogEmpty}"
+                           IsVisible="{!HasLog}"
                            Text="Журнал порожній. Кожен крок рукостискання — ATZ, ATE0, ATL0, ATS0, ATH1, ATSP…, ATRV, 0100 — зʼявиться тут разом із часом відповіді." />
 
                     <!--  KeepLastItemInView is the whole auto-scroll: no code-behind, no ScrollTo.  -->

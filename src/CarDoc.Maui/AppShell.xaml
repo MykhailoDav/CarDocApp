@@ -24,7 +24,8 @@
         <Grid x:Name="shellTitleView"
               x:DataType="local:AppShell"
               ColumnDefinitions="*,Auto"
-              ColumnSpacing="8">
+              ColumnSpacing="8"
+              Padding="0,0,16,0">
 
             <!--
                 A TitleView replaces the toolbar title outright (ShellToolbar blanks Title as soon
@@ -44,7 +45,7 @@
                     StrokeThickness="1"
                     VerticalOptions="Center">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
+                    <RoundRectangle CornerRadius="8" />
                 </Border.StrokeShape>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding OpenConnectionCommand}" />
@@ -121,18 +122,22 @@
 
         <ShellContent Title="Дашборд"
                       ContentTemplate="{DataTemplate views:DashboardPage}"
+                      Icon="tab_dashboard.png"
                       Route="dashboard" />
 
         <ShellContent Title="Параметри"
                       ContentTemplate="{DataTemplate views:AllParametersPage}"
+                      Icon="tab_parameters.png"
                       Route="parameters" />
 
         <ShellContent Title="Авто"
                       ContentTemplate="{DataTemplate views:VehiclePage}"
+                      Icon="tab_vehicle.png"
                       Route="vehicle" />
 
         <ShellContent Title="Помилки"
                       ContentTemplate="{DataTemplate views:DtcPage}"
+                      Icon="tab_errors.png"
                       Route="dtc" />
 
     </TabBar>
