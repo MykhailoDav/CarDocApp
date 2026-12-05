@@ -121,10 +121,10 @@ public sealed class Elm327ExclusiveRegionTests
 
 		await client.ReadByIdentifierAsync("7E1", 0x22, [0xF1, 0x90], CancellationToken.None);
 
-		// ATSH, the flow control triple, the request and the closing bare ATCRA: six commands, one
-		// region. The count is asserted because it is the shape of the sequence the bench recorded.
+		// ATSH, the flow control triple, the request, the restore of flow control and header, and
+		// the closing bare ATCRA: eight commands, one region.
 		Normalize(transport.SentCommands).Should().Equal(
-			"ATSH7E1", "ATFCSH7E1", "ATFCSD300000", "ATFCSM1", "22F190", "ATCRA");
+			"ATSH7E1", "ATFCSH7E1", "ATFCSD300000", "ATFCSM1", "22F190", "ATFCSM0", "ATSH7DF", "ATCRA");
 	}
 
 	[Fact]
