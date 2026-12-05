@@ -145,6 +145,15 @@ def test_explain_passes_readings_to_the_prompt(client, monkeypatch):
     assert "Температура ОР = 62 °C" in seen["prompt"]
 
 
+def test_explain_accepts_the_longest_catalog_reading_name(client, monkeypatch):
+    # PidCatalog has names up to 53 characters; the dashboard sends them as they are.
+    monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
+    name = "Тиск у паливній рампі (дизель / безпосередній впорск)"
+    response = client.post("/api/v1/dtc/explain", json={"code": "P0087", "readings": [{"name": name, "value": 310}]})
+    assert response.status_code == 200
+    assert response.json()["grounding"]["readings_used"] == 1
+
+
 def test_unknown_manufacturer_code_is_insufficient_data(client, monkeypatch):
     monkeypatch.setattr(main, "generate_json", fake_generate(GOOD_OUTPUT))
     body = client.post("/api/v1/dtc/explain", json={"code": "P1234"}).json()
@@ -156,6 +165,7 @@ def test_unknown_manufacturer_code_is_insufficient_data(client, monkeypatch):
     [
         [{"name": "x", "value": "abc"}],
         [{"name": "", "value": 1}],
+        [{"name": "x" * 81, "value": 1}],
         [{"name": f"p{i}", "value": i} for i in range(13)],
     ],
 )

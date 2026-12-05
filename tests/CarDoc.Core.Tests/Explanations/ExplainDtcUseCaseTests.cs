@@ -150,6 +150,18 @@ public sealed class ExplainDtcUseCaseTests
 	}
 
 	[Fact]
+	public async Task LongReadingNames_AreTrimmedToTheContractLimit()
+	{
+		var longName = new string('т', ExplainDtcUseCase.MaxReadingNameLength + 20);
+
+		await CreateUseCase().ExecuteAsync("P0087", null, [new LiveReadingSnapshot(longName, 310, "кПа")], CancellationToken.None);
+
+		var sent = repository.LastQuery!.Readings!.Single();
+		sent.Name.Should().HaveLength(ExplainDtcUseCase.MaxReadingNameLength);
+		sent.Value.Should().Be(310);
+	}
+
+	[Fact]
 	public async Task NoReadings_AreSentAsNull()
 	{
 		await CreateUseCase().ExecuteAsync("P0128", null, [], CancellationToken.None);

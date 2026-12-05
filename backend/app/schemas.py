@@ -20,7 +20,8 @@ class VehicleContext(BaseModel):
 class ReadingIn(BaseModel):
     """One live engine value at the moment of the request (lab 6)."""
 
-    name: str = Field(..., min_length=1, max_length=40, examples=["Температура охолоджувальної рідини"])
+    # PidCatalog names reach 53 characters; 80 leaves headroom for new ones.
+    name: str = Field(..., min_length=1, max_length=80, examples=["Температура охолоджувальної рідини"])
     value: float = Field(..., allow_inf_nan=False, examples=[62])
     unit: str = Field(default="", max_length=12, examples=["°C"])
 

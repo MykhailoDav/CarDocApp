@@ -33,6 +33,9 @@ public sealed class ExplainDtcUseCase
 	/// <summary>The most live values sent with one request; the backend refuses more.</summary>
 	public const int MaxReadings = 12;
 
+	/// <summary>The backend's limit for a reading name; longer names are cut, not refused.</summary>
+	public const int MaxReadingNameLength = 80;
+
 	/// <summary>Code and car only: the lab 2-5 call, kept for callers that have no live values.</summary>
 	public Task<ExplainOutcome> ExecuteAsync(string? code, ExplanationVehicle? vehicle, CancellationToken cancellationToken) =>
 		ExecuteAsync(code, vehicle, null, cancellationToken);
@@ -40,7 +43,7 @@ public sealed class ExplainDtcUseCase
 	/// <summary>Validates, asks, and keeps only a usable, real answer.</summary>
 	/// <param name="code">As typed or tapped; spaces and dashes are tolerated.</param>
 	/// <param name="vehicle">The car, or null; an all-empty car is not sent.</param>
-	/// <param name="readings">Live values when connected; non-finite and unnamed ones are dropped, at most <see cref="MaxReadings"/>.</param>
+	/// <param name="readings">Live values when connected; non-finite and unnamed ones are dropped, names cut to <see cref="MaxReadingNameLength"/>, at most <see cref="MaxReadings"/>.</param>
 	/// <param name="cancellationToken">The screen's token.</param>
 	public async Task<ExplainOutcome> ExecuteAsync(
 		string? code,
@@ -85,6 +88,9 @@ public sealed class ExplainDtcUseCase
 
 		var clean = readings
 			.Where(static reading => !string.IsNullOrWhiteSpace(reading.Name) && double.IsFinite(reading.Value))
+			.Select(static reading => reading.Name.Length > MaxReadingNameLength
+				? reading with { Name = reading.Name[..MaxReadingNameLength] }
+				: reading)
 			.DistinctBy(static reading => reading.Name, StringComparer.OrdinalIgnoreCase)
 			.Take(MaxReadings)
 			.ToList();

@@ -27,7 +27,7 @@
 Некоректні: `{"code": "HELLO"}` → 422, `{"code": "P0401", "vehicle": {"year": 1800}}` → 422.
 
 | `readings` | array \| null | ні | до 12 поточних показників (з ЛР6) |
-| `readings[].name` | string | так | 1–40 символів |
+| `readings[].name` | string | так | 1–80 символів (до ЛР7 було 40, див. known-limitations) |
 | `readings[].value` | number | так | скінченне число (NaN, Infinity → 422) |
 | `readings[].unit` | string | ні | до 12 символів |
 | `use_catalog` | bool | ні | за замовчуванням `true`; `false` — поведінка ЛР2–3 без довідника, тільки для оцінювання |
