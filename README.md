@@ -171,7 +171,7 @@ cd cardoc-obd-maui
 
 dotnet restore
 dotnet test                                    # core tests, no Android workload needed
-dotnet build src/CarDoc.Maui -f net10.0-android
+dotnet build src/CarDoc.Maui -f net11.0-android
 ```
 
 **In an emulator.** Launch the app and pick **Demo** on the connection screen — every screen

@@ -172,7 +172,7 @@ cd cardoc-obd-maui
 
 dotnet restore
 dotnet test                                    # тести ядра, без Android workload
-dotnet build src/CarDoc.Maui -f net10.0-android
+dotnet build src/CarDoc.Maui -f net11.0-android
 ```
 
 **В емуляторі.** Запустіть застосунок, на екрані підключення оберіть режим **Демо** —
@@ -235,7 +235,7 @@ curl -s localhost:8000/api/v1/dtc/explain -H 'Content-Type: application/json' -d
   "summary": "…",
   "possible_causes": ["…"],
   "recommended_actions": ["…"],
-  "model": "gemini-3.8-flash",
+  "model": "gemini-3.5-flash-lite",
   "latency_ms": 2140,
   "disclaimer": "Пояснення згенероване AI і є довідковим…"
 }
@@ -266,7 +266,7 @@ AI-пояснення. Тести: `dotnet test tests/CarDoc.Core.Tests --filter
 
 ## Збірка APK і перевірка (ЛР7)
 
-**Вимоги до середовища:** .NET SDK 10, `dotnet workload install maui-android`, Android SDK
+**Вимоги до середовища:** .NET SDK 11, `dotnet workload install maui-android`, Android SDK
 (API 35), JDK 17; Python 3.11+ для backend; ключ Gemini з
 [Google AI Studio](https://aistudio.google.com/apikey).
 
@@ -275,17 +275,21 @@ AI-пояснення. Тести: `dotnet test tests/CarDoc.Core.Tests --filter
 dotnet test tests/CarDoc.Core.Tests
 cd backend && pytest -q && cd ..
 
-# 2. Навчальна debug-збірка APK (підписана debug-ключем)
-dotnet build src/CarDoc.Maui -f net10.0-android -c Debug
-#    → src/CarDoc.Maui/bin/Debug/net10.0-android/com.cardoc.diagnostics-Signed.apk
+# 2. Самодостатній APK (Release, підписаний debug-ключем)
+dotnet publish src/CarDoc.Maui -f net11.0-android -c Release
+#    → src/CarDoc.Maui/bin/Release/net11.0-android/publish/com.cardoc.diagnostics-Signed.apk
 
 # 3. Встановлення на емулятор або телефон з увімкненою USB-налагодженням
-adb install -r src/CarDoc.Maui/bin/Debug/net10.0-android/com.cardoc.diagnostics-Signed.apk
+adb install -r src/CarDoc.Maui/bin/Release/net11.0-android/publish/com.cardoc.diagnostics-Signed.apk
 
 # 4. Backend на ноутбуці
 cd backend && source .venv/bin/activate
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --env-file .env
 ```
+
+APK з `dotnet build -c Debug` для такого встановлення не годиться: debug-збірка розрахована на fast
+deployment, .NET-збірок у самому APK немає, і на чистому емуляторі застосунок падає на старті
+(`Failed to load System.Private.CoreLib.dll`). Для запуску з IDE це не заважає.
 
 **Адреса backend у застосунку:** вкладка «Помилки» → «AI-пояснення коду вручну» → поле «Сервер
 CarDoc AI». Емулятор — `http://10.0.2.2:8000`. Телефон — `http://<IP ноутбука>:8000`, IP
