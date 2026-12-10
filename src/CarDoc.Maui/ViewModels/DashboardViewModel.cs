@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using CarDoc.Core.Obd;
+using CarDoc.Core.Oem;
 using CarDoc.Core.Pids;
 using CarDoc.Core.Services;
 using CarDoc.Services;
@@ -89,9 +91,23 @@ public partial class DashboardViewModel : ObservableObject
 
 	static readonly TimeSpan batteryVoltageTimeout = TimeSpan.FromSeconds(3);
 
+	/// <summary>
+	/// How often the manufacturer dials are re-read. Each read is an addressed sequence that holds
+	/// the adapter for about 0.9 s, so the mode 01 dials slow down by roughly a fifth while it runs.
+	/// </summary>
+	static readonly TimeSpan oemGaugePeriod = TimeSpan.FromSeconds(5);
+
 	readonly IObdSession session;
 	readonly IPidCatalog pidCatalog;
 	readonly ILiveDataPoller poller;
+	readonly IOemParameterProvider oemParameters;
+	readonly IUdsClient uds;
+
+	/// <summary>The manufacturer dials and the catalog entries they are read from, in the same order.</summary>
+	readonly List<(OemPidDefinition Definition, GaugeViewModel Gauge)> oemGauges = [];
+
+	/// <summary>Which car <see cref="oemGauges"/> was built for: VIN and make, joined.</summary>
+	string? oemGaugesBuiltFor;
 
 	readonly Dictionary<string, GaugeViewModel> gaugesByCommand = new(StringComparer.Ordinal);
 	readonly Dictionary<string, ParameterTileViewModel> tilesByCommand = new(StringComparer.Ordinal);
@@ -121,15 +137,26 @@ public partial class DashboardViewModel : ObservableObject
 	/// The same singleton loop the session drives. Injected because the poll INTERVAL is a dashboard
 	/// setting and <see cref="IObdSession"/> deliberately does not expose one.
 	/// </param>
-	public DashboardViewModel(IObdSession session, IPidCatalog pidCatalog, ILiveDataPoller poller)
+	/// <param name="oemParameters">The catalog entries marked for a dial, e.g. the Lancer X CVT oil.</param>
+	/// <param name="uds">Reads those entries: they live outside mode 01, at their own module's address.</param>
+	public DashboardViewModel(
+		IObdSession session,
+		IPidCatalog pidCatalog,
+		ILiveDataPoller poller,
+		IOemParameterProvider oemParameters,
+		IUdsClient uds)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(pidCatalog);
 		ArgumentNullException.ThrowIfNull(poller);
+		ArgumentNullException.ThrowIfNull(oemParameters);
+		ArgumentNullException.ThrowIfNull(uds);
 
 		this.session = session;
 		this.pidCatalog = pidCatalog;
 		this.poller = poller;
+		this.oemParameters = oemParameters;
+		this.uds = uds;
 
 		PollIntervalLabels = [.. pollIntervalChoicesMs.Select(DescribeInterval)];
 
@@ -146,6 +173,12 @@ public partial class DashboardViewModel : ObservableObject
 
 	/// <summary>The four dials, always present and always in the same order.</summary>
 	public ObservableCollection<GaugeViewModel> Gauges { get; } = [];
+
+	/// <summary>Dials from the manufacturer catalog, under the four; empty on a car that has none.</summary>
+	public ObservableCollection<GaugeViewModel> OemGauges { get; } = [];
+
+	[ObservableProperty]
+	public partial bool HasOemGauges { get; set; }
 
 	/// <summary>Engine speed, PID 0C - the top-left dial.</summary>
 	/// <remarks>
@@ -245,6 +278,9 @@ public partial class DashboardViewModel : ObservableObject
 		// Explicit discard: the page must be on screen before the adapter is talked to, and
 		// EnsurePollingAsync reports its own failures through StatusDetailText rather than throwing.
 		_ = EnsurePollingAsync();
+
+		// Unlike mode 01, these reads are the dashboard's own: they stop when it is not on screen.
+		_ = ReadOemGaugesCommand.ExecuteAsync(null);
 	}
 
 	/// <summary>
@@ -261,6 +297,124 @@ public partial class DashboardViewModel : ObservableObject
 		session.StateChanged -= OnSessionStateChanged;
 		session.ReadingReceived -= OnReadingReceived;
 		poller.PidDropped -= OnPidDropped;
+
+		ReadOemGaugesCommand.Cancel();
+	}
+
+	/// <summary>
+	/// Reads the manufacturer dials every <see cref="oemGaugePeriod"/> while the dashboard is open.
+	/// </summary>
+	/// <remarks>
+	/// Started from <see cref="Activate"/> on the main thread and never ConfigureAwait(false), so every
+	/// continuation, and with it every collection and dial update, stays on that thread. A command
+	/// rather than a hand-held token source, so <see cref="Deactivate"/> can cancel it the way the
+	/// other screens cancel theirs.
+	/// </remarks>
+	[RelayCommand]
+	async Task ReadOemGaugesAsync(CancellationToken cancellationToken)
+	{
+		try
+		{
+			using var timer = new PeriodicTimer(oemGaugePeriod);
+			do
+			{
+				if (session.State != ObdSessionState.Connected)
+				{
+					continue;
+				}
+
+				// The car is only known after the handshake, and a reconnect may bring a different one.
+				var profile = session.Profile;
+				var car = $"{profile?.Vin}|{profile?.Make}";
+				if (car != oemGaugesBuiltFor)
+				{
+					await BuildOemGaugesAsync(profile?.Vin, profile?.Make, cancellationToken);
+					oemGaugesBuiltFor = car;
+				}
+
+				foreach (var (definition, gauge) in oemGauges)
+				{
+					await ReadOemGaugeAsync(definition, gauge, cancellationToken);
+				}
+			}
+			while (await timer.WaitForNextTickAsync(cancellationToken));
+		}
+		catch (OperationCanceledException)
+		{
+			// The dashboard was left; the next Activate starts a fresh loop.
+		}
+		catch (Exception exception)
+		{
+			// The dials stop moving, which is visible; taking the dashboard down with them is not needed.
+			Debug.WriteLine($"DashboardViewModel: the manufacturer dials stopped: {exception.Message}");
+		}
+	}
+
+	async Task BuildOemGaugesAsync(string? vin, string? make, CancellationToken cancellationToken)
+	{
+		var definitions = await oemParameters.GetForVehicleAsync(vin, make, cancellationToken);
+
+		oemGauges.Clear();
+		OemGauges.Clear();
+		foreach (var definition in definitions)
+		{
+			if (definition is not { Dashboard: true, Decoder: { } decode })
+			{
+				continue;
+			}
+
+			// GaugeViewModel scales and colours a dial from a PidDefinition, so the catalog entry is
+			// dressed as one. Pid 0: it is not an OBD-II PID, and nothing looks this dial up by it.
+			var gauge = new GaugeViewModel(new PidDefinition
+			{
+				Mode = definition.Service,
+				Pid = 0,
+				Name = definition.Name,
+				ShortName = definition.ShortName ?? definition.Name,
+				Unit = definition.Unit,
+				ByteCount = definition.ByteCount,
+				Decode = decode,
+				Min = definition.Min,
+				Max = definition.Max,
+				WarningHigh = definition.WarningHigh,
+				CriticalHigh = definition.CriticalHigh,
+				Category = definition.Category,
+			});
+
+			oemGauges.Add((definition, gauge));
+			OemGauges.Add(gauge);
+		}
+
+		HasOemGauges = OemGauges.Count > 0;
+	}
+
+	async Task ReadOemGaugeAsync(OemPidDefinition definition, GaugeViewModel gauge, CancellationToken cancellationToken)
+	{
+		try
+		{
+			var result = await uds.ReadByIdentifierAsync(
+				definition.EcuHeader,
+				definition.Service,
+				ObdResponseParser.ParseHexBytes(definition.PidHex),
+				cancellationToken);
+
+			if (result.IsSuccess)
+			{
+				gauge.Show(definition.Decoder!(result.Data));
+				return;
+			}
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			// A short payload or a dropped link: the same as no answer, handled below.
+			Debug.WriteLine($"DashboardViewModel: reading {definition.Id} failed: {exception.Message}");
+		}
+
+		// One missed read keeps the last needle; only a dial that never had one says why it is empty.
+		if (!gauge.HasValue)
+		{
+			gauge.MarkUnavailable("блок не відповідає на запит");
+		}
 	}
 
 	/// <summary>Human wording for a session state, in the language the screen is written in.</summary>
@@ -883,6 +1037,12 @@ public partial class GaugeViewModel : ObservableObject
 			return;
 		}
 
+		Show(value);
+	}
+
+	/// <summary>Puts a reading on the dial, clearing any earlier reason it had none.</summary>
+	public void Show(double value)
+	{
 		StateText = null;
 		Value = value;
 		HasValue = true;

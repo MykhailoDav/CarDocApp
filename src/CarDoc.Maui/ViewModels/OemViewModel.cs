@@ -37,11 +37,11 @@ public enum EcuScanOutcome
 }
 
 /// <summary>One line of the ECU scan report. Immutable: rows are replaced, never edited.</summary>
-/// <param name="Request">The request as it went on the wire, e.g. "7E0 · 10 92".</param>
+/// <param name="Module">What the module is, e.g. "Подушки (SRS)", or "Блок 7A3" when nobody knows.</param>
 /// <param name="Outcome">See <see cref="EcuScanOutcome"/>.</param>
 /// <param name="OutcomeText">The Ukrainian label for <paramref name="Outcome"/>.</param>
-/// <param name="Detail">Answering address plus the raw adapter text - the only evidence there is.</param>
-public sealed record EcuScanRow(string Request, EcuScanOutcome Outcome, string OutcomeText, string Detail)
+/// <param name="Detail">Who was asked, who answered and with what - the evidence behind the row.</param>
+public sealed record EcuScanRow(string Module, EcuScanOutcome Outcome, string OutcomeText, string Detail)
 {
 	public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
 }
@@ -265,7 +265,9 @@ public sealed partial class OemViewModel : ObservableObject
 		}
 
 		Parameters.Clear();
-		foreach (var definition in definitions)
+
+		// A parameter with a dial lives on the dashboard, where it is re-read every few seconds.
+		foreach (var definition in definitions.Where(static definition => !definition.Dashboard))
 		{
 			Parameters.Add(new OemParameterRow(definition));
 		}
@@ -347,7 +349,7 @@ public sealed partial class OemViewModel : ObservableObject
 				// 244 addresses: a row per silent one would bury the few modules that exist.
 				if (result.Kind != UdsResultKind.NoData)
 				{
-					ScanResults.Add(Describe(header, result));
+					ScanResults.Add(Describe(session.Profile?.Make, header, result));
 					HasScanResults = true;
 				}
 
@@ -560,37 +562,42 @@ public sealed partial class OemViewModel : ObservableObject
 		_ => "Підключіться до авто, щоб сканувати блоки.",
 	};
 
-	/// <summary>Builds one report row, including the address the answer came back from.</summary>
-	static EcuScanRow Describe(string header, UdsResult result)
+	/// <summary>Builds one report row: the module's name, then the addresses as the evidence.</summary>
+	static EcuScanRow Describe(string? make, string header, UdsResult result)
 	{
-		var request = $"{header.ToUpperInvariant()} · {FormatRequest(probeService, "92")}";
+		header = header.ToUpperInvariant();
+		var module = EcuNames.Describe(make, header) ?? $"Блок {header}";
+		var request = $"{header} · {FormatRequest(probeService, "92")}";
 		var raw = Summarise(result.RawText);
+
+		// Headers are on (ATH1), so an answer starts with the id it came from: 504 for a 620 request.
+		var answeredFrom = raw.Length >= 3 ? $"{header} → {raw[..3]}" : header;
 
 		return result.Kind switch
 		{
 			UdsResultKind.Data => new EcuScanRow(
-				request,
+				module,
 				EcuScanOutcome.Answered,
-				"Відповів даними",
-				$"Відповідь: {raw}"),
+				"На зв'язку",
+				answeredFrom),
 
 			UdsResultKind.NegativeResponse => new EcuScanRow(
-				request,
+				module,
 				EcuScanOutcome.Refused,
 				"Блок є, відмовив (7F)",
-				$"Модуль існує, але не знає цього сервісу чи ідентифікатора: {result.Negative?.Description ?? raw}"),
+				$"{answeredFrom}. Модуль існує, але не знає цього сервісу: {result.Negative?.Description ?? raw}"),
 
 			UdsResultKind.NoData => new EcuScanRow(
-				request,
+				module,
 				EcuScanOutcome.Silent,
 				"Тиша (NO DATA)",
-				"За цією адресою блока немає."),
+				$"{request}. За цією адресою блока немає."),
 
 			_ => new EcuScanRow(
-				request,
+				module,
 				EcuScanOutcome.LinkError,
 				"Помилка зв'язку",
-				$"Запит не дійшов до шини: {raw}"),
+				$"{request}. Запит не дійшов до шини: {raw}"),
 		};
 	}
 

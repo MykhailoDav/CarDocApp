@@ -75,6 +75,20 @@ public class OemParameterProviderTests
 	}
 
 	[Fact]
+	public async Task EmbeddedCatalog_PutsOnlyTheCvtTemperatureOnTheDashboard()
+	{
+		var provider = new OemParameterProvider();
+
+		var parameters = await provider.GetForVehicleAsync(null, "Mitsubishi", CancellationToken.None);
+		var dial = parameters.Single(p => p.Dashboard);
+
+		dial.Id.Should().Be("mitsubishi.7e1.2103");
+		dial.ShortName.Should().Be("Олива CVT");
+		dial.WarningHigh.Should().Be(105);
+		dial.CriticalHigh.Should().Be(120);
+	}
+
+	[Fact]
 	public async Task EmbeddedCatalog_OffersNothingToTheBenchEspace()
 	{
 		var provider = new OemParameterProvider();

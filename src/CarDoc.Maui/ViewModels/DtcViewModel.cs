@@ -15,7 +15,10 @@ namespace CarDoc.ViewModels;
 /// </summary>
 /// <param name="Code">Canonical form, e.g. "P0133". Drawn with the monospaced face.</param>
 /// <param name="Description">Ukrainian text from <see cref="IDtcCatalog"/>, or its honest fallback.</param>
-/// <param name="SystemName">Двигун / Шасі / Кузов / Мережа, from the first letter of the code.</param>
+/// <param name="SystemName">
+/// Двигун / Шасі / Кузов / Мережа, from the first letter of the code. A row from the extended scan
+/// names the module that holds the code instead ("Подушки (SRS)"), since the letter already says the system.
+/// </param>
 /// <param name="IsManufacturerSpecific">
 /// True when only the manufacturer knows what the code means. It is shown, not hidden: a generic
 /// dictionary that invents a description for "P1234" is worse than no description at all.
@@ -32,10 +35,10 @@ public sealed record DtcRow(
 	bool IsCritical)
 {
 	/// <summary>
-	/// The code alone. Rows from the extended scan carry the ECU header after it ("P1234  ·  7E0"),
-	/// and the backend must only ever see the five-character code.
+	/// The code alone. A UDS code from the extended scan carries its failure type ("B1234-1C"), and
+	/// the backend must only ever see the five-character code.
 	/// </summary>
-	public string BareCode => Code.Split(' ', 2)[0];
+	public string BareCode => Code.Split([' ', '-'], 2)[0];
 }
 
 /// <summary>
@@ -60,6 +63,15 @@ public partial class DtcViewModel : ObservableObject
 	readonly IDtcCatalog catalog;
 	readonly IUdsClient uds;
 	readonly INavigationService navigation;
+
+	/// <summary>
+	/// Whether every module has been read on the current link. The tab reads them by itself once per
+	/// connection; pull-to-refresh, clearing codes and a new link read them again.
+	/// </summary>
+	bool extendedReadOnThisLink;
+
+	/// <summary>True from the first line of <see cref="RefreshAsync"/> to its last. See <see cref="ReloadAsync"/>.</summary>
+	bool refreshInProgress;
 
 	/// <param name="session">The one live session; read only - this view model never opens a link.</param>
 	/// <param name="connection">The session's current connection: modes 03, 07, 0A and 04 live here.</param>
@@ -169,16 +181,34 @@ public partial class DtcViewModel : ObservableObject
 	}
 
 	/// <summary>Unsubscribes and cancels a read in flight. Called from the page's OnDisappearing.</summary>
+	/// <remarks>The module sweep is cancelled too: it would otherwise hold the adapter under the dashboard.</remarks>
 	public void OnDisappearing()
 	{
 		session.StateChanged -= OnSessionStateChanged;
 		RefreshCommand.Cancel();
+		ScanExtendedCommand.Cancel();
 	}
 
-	/// <summary>Re-reads all three lists. Also what pull-to-refresh is bound to.</summary>
+	/// <summary>Pull-to-refresh: the three lists and every module, even if they were read on this link.</summary>
+	[RelayCommand]
+	Task ReloadAsync()
+	{
+		// RefreshView runs its command whenever IsRefreshing turns true, and RefreshAsync sets it
+		// itself; without this every visit to the tab would count as a pull and re-read the modules.
+		if (refreshInProgress)
+		{
+			return Task.CompletedTask;
+		}
+
+		extendedReadOnThisLink = false;
+		return RefreshCommand.ExecuteAsync(null);
+	}
+
+	/// <summary>Re-reads all three lists, then every module if this link has not had them read yet.</summary>
 	[RelayCommand]
 	async Task RefreshAsync(CancellationToken cancellationToken)
 	{
+		refreshInProgress = true;
 		IsRefreshing = true;
 		try
 		{
@@ -217,6 +247,13 @@ public partial class DtcViewModel : ObservableObject
 				PermanentCountText = FormatCount(permanent.Count);
 
 				StatusMessage = string.Empty;
+
+				// After the standard lists, not with them: those three answers take a second, the
+				// module sweep half a minute, and nobody should wait for the second to see the first.
+				if (!extendedReadOnThisLink && !ScanExtendedCommand.IsRunning)
+				{
+					_ = ScanExtendedCommand.ExecuteAsync(null);
+				}
 			});
 		}
 		catch (OperationCanceledException)
@@ -235,6 +272,7 @@ public partial class DtcViewModel : ObservableObject
 		}
 		finally
 		{
+			refreshInProgress = false;
 			MainThread.BeginInvokeOnMainThread(() => IsRefreshing = false);
 		}
 	}
@@ -278,7 +316,9 @@ public partial class DtcViewModel : ObservableObject
 			// The lists are re-read rather than cleared locally: permanent codes survive mode 04,
 			// and a code whose cause is still present can reappear within the same drive cycle.
 			// It runs BEFORE the verdict is printed, because a refresh writes its own progress text
-			// and would otherwise wipe the one sentence the user is waiting for.
+			// and would otherwise wipe the one sentence the user is waiting for. The modules are
+			// read again as well: mode 04 clears the engine, whose code is in that list too.
+			extendedReadOnThisLink = false;
 			await RefreshCommand.ExecuteAsync(null);
 
 			await MainThread.InvokeOnMainThreadAsync(() =>
@@ -333,7 +373,12 @@ public partial class DtcViewModel : ObservableObject
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
 			ApplyLinkState(state);
-			if (state == ObdSessionState.Connected)
+			if (state != ObdSessionState.Connected)
+			{
+				// A new link may be a different car, or the same one after the ignition was cycled.
+				extendedReadOnThisLink = false;
+			}
+			else
 			{
 				// Discarded on purpose: a state change is not a user action and must not block.
 				_ = RefreshCommand.ExecuteAsync(null);
@@ -452,7 +497,8 @@ public partial class DtcViewModel : ObservableObject
 	public bool HasExtendedMessage => !string.IsNullOrEmpty(ExtendedMessage);
 
 	/// <summary>
-	/// Interrogates every module on the bus with UDS service 0x19, not just the emissions ones.
+	/// Interrogates every module on the bus with UDS service 0x19 (KWP 0x18 on Mitsubishi), not just
+	/// the emissions ones. Runs by itself after the standard lists, once per link.
 	/// </summary>
 	/// <remarks>
 	/// This is the answer to the commonest complaint about an OBD-II app: the dashboard shows a
@@ -473,10 +519,12 @@ public partial class DtcViewModel : ObservableObject
 		}
 
 		IsExtendedScanning = true;
-		// The OBD range plus every module the OEM tab's scan found on this car (e.g. the SRS).
-		string[] headers =
-			[.. extendedScanHeaders.Union(session.Profile?.RespondingEcus ?? [], StringComparer.OrdinalIgnoreCase)];
-		ExtendedMessage = $"Опитую {headers.Length} блоків через UDS 19 / KWP 18…";
+		// The modules the OEM tab's scan found on this car (the SRS among them), and only those: on
+		// the Lancer X the six silent addresses in 7E2..7E7 were half of a 67 s sweep. Until a scan
+		// has been run, the OBD range is all there is to go on.
+		var make = session.Profile?.Make;
+		IReadOnlyList<string> headers = session.Profile?.RespondingEcus is { Count: > 0 } found ? [.. found] : extendedScanHeaders;
+		ExtendedMessage = $"Опитую блоків: {headers.Count} (UDS 19 / KWP 18)…";
 		try
 		{
 			ExtendedCodes.Clear();
@@ -487,7 +535,6 @@ public partial class DtcViewModel : ObservableObject
 				.ReadExtendedDtcsAsync(headers, 0xFF, cancellationToken)
 				.ConfigureAwait(true);
 
-			var make = session.Profile?.Make;
 			foreach (var dtc in codes)
 			{
 				var knownForMake = ManufacturerDtcs.TryDescribe(make, dtc.Code, out var makeDescription);
@@ -496,16 +543,18 @@ public partial class DtcViewModel : ObservableObject
 				// a dropped bus) must not look like the fault that is lighting the lamp. The status is
 				// spelled out as well, so the colour is never the only cue.
 				ExtendedCodes.Add(new DtcRow(
-					$"{dtc.FullCode}  ·  {dtc.EcuHeader}",
+					dtc.FullCode,
 					$"{(knownForMake ? makeDescription : catalog.Describe(dtc.Code))}\n{DescribeStatus(dtc)}",
-					DescribeSystem(DtcDecoder.SystemOf(dtc.Code)),
+					EcuNames.Describe(make, dtc.EcuHeader) ?? $"Блок {dtc.EcuHeader}",
 					DtcDecoder.IsManufacturerSpecific(dtc.Code) && !knownForMake,
 					dtc.TestFailedNow));
 			}
 
 			HasExtended = ExtendedCodes.Count > 0;
+			extendedReadOnThisLink = true;
+			var modules = codes.Select(static dtc => dtc.EcuHeader).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			ExtendedMessage = HasExtended
-				? $"Знайдено {ExtendedCodes.Count} код(ів) поза стандартним OBD-II."
+				? $"Знайдено кодів: {ExtendedCodes.Count}, у блоках: {modules}."
 				: "Жоден блок не повернув додаткових кодів. Якщо на панелі горить лампа, запустіть "
 					+ "сканування блоків на вкладці OEM - її блок може жити поза 7E0…7E7.";
 		}

@@ -61,6 +61,18 @@ public sealed record OemPidDefinition
 
 	public PidCategory Category { get; init; } = PidCategory.Other;
 
+	/// <summary>A dial on the dashboard, re-read every few seconds, instead of a row on the OEM tab.</summary>
+	public bool Dashboard { get; init; }
+
+	/// <summary>The caption under the dial; <see cref="Name"/> when absent.</summary>
+	public string? ShortName { get; init; }
+
+	/// <summary>Where the dial turns amber. Null: no warning zone.</summary>
+	public double? WarningHigh { get; init; }
+
+	/// <summary>Where the dial turns red. Null: no critical zone.</summary>
+	public double? CriticalHigh { get; init; }
+
 	/// <summary>
 	/// Compiled from <see cref="Formula"/> when the definition is loaded; null until then. Not
 	/// serialised - a delegate cannot round trip through JSON.

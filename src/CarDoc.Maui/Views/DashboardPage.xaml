@@ -181,6 +181,43 @@
 
             </Grid>
 
+            <!--
+                Dials from the manufacturer catalog (the Lancer X CVT oil), read every 5 s while this
+                screen is open. Only a car whose catalog entry asks for a dial has any.
+            -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding OemGauges}"
+                                 IsVisible="{Binding HasOemGauges}"
+                                 Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GaugeViewModel">
+                        <Border Style="{StaticResource Card}" Padding="8">
+                            <Grid HeightRequest="156">
+                                <controls:GaugeView Caption="{Binding Caption}"
+                                                    Unit="{Binding Unit}"
+                                                    Min="{Binding Min}"
+                                                    Max="{Binding Max}"
+                                                    WarningThreshold="{Binding WarningThreshold}"
+                                                    CriticalThreshold="{Binding CriticalThreshold}"
+                                                    HasValue="{Binding HasValue}"
+                                                    Value="{Binding Value}"
+                                                    IsVisible="{Binding IsLive}" />
+                                <VerticalStackLayout IsVisible="{Binding IsUnavailable}"
+                                                     VerticalOptions="Center"
+                                                     Spacing="4">
+                                    <Label Style="{StaticResource LabelCaption}"
+                                           Text="{Binding Caption}"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Style="{StaticResource LabelCaption}"
+                                           Text="{Binding StateText}"
+                                           HorizontalTextAlignment="Center"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
             <!--  Everything else this car actually supports.  -->
             <Label Style="{StaticResource LabelSectionHeader}"
                    Text="Параметри"

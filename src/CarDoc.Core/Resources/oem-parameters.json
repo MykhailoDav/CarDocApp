@@ -11,9 +11,13 @@
       "byteCount": 1,
       "formula": "0.000000002344*A*A*A*A*A - 0.000001387*A*A*A*A + 0.0003193*A*A*A - 0.03501*A*A + 2.302*A - 36.6",
       "name": "Температура оливи CVT",
+      "shortName": "Олива CVT",
       "unit": "°C",
       "min": -50.0,
       "max": 150.0,
+      "warningHigh": 105.0,
+      "criticalHigh": 120.0,
+      "dashboard": true,
       "category": "Transmission"
     },
     {
